@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casino ni G</title>
+<style>
+:root{--gold:#d8b76a;--ivory:#fbf6e9}
+body{margin:0;min-height:100vh;background:#06241a radial-gradient(ellipse at 50% 30%,#17694a,#06241a 75%);color:var(--ivory);font:16px system-ui,sans-serif;text-align:center}
+main{box-sizing:border-box;max-width:720px;margin:12px auto;padding:20px 12px;border:1px solid var(--gold);outline:1px solid #d8b76a55;outline-offset:5px;border-radius:24px;width:calc(100% - 24px)}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif;color:var(--gold);margin:14px}
+h1{font-size:2.8rem}
+button,input{font:inherit;padding:11px 20px;margin:5px;border-radius:999px;border:1px solid var(--gold)}
+input{background:#0005;color:var(--ivory);text-align:center}
+button{background:linear-gradient(#f3dc9a,#c49a45);color:#241a05;font-weight:700;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid #fff}
+.c{display:inline-block;box-sizing:border-box;width:46px;height:66px;line-height:62px;padding:0;margin:3px;border-radius:7px;border:2px solid var(--gold);background:linear-gradient(145deg,#fff,#efe5ca);color:#14110f;font:700 1.15rem/62px 'Playfair Display',Georgia,serif;box-shadow:0 4px 8px #0007;vertical-align:middle}
+.r{color:#a80f2b}
+button.c{transition:transform .15s}
+button.c.on{transform:translateY(-12px);box-shadow:0 10px 16px #000a,0 0 0 3px #fff3b0}
+.p{max-width:340px;margin:4px auto;padding:7px;border-bottom:1px solid #d8b76a33}
+.turn{background:#d8b76a2e;border:1px solid var(--gold);border-radius:999px}
+.fan{height:110px;display:flex;justify-content:center;align-items:flex-end}
+.fan .c{margin:0 -8px;transform-origin:50% 140%;transform:rotate(var(--a))}
+.av{display:inline-block;width:30px;height:30px;line-height:30px;border-radius:50%;background:#06241a;border:2px solid var(--gold);margin-right:8px}
+.back{display:inline-block;width:9px;height:22px;margin-left:-3px;border:1px solid var(--gold);border-radius:3px;background:repeating-linear-gradient(45deg,#7d1128 0 3px,#a8233d 3px 6px);vertical-align:middle}
+.crown{width:110px;display:block;margin:auto}
+.c{width:72px;height:101px;line-height:0;border:1px solid #9a8a60;background:#fff;font-family:Georgia,serif;font-weight:700}
+button.c{background:#fff}
+.c svg{display:block;width:100%;height:100%}
+.fan{height:145px}
+:root{--felt:#6d1430;--edge:#24040e;--face:#fbf6e9;--b1:#7d1128;--b2:#a8233d}
+body{background:var(--edge) radial-gradient(ellipse at 50% 30%,var(--felt),var(--edge) 75%)}
+.c,button.c{background:var(--face);box-shadow:none;transition:none}
+button.c.on{box-shadow:0 0 0 3px #fff3b0}
+.back{background:repeating-linear-gradient(45deg,var(--b1) 0 3px,var(--b2) 3px 6px)}
+.av{background:var(--edge);overflow:hidden;vertical-align:middle}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+table{margin:auto;border-collapse:collapse}td,th{padding:5px 10px;border-bottom:1px solid #d8b76a55}
+select{font:inherit;padding:8px;border-radius:8px}
+.table{position:relative;max-width:700px;height:720px;margin:auto}
+.oval{position:absolute;inset:100px 6%;border:5px solid var(--gold);border-radius:50%;background:radial-gradient(#8a1c3d,#4a0c20)}
+.mid{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:220px}
+.seat{position:absolute;width:132px;padding:3px;background:var(--edge);border:1px solid #d8b76a55;border-radius:12px;font-size:12px}
+.seat .c,.mid .c{width:30px;height:42px;margin:1px}.seat .back{width:22px;height:34px;margin:1px}
+.p0{bottom:0;left:calc(50% - 69px)}.p1{left:0;top:290px}.p2{top:0;left:calc(50% - 69px)}.p3{right:0;top:290px}
+.bj .p2{top:60px;left:0}.bj .dl{top:0;left:calc(50% - 69px)}
+@media(max-width:480px){main{padding:8px 2px;width:calc(100% - 8px)}.seat{width:104px}.p0,.p2,.bj .dl{left:calc(50% - 55px)}.bj .p2{left:0}.mid{width:150px}}
+.pt{display:grid;grid-template-columns:1fr 250px 1fr;grid-template-areas:". top ." "left mid right" ". me .";gap:6px;align-items:center;max-width:700px;margin:auto;padding:14px;border:4px solid var(--gold);border-radius:80px;background:radial-gradient(#8a1c3d,#4a0c20)}
+.ps{background:var(--edge);border-radius:12px;padding:4px;font-size:12px;min-width:0}.s0{grid-area:me}.s1{grid-area:left}.s2{grid-area:top}.s3{grid-area:right}
+.centre{grid-area:mid}.area{border:2px solid var(--gold);border-radius:10px;margin:4px 0;padding:3px;min-height:76px;cursor:pointer}
+.row,.tiny{display:flex;justify-content:center;gap:2px}.area .c{width:40px;height:56px;margin:0}.tiny .c{width:17px;height:24px;margin:0}
+.hand{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;max-width:760px;margin:auto}.hand .c{width:100%;height:auto;aspect-ratio:5/7;margin:0}
+@media(max-width:600px){.pt{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"left top right" "mid mid mid" "me me me";padding:8px;border-radius:30px}.hand{grid-template-columns:repeat(7,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<button onclick="home()">Lobby</button>
+<main id="app"></main>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const app=document.getElementById('app');
+const store=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const R=['3','4','5','6','7','8','9','10','J','Q','K','A','2'],S=['♣','♠','♥','♦'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const face=c=>R[c>>2]+S[c&3];
+const memo=[];
+const art=c=>memo[c]??=draw(c);
+function draw(c){
+  const r=R[c>>2],u=S[c&3],col=(c&3)>1?'#c4122f':'#111';
+  const t=(x,y,z,v)=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" fill="${col}">${v}</text>`;
+  const corner=t(15,27,r==='10'?23:28,r)+t(15,51,26,u);
+  let mid='';
+  if('JQK'.includes(r)){
+    const hat={K:'<path d="M32 44V20l9 11 9-15 9 15 9-11v24Z" fill="#e8b830" stroke="#6b4a00"/>',
+      Q:'<path d="M31 70q-3-38 19-38t19 38Z" fill="#7a3f12"/><path d="M36 38l3-15 6 9 5-12 5 12 6-9 3 15Z" fill="#e8b830" stroke="#6b4a00"/>',
+      J:'<path d="M33 44q1-22 25-18l10 18Z" fill="#1f5fa8"/><path d="M60 30q14-20 16-12-2 10-14 17Z" fill="#c4122f"/>'}[r];
+    mid=`<rect x="27" y="12" width="46" height="116" rx="3" fill="#dce9f7" stroke="#b8902f" stroke-width="2"/>${hat}
+    <path d="M29 127q2-48 21-48t21 48Z" fill="${col==='#111'?'#263a7a':'#b3122d'}"/><path d="M44 82l6 45 6-45Z" fill="#e8b830"/>
+    <circle cx="50" cy="57" r="15" fill="#f6cfa8"/><path d="M42 54h5m6 0h5" stroke="#222" stroke-width="3"/><path d="M45 65q5 4 10 0" fill="none" stroke="#a3342f" stroke-width="2"/>
+    ${r==='K'?'<path d="M36 60q14 10 28 0-2 27-14 29-12-2-14-29Z" fill="#8a8a8a"/><path d="M44 66h12" stroke="#fff" stroke-width="2"/>':''}
+    ${r==='Q'?'<circle cx="65" cy="96" r="7" fill="#e85d8a"/><circle cx="65" cy="96" r="3" fill="#ffd23f"/>':''}${t(50,122,20,u)}`;
+  }else if(r==='A') mid=t(52,94,66,u);
+  else{
+    const L=39,M=52,X=65,a=38,b=62,d=88,e=112;
+    const P={2:[M,a,M,e],3:[M,a,M,75,M,e],4:[L,a,X,a,L,e,X,e],5:[L,a,X,a,M,75,L,e,X,e],6:[L,a,X,a,L,75,X,75,L,e,X,e],
+      7:[L,a,X,a,M,56,L,75,X,75,L,e,X,e],8:[L,a,X,a,M,56,L,75,X,75,M,94,L,e,X,e],9:[L,a,X,a,L,b,X,b,M,75,L,d,X,d,L,e,X,e],
+      10:[L,a,X,a,M,50,L,b,X,b,L,d,X,d,M,100,L,e,X,e]}[r];
+    for(let i=0;i<P.length;i+=2)mid+=t(P[i],P[i+1]+8,24,u);
+  }
+  return `<svg viewBox="0 0 100 140" role="img" aria-label="${r}${u}">${mid}${corner}<g transform="rotate(180 50 70)">${corner}</g></svg>`;
+}
+const card=c=>`<span class="c">${art(c)}</span>`;
+const clean=a=>typeof a==='string'&&(AV.includes(a)||(a.length<20000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a)))?a:'😎';
+const avatar=a=>`<span class="av">${a.startsWith('data:')?`<img src="${a}" alt="">`:a}</span>`;
+const fan=`<div class="fan" aria-hidden="true">${[48,49,50,51].map((c,i)=>`<span class="c" style="--a:${i*16-24}deg">${art(c)}</span>`).join('')}</div>`;
+/* ---------- profile and style ---------- */
+const AV=['😎','🦁','🐯','🦊','🐼','👑','🌹','🐉'];
+const TABLES={Burgundy:['#6d1430','#24040e'],Emerald:['#17694a','#06241a'],Midnight:['#1d3566','#070d1f'],Charcoal:['#3a3a3f','#101012']};
+const BACKS={Burgundy:['#7d1128','#a8233d'],Blue:['#16356b','#2a579f'],Black:['#111','#333'],Gold:['#8a6a1f','#c49a45']};
+const FACES={Ivory:'#fbf6e9',White:'#fff',Parchment:'#efdcae',Blush:'#fbe4e8'};
+let me={name:'',av:'😎',table:'Burgundy',back:'Burgundy',face:'Ivory',...store('me',{})};
+me.av=clean(me.av);
+function theme(){
+  const set=(k,v)=>document.documentElement.style.setProperty(k,v);
+  const t=TABLES[me.table]||TABLES.Burgundy,b=BACKS[me.back]||BACKS.Burgundy;
+  set('--felt',t[0]);set('--edge',t[1]);set('--b1',b[0]);set('--b2',b[1]);set('--face',FACES[me.face]||FACES.Ivory);
+}
+function change(k,v){me[k]=v;keep('me',me);theme();profile()}
+function photo(file){ // shrink to a tiny square so it sends instantly
+  if(!file)return;
+  const img=new Image(),url=URL.createObjectURL(file);
+  img.onload=()=>{
+    const c=document.createElement('canvas'),m=Math.min(img.width,img.height);c.width=c.height=80;
+    c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,80,80);
+    URL.revokeObjectURL(url);change('av',c.toDataURL('image/jpeg',.7));
+  };
+  img.onerror=()=>alert('That photo could not be opened. Try a JPG or PNG.');
+  img.src=url;
+}
+function profile(){
+  const pick=(k,label,o)=>`<p>${label} <select onchange="change('${k}',this.value)">${Object.keys(o).map(x=>`<option ${me[k]===x?'selected':''}>${x}</option>`).join('')}</select></p>`;
+  app.innerHTML=`<h1>Your profile</h1>${avatar(me.av)}<p><input value="${esc(me.name)}" maxlength="12" placeholder="Your name" onchange="change('name',this.value.trim())"></p>
+  <p>${AV.map(a=>`<button onclick="change('av','${a}')">${a}</button>`).join('')}</p>
+  <p>Or use your photo: <input type="file" accept="image/*" onchange="photo(this.files[0])"></p>
+  ${pick('table','Table',TABLES)}${pick('back','Card back',BACKS)}${pick('face','Card face',FACES)}
+  <p>${card(48)} <i class="back"></i></p><button onclick="home()">Done</button>`;
+}
+
+/* ---------- lobby and connection ---------- */
+let sock=null,game='',G=null,rows,round,sel,token='';
+try{token=sessionStorage.getItem('tk')||''}catch{}
+if(!token){token=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);try{sessionStorage.setItem('tk',token)}catch{}}
+const btn=(t,f)=>`<button onclick="${f}">${t}</button>`,emit=(...a)=>sock.emit(...a);
+function home(){
+  sock?.disconnect();sock=null;
+  app.innerHTML=`${fan}<h1>Casino ni G</h1><p>${avatar(me.av)} ${esc(me.name||'Player')}</p>${btn('♥ Blackjack',"enter('bj')")}${btn('♦ Poker',"enter('poker')")}${btn('♠ Pusoy',"enter('pusoy')")}<br>${btn('Profile and style','profile()')}<p><small>Virtual chips only. No real money.</small></p>`;
+}
+const TITLE={bj:'Blackjack',poker:'Texas Hold’em',pusoy:'Pusoy'};
+function enter(g){
+  game=g;app.innerHTML=`<h1>${TITLE[g]}</h1><input id="n" placeholder="Your name" maxlength="12" value="${esc(me.name)}"><br><input id="t" placeholder="Table code" maxlength="8"><br>Bots <select id="l"><option>Easy<option selected>Normal<option>Advanced</select><br>${btn('Sit down','join()')}`;
+}
+function join(){
+  if(!window.io)return alert('Multiplayer needs the game server. Open the server’s web address.');
+  const $=i=>document.getElementById(i).value,m={token,av:me.av,name:$('n'),code:$('t'),level:$('l')};
+  sock=io(game==='bj'?'/':'/'+game,{forceNew:true});round=0;
+  app.textContent='Joining…';
+  sock.on('connect',()=>sock.emit('join',m));
+  sock.on('full',()=>{home();alert('That table is full.')});
+  sock.on('foul',()=>alert('Foul: Back must be strongest, then Middle, then Front.'));
+  sock.on('state',g=>{G=g;({bj,poker,pusoy})[game]()});
+}
+const conv=c=>((c%13+11)%13)*4+((c/13|0)+1)%4; // server deck to card art
+const show=c=>c<0?'<i class="back"></i>':card(conv(c));
+const seat=(s,pos,on,body)=>`<div class="seat p${pos} ${on?'turn':''}">${avatar(clean(s.av))}<b>${esc(s.name)}</b><br>${s.bot?'Bot':'Human'}, ${s.chips}<br>${body}</div>`;
+
+function bj(){
+  const g=G,p=g.seats[g.you];let a='';
+  if(g.phase==='betting'&&!p.hands.length)a=[10,50,100].filter(n=>n<=p.chips).map(n=>btn('Bet '+n,`emit('bet',${n})`)).join('');
+  if(g.phase==='insurance'&&p.hands.length&&!p.asked)a=btn('Take insurance',"emit('insure',true)")+btn('No insurance',"emit('insure',false)");
+  if(g.phase==='playing'&&g.turn&&g.turn.s===g.you){
+    const h=p.hands[g.turn.h];a=btn('Hit',"emit('move','hit')")+btn('Stand',"emit('move','stand')");
+    if(h.cards.length===2&&p.chips>=h.bet){a+=btn('Double',"emit('move','double')");if(p.hands.length===1&&h.cards[0]%13===h.cards[1]%13)a+=btn('Split',"emit('move','split')")}
+  }
+  app.innerHTML=`<p>Table ${esc(g.code)}: ${g.phase}</p><div class="table bj"><div class="oval"></div>
+  <div class="seat dl"><b>Dealer ${g.dealerTotal??''}</b><br>${g.dealer.map(show).join('')}${g.hidden?show(-1):''}</div>
+  ${g.seats.map((s,i)=>seat(s,(i-g.you+4)%4,g.turn&&g.turn.s===i,s.hands.map(h=>`<div>${h.cards.map(show).join('')}<br>Bet ${h.bet}${h.cards.length?', total '+h.total:''} ${h.result||''}</div>`).join('')||'Waiting')).join('')}</div>${a}`;
+}
+function poker(){
+  const g=G,L=g.legal;
+  app.innerHTML=`<p>Table ${esc(g.code)}: ${g.phase}, blinds 5/10${g.waiting?'. You join next hand.':''}</p><div class="table"><div class="oval"></div>
+  <div class="mid"><b>Pot ${g.pot}</b><br>${g.board.map(show).join('')}<div>${esc(g.msg||'')}</div></div>
+  ${g.seats.map((s,i)=>seat(s,(i-g.you+4)%4,g.turn===i||s.status==='Winner',`${s.cards.map(show).join('')}<br>${i===g.button?'Ⓓ ':''}${s.status||'Waiting'}${s.bet?', 🪙'+s.bet:''}`)).join('')}</div>
+  ${L?`${L.owe?btn('Fold',"emit('move','fold')"):''}${btn(L.owe?'Call '+L.owe:'Check',"emit('move','call')")}
+  ${L.raise&&L.max>L.min?`<input id="amt" type="number" value="${L.min}" min="${L.min}" max="${L.max}" style="width:90px">${btn('Raise to',"emit('move','raise',+document.getElementById('amt').value)")}`:''}
+  ${L.raise||L.max<=L.min?btn('All-In',"emit('move','allin')"):''}`:''}`;
+}
+
+/* ---------- pusoy ---------- */
+const ROWS=['Front','Middle','Back'],SIZE=[3,5,5];
+const tap=(c,f,on)=>`<button class="c ${on?'on':''}" onclick="${f}(${c})" aria-label="${face(c)}">${art(c)}</button>`;
+let past=[],bySuit=false;
+const val=c=>(c>>2)===12?2:(c>>2)+3;
+function toggle(c){sel.has(c)?sel.delete(c):sel.add(c);pusoy()}
+function arrangeTo(next){past.push(rows);rows=next;sel.clear();pusoy()}
+function place(i){ // i = 0..2 for a row, -1 returns cards to the hand
+  if(!sel.size)return;
+  const next=rows.map(r=>r.filter(c=>!sel.has(c)));
+  if(i>=0){next[i].push(...sel);if(next[i].length>SIZE[i])return alert(ROWS[i]+' holds '+SIZE[i]+' cards.')}
+  arrangeTo(next);
+}
+function undo(){if(past.length){rows=past.pop();sel.clear();pusoy()}}
+function auto(){sock.emit('auto',r=>arrangeTo(r))}
+function pusoy(){
+  const g=G,done=g.phase==='results';if(g.round!==round){round=g.round;rows=[[],[],[]];past=[];sel=new Set()}
+  const top=done?Math.max(...g.seats.map(x=>x.points)):0,editing=g.phase==='arranging'&&!g.mine&&!g.waiting;
+  const status=s=>done?(top>0&&s.points===top?'Winner':'Revealed'):g.phase==='waiting'?'Waiting':s.ready?'Submitted':'Arranging';
+  const small=h=>`<div class="tiny">${h.map(card).join('')}</div>`;
+  const shown=done?g.seats[g.you].rows:g.mine||rows;
+  const areas=ROWS.map((n,i)=>`<div class="area" ${editing?`onclick="place(${i})"`:''}><b>${n} ${shown?shown[i].length:0}/${SIZE[i]}</b><div class="row">${(shown?shown[i]:[]).map(c=>editing?`<button class="c ${sel.has(c)?'on':''}" onclick="event.stopPropagation();toggle(${c})" aria-label="${face(c)}">${art(c)}</button>`:card(c)).join('')}</div></div>`).join('');
+  const seats=g.seats.map((s,i)=>{const pos=(i-g.you+4)%4;return `<div class="ps s${pos} ${status(s)==='Winner'?'turn':''}">${avatar(clean(s.av))}<b>${esc(s.name)}</b><br>${s.bot?'Bot':'Human'}, ${status(s)}<br>Wins ${s.wins}, ${s.score} pts${done?`<br>This round ${s.points>0?'+':''}${s.points}${s.special?' (special)':''}${pos?s.rows.map(small).join(''):''}`:pos&&g.phase==='arranging'?'<br><i class="back"></i><i class="back"></i><i class="back"></i>':''}</div>`}).join('');
+  const left=editing?g.hand.filter(c=>!rows.flat().includes(c)).sort((a,b)=>bySuit?(a&3)-(b&3)||val(a)-val(b):val(a)-val(b)):[];
+  app.innerHTML=`<p>Table ${esc(g.code)}, round ${g.round}${g.waiting?'. You join next round.':''}</p><div class="pt">${seats}<div class="centre">${areas}</div></div>
+  ${editing?`<p>Tap cards, then tap Front, Middle or Back.</p><div class="hand">${left.map(c=>`<button class="c ${sel.has(c)?'on':''}" onclick="toggle(${c})" aria-label="${face(c)}">${art(c)}</button>`).join('')}</div>
+  <p>${btn('Sort by '+(bySuit?'rank':'suit'),'bySuit=!bySuit;pusoy()')}${btn('Auto arrange','auto()')}${btn('Undo','undo()')}${btn('Return to hand','place(-1)')}${rows.flat().length===13?btn('Submit',"emit('submit',rows)"):''}</p>`:done||g.phase==='waiting'?btn(done?'Next round':'Start',"emit('deal')"):''}`;
+}
+theme();home();
+</script>
+</body>
+</html>
