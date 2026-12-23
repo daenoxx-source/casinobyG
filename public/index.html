@@ -53,6 +53,28 @@ select{font:inherit;padding:8px;border-radius:8px}
 .row,.tiny{display:flex;justify-content:center;gap:2px}.area .c{width:40px;height:56px;margin:0}.tiny .c{width:17px;height:24px;margin:0}
 .hand{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;max-width:760px;margin:auto}.hand .c{width:100%;height:auto;aspect-ratio:5/7;margin:0}
 @media(max-width:600px){.pt{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"left top right" "mid mid mid" "me me me";padding:8px;border-radius:30px}.hand{grid-template-columns:repeat(7,minmax(0,1fr))}}
+:root{--cw:clamp(23px,5vw,52px)}
+main{max-width:980px;width:100%;margin:0 auto;padding:4px;border:0;outline:0}
+.tb{position:relative;height:clamp(540px,62vw,640px);margin:auto}
+.felt{position:absolute;inset:55px 5% 60px;border-radius:45% / 50%;background:radial-gradient(ellipse,#ffffff26,transparent 70%),var(--felt);border:clamp(10px,2.5vw,24px) solid #2b1712;box-shadow:0 0 0 2px var(--gold),inset 0 0 0 2px var(--gold),0 14px 24px #000a}
+.pl{position:absolute;width:24%;font-size:clamp(10px,1.6vw,13px);line-height:1.25;z-index:1}
+.p0{bottom:0;left:38%}.p1{left:0;top:36%}.p2{top:4%;left:8%}.p3{right:0;top:36%}.dealer{top:0;left:38%}
+.face .av{width:clamp(34px,6vw,58px);height:clamp(34px,6vw,58px);line-height:clamp(34px,6vw,58px);font-size:clamp(20px,4vw,36px);margin:0}
+.plate{display:inline-block;min-width:70%;max-width:100%;background:#000c;border:1px solid var(--gold);border-radius:8px;padding:1px 5px;margin-top:-4px;position:relative}
+.act .av,.act .plate{box-shadow:0 0 0 3px #ffe27a}
+.tag{display:inline-block;background:#e0a91b;color:#1d1400;font-weight:700;border-radius:6px;padding:0 7px}
+.chip{display:inline-block;background:#8b1026;border:2px dashed #fbf6e9;border-radius:99px;padding:0 8px;font-weight:700}
+.mid{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44%}
+.tb .row{display:flex;justify-content:center;gap:2px;margin:2px 0}
+.tb .c{width:var(--cw);height:calc(var(--cw)*1.4);margin:0;flex:none}.tb .back{width:calc(var(--cw)*.6);height:calc(var(--cw)*.9);margin:0}
+.pl .c{width:calc(var(--cw)*.75);height:calc(var(--cw)*1.05)}
+.tb .stack{gap:0}.tb .stack>*+*{margin-left:calc(var(--cw)*-.35)}
+.ps{height:clamp(600px,68vw,700px)}.ps .mid{top:52%}.ps .area{min-height:calc(var(--cw)*1.3);padding:1px;margin:3px 0}.ps .area .c{width:calc(var(--cw)*.82);height:calc(var(--cw)*1.15)}
+.ps .p2{top:2%}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px;background:#000a;z-index:5}.bar:empty{display:none}
+.bar button{border-radius:8px;min-width:88px;margin:0}
+.score{display:inline-block;background:#000c;border:1px solid var(--gold);border-radius:8px;padding:6px 14px;margin:6px}
+@media(max-width:600px){.ps .mid{width:54%}.ps .area .c{width:27px;height:38px}.ps .p1,.ps .p3{width:21%}}
 </style>
 </head>
 <body>
@@ -93,7 +115,7 @@ function draw(c){
   return `<svg viewBox="0 0 100 140" role="img" aria-label="${r}${u}">${mid}${corner}<g transform="rotate(180 50 70)">${corner}</g></svg>`;
 }
 const card=c=>`<span class="c">${art(c)}</span>`;
-const clean=a=>typeof a==='string'&&(AV.includes(a)||(a.length<20000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a)))?a:'😎';
+const clean=a=>typeof a==='string'&&(a==='🤖'||AV.includes(a)||(a.length<20000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a)))?a:'😎';
 const avatar=a=>`<span class="av">${a.startsWith('data:')?`<img src="${a}" alt="">`:a}</span>`;
 const fan=`<div class="fan" aria-hidden="true">${[48,49,50,51].map((c,i)=>`<span class="c" style="--a:${i*16-24}deg">${art(c)}</span>`).join('')}</div>`;
 /* ---------- profile and style ---------- */
@@ -154,28 +176,32 @@ function join(){
 }
 const conv=c=>((c%13+11)%13)*4+((c/13|0)+1)%4; // server deck to card art
 const show=c=>c<0?'<i class="back"></i>':card(conv(c));
-const seat=(s,pos,on,body)=>`<div class="seat p${pos} ${on?'turn':''}">${avatar(clean(s.av))}<b>${esc(s.name)}</b><br>${s.bot?'Bot':'Human'}, ${s.chips}<br>${body}</div>`;
-
+const seat=(s,pos,on,info,body,tag)=>`<div class="pl p${pos} ${on?'act':''}">${tag?`<div class="tag">${tag}</div>`:''}<div class="face">${avatar(clean(s.av))}</div><div class="plate"><b>${esc(s.name)}</b><br>${info}</div>${body}</div>`;
+const dealer=body=>`<div class="pl dealer"><div class="face">${avatar('🤵')}</div><div class="plate"><b>Dealer</b></div>${body||''}</div>`;
+const table=(kind,inner)=>`<div class="tb ${kind}"><div class="felt"></div>${inner}</div>`;
+const bar=a=>`<div class="bar">${a}</div>`,hand=c=>`<div class="row">${c.map(show).join('')}</div>`;
 function bj(){
   const g=G,p=g.seats[g.you];let a='';
   if(g.phase==='betting'&&!p.hands.length)a=[10,50,100].filter(n=>n<=p.chips).map(n=>btn('Bet '+n,`emit('bet',${n})`)).join('');
   if(g.phase==='insurance'&&p.hands.length&&!p.asked)a=btn('Take insurance',"emit('insure',true)")+btn('No insurance',"emit('insure',false)");
   if(g.phase==='playing'&&g.turn&&g.turn.s===g.you){
-    const h=p.hands[g.turn.h];a=btn('Hit',"emit('move','hit')")+btn('Stand',"emit('move','stand')");
-    if(h.cards.length===2&&p.chips>=h.bet){a+=btn('Double',"emit('move','double')");if(p.hands.length===1&&h.cards[0]%13===h.cards[1]%13)a+=btn('Split',"emit('move','split')")}
+    const h=p.hands[g.turn.h],two=h.cards.length===2&&p.chips>=h.bet;
+    if(two&&p.hands.length===1&&h.cards[0]%13===h.cards[1]%13)a+=btn('Split',"emit('move','split')");
+    a+=btn('Stand',"emit('move','stand')")+btn('Hit',"emit('move','hit')");
+    if(two)a+=btn('Double',"emit('move','double')");
   }
-  app.innerHTML=`<p>Table ${esc(g.code)}: ${g.phase}</p><div class="table bj"><div class="oval"></div>
-  <div class="seat dl"><b>Dealer ${g.dealerTotal??''}</b><br>${g.dealer.map(show).join('')}${g.hidden?show(-1):''}</div>
-  ${g.seats.map((s,i)=>seat(s,(i-g.you+4)%4,g.turn&&g.turn.s===i,s.hands.map(h=>`<div>${h.cards.map(show).join('')}<br>Bet ${h.bet}${h.cards.length?', total '+h.total:''} ${h.result||''}</div>`).join('')||'Waiting')).join('')}</div>${a}`;
+  app.innerHTML=`<p>Table ${esc(g.code)}: ${g.phase}</p>`+table('bj',dealer(hand(g.dealer)+(g.hidden?'<i class="back"></i>':''))
+  +`<div class="mid"><b>Blackjack pays 3 to 2</b><br><small>Dealer stands on all 17s</small><br>${g.dealerTotal?'<span class="tag">'+g.dealerTotal+'</span>':''}</div>`
+  +g.seats.map((x,i)=>{const h=x.hands;return seat(x,(i-g.you+4)%4,g.turn&&g.turn.s===i,'🪙 '+x.chips,h.map(y=>hand(y.cards)+(y.cards.length?`<span class="chip">${y.bet}</span> <span class="tag">${y.total}</span>`:`<span class="chip">${y.bet}</span>`)).join(''),h.map(y=>y.result).filter(Boolean).join(' / '))}).join(''))+bar(a);
 }
 function poker(){
   const g=G,L=g.legal;
-  app.innerHTML=`<p>Table ${esc(g.code)}: ${g.phase}, blinds 5/10${g.waiting?'. You join next hand.':''}</p><div class="table"><div class="oval"></div>
-  <div class="mid"><b>Pot ${g.pot}</b><br>${g.board.map(show).join('')}<div>${esc(g.msg||'')}</div></div>
-  ${g.seats.map((s,i)=>seat(s,(i-g.you+4)%4,g.turn===i||s.status==='Winner',`${s.cards.map(show).join('')}<br>${i===g.button?'Ⓓ ':''}${s.status||'Waiting'}${s.bet?', 🪙'+s.bet:''}`)).join('')}</div>
-  ${L?`${L.owe?btn('Fold',"emit('move','fold')"):''}${btn(L.owe?'Call '+L.owe:'Check',"emit('move','call')")}
-  ${L.raise&&L.max>L.min?`<input id="amt" type="number" value="${L.min}" min="${L.min}" max="${L.max}" style="width:90px">${btn('Raise to',"emit('move','raise',+document.getElementById('amt').value)")}`:''}
-  ${L.raise||L.max<=L.min?btn('All-In',"emit('move','allin')"):''}`:''}`;
+  app.innerHTML=`<p>Table ${esc(g.code)}: ${g.phase}, blinds 5/10${g.waiting?'. You join next hand.':''}</p>`+table('pk',dealer()
+  +`<div class="mid"><span class="chip">Pot ${g.pot}</span>${hand(g.board)}<small>${esc(g.msg||'')}</small></div>`
+  +g.seats.map((x,i)=>seat(x,(i-g.you+4)%4,g.turn===i||x.status==='Winner',(i===g.button?'<span class="chip">D</span> ':'')+'🪙 '+x.chips,hand(x.cards)+(x.bet?`<span class="chip">${x.bet}</span>`:''),x.status==='Waiting'?'':x.status)).join(''))
+  +bar(L?`${L.owe?btn('Fold',"emit('move','fold')"):''}${btn(L.owe?'Call '+L.owe:'Check',"emit('move','call')")}
+  ${L.raise&&L.max>L.min?`<input id="amt" type="number" value="${L.min}" min="${L.min}" max="${L.max}" style="width:80px">${btn('Raise to',"emit('move','raise',+document.getElementById('amt').value)")}`:''}
+  ${L.raise||L.max<=L.min?btn('All-In',"emit('move','allin')"):''}`:'');
 }
 
 /* ---------- pusoy ---------- */
@@ -196,15 +222,20 @@ function auto(){sock.emit('auto',r=>arrangeTo(r))}
 function pusoy(){
   const g=G,done=g.phase==='results';if(g.round!==round){round=g.round;rows=[[],[],[]];past=[];sel=new Set()}
   const top=done?Math.max(...g.seats.map(x=>x.points)):0,editing=g.phase==='arranging'&&!g.mine&&!g.waiting;
-  const status=s=>done?(top>0&&s.points===top?'Winner':'Revealed'):g.phase==='waiting'?'Waiting':s.ready?'Submitted':'Arranging';
-  const small=h=>`<div class="tiny">${h.map(card).join('')}</div>`;
-  const shown=done?g.seats[g.you].rows:g.mine||rows;
-  const areas=ROWS.map((n,i)=>`<div class="area" ${editing?`onclick="place(${i})"`:''}><b>${n} ${shown?shown[i].length:0}/${SIZE[i]}</b><div class="row">${(shown?shown[i]:[]).map(c=>editing?`<button class="c ${sel.has(c)?'on':''}" onclick="event.stopPropagation();toggle(${c})" aria-label="${face(c)}">${art(c)}</button>`:card(c)).join('')}</div></div>`).join('');
-  const seats=g.seats.map((s,i)=>{const pos=(i-g.you+4)%4;return `<div class="ps s${pos} ${status(s)==='Winner'?'turn':''}">${avatar(clean(s.av))}<b>${esc(s.name)}</b><br>${s.bot?'Bot':'Human'}, ${status(s)}<br>Wins ${s.wins}, ${s.score} pts${done?`<br>This round ${s.points>0?'+':''}${s.points}${s.special?' (special)':''}${pos?s.rows.map(small).join(''):''}`:pos&&g.phase==='arranging'?'<br><i class="back"></i><i class="back"></i><i class="back"></i>':''}</div>`}).join('');
+  const status=s=>done?(top>0&&s.points===top?'Winner':''):g.phase==='waiting'?'Waiting':s.ready?'Ready':'Arranging';
+  const me_=g.seats[g.you],shown=done?me_.rows:g.mine||rows;
+  const areas=ROWS.map((n,i)=>`<div class="area" ${editing?`onclick="place(${i})"`:''}><small>${n} ${shown?shown[i].length:0}/${SIZE[i]}</small><div class="row">${(shown?shown[i]:[]).map(c=>editing?`<button class="c ${sel.has(c)?'on':''}" onclick="event.stopPropagation();toggle(${c})" aria-label="${face(c)}">${art(c)}</button>`:card(c)).join('')}</div></div>`).join('');
+  const fanned=r=>r.map(h=>`<div class="row stack">${h.map(card).join('')}</div>`).join('');
+  const seats=g.seats.map((s,i)=>{const pos=(i-g.you+4)%4;return seat(s,pos,status(s)==='Winner',`Wins ${s.wins}, ${s.score} pts`,
+    !pos?'':done?fanned(s.rows):g.phase==='arranging'?`<div class="row stack">${'<i class="back"></i>'.repeat(5)}</div>`:'',
+    done?`${status(s)} ${s.points>0?'+':''}${s.points}${s.special?' Special!':''}`:status(s))}).join('');
   const left=editing?g.hand.filter(c=>!rows.flat().includes(c)).sort((a,b)=>bySuit?(a&3)-(b&3)||val(a)-val(b):val(a)-val(b)):[];
-  app.innerHTML=`<p>Table ${esc(g.code)}, round ${g.round}${g.waiting?'. You join next round.':''}</p><div class="pt">${seats}<div class="centre">${areas}</div></div>
-  ${editing?`<p>Tap cards, then tap Front, Middle or Back.</p><div class="hand">${left.map(c=>`<button class="c ${sel.has(c)?'on':''}" onclick="toggle(${c})" aria-label="${face(c)}">${art(c)}</button>`).join('')}</div>
-  <p>${btn('Sort by '+(bySuit?'rank':'suit'),'bySuit=!bySuit;pusoy()')}${btn('Auto arrange','auto()')}${btn('Undo','undo()')}${btn('Return to hand','place(-1)')}${rows.flat().length===13?btn('Submit',"emit('submit',rows)"):''}</p>`:done||g.phase==='waiting'?btn(done?'Next round':'Start',"emit('deal')"):''}`;
+  const sign=n=>(n>0?'+':'')+n;
+  const score=done&&me_.byRow?`<div class="score">${ROWS.map((n,i)=>`${n} <b>${sign(me_.byRow[i])}</b>`).join(' &nbsp; ')} &nbsp; Total <b>${sign(me_.points)}</b></div>`:'';
+  app.innerHTML=`<p>Table ${esc(g.code)}, round ${g.round}${g.waiting?'. You join next round.':''}</p>`+table('ps',dealer()+seats+`<div class="mid">${areas}</div>`)+score
+  +(editing?`<p>Tap cards, then tap Front, Middle or Back.</p><div class="hand">${left.map(c=>`<button class="c ${sel.has(c)?'on':''}" onclick="toggle(${c})" aria-label="${face(c)}">${art(c)}</button>`).join('')}</div>`
+  +bar(btn('Sort by '+(bySuit?'rank':'suit'),'bySuit=!bySuit;pusoy()')+btn('Auto arrange','auto()')+btn('Undo','undo()')+btn('Return','place(-1)')+(rows.flat().length===13?btn('Submit',"emit('submit',rows)"):''))
+  :done||g.phase==='waiting'?bar(btn(done?'Next round':'Start',"emit('deal')")):'');
 }
 theme();home();
 </script>

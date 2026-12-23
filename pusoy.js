@@ -56,7 +56,7 @@ module.exports=io=>{
       nsp.to(p.id).emit('state',{code:t.code,you,waiting:!on,round:t.round,phase:t.phase,
         hand:on&&t.phase==='arranging'?seat.hand:[],mine:on?seat.set:null,
         seats:t.seats.map(s=>({name:s.name,av:s.av,bot:s.bot,wins:s.wins,score:s.score,ready:!!s.set,
-          ...(t.phase==='results'?{rows:s.set,points:s.points,special:!!special(s.set),labels:s.set.map(h=>special(s.set)&&isRun(h)&&h.length===3?'Straight':NAMES[rate(h).cat])}:{})}))});
+          ...(t.phase==='results'?{rows:s.set,points:s.points,byRow:t.seats.some(x=>special(x.set))?null:s.byRow,special:!!special(s.set),labels:s.set.map(h=>special(s.set)&&isRun(h)&&h.length===3?'Straight':NAMES[rate(h).cat])}:{})}))});
     }});
   }
   function deal(t){
@@ -77,11 +77,12 @@ module.exports=io=>{
     s.set=r;
     if(t.seats.every(x=>x.set)){
       clearTimeout(t.timer);t.phase='results';
-      for(const x of t.seats)x.points=0;
+      for(const x of t.seats){x.points=0;x.byRow=[0,0,0]}
       for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){
         const x=t.seats[a],y=t.seats[b],sx=special(x.set),sy=special(y.set);
         const p=sx||sy?3*Math.sign(sx-sy):[0,1,2].reduce((n,i)=>n+Math.sign(rate(x.set[i]).v-rate(y.set[i]).v),0);
         x.points+=p;y.points-=p;
+        if(!sx&&!sy)for(let i=0;i<3;i++){const d=Math.sign(rate(x.set[i]).v-rate(y.set[i]).v);x.byRow[i]+=d;y.byRow[i]-=d}
       }
       const top=Math.max(...t.seats.map(x=>x.points));
       for(const x of t.seats){x.score+=x.points;if(top>0&&x.points===top)x.wins++}
