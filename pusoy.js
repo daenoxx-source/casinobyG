@@ -120,4 +120,5 @@ module.exports=io=>{
       if(t.seats.every(x=>!x.id&&!x.next?.id))setTimeout(()=>{if(t.seats.every(x=>!x.id&&!x.next?.id)){clearTimeout(t.timer);tables.delete(t.code)}},60000);
     });
   });
+  return ()=>[...tables.keys()];
 };

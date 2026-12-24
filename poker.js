@@ -28,20 +28,53 @@ function pots(seats){ // returns [{amount, eligible seat numbers}]
   return out;
 }
 const shuffle=d=>{for(let i=d.length-1;i>0;i--){const j=randomInt(i+1);[d[i],d[j]]=[d[j],d[i]]}return d};
-function equity(hole,board,foes){ // Monte Carlo using only what this player can see
+function equity(hole,board,foes,sims=120){ // Monte Carlo using only what this player can see
   const rest=[...Array(52).keys()].filter(c=>!hole.includes(c)&&!board.includes(c));let win=0;
-  for(let n=0;n<120;n++){
+  for(let n=0;n<sims;n++){
     const d=shuffle([...rest]),b=[...board,...d.splice(0,5-board.length)],mine=best([...hole,...b]);
     let top=0;for(let f=0;f<foes;f++)top=Math.max(top,best([...d.splice(0,2),...b]));
     win+=mine>top?1:mine===top?.5:0;
   }
-  return win/120;
+  return win/sims;
+}
+const FACE={11:'J',12:'Q',13:'K',14:'A'},rank=v=>FACE[v]||String(v);
+function holding(hole,board){
+  if(board.length)return title(best([...hole,...board]));
+  const [a,b]=hole.map(val).sort((x,y)=>y-x);
+  return a===b?'Pair of '+rank(a)+'s':rank(a)+'-'+rank(b)+(suit(hole[0])===suit(hole[1])?' suited':'');
+}
+function draws(hole,board){ // unseen cards that would give you a straight or better draw hand next
+  const out={};
+  if(board.length<3||board.length>4||cat(best([...hole,...board]))>=4)return out;
+  for(let c=0;c<52;c++){
+    if(hole.includes(c)||board.includes(c))continue;
+    const k=cat(best([...hole,...board,c]));
+    if((k===4||k===5||k===8)&&(board.length<4||cat(score5([...board,c]))<k))out[NAMES[k]]=(out[NAMES[k]]||0)+1;
+  }
+  return out;
 }
 module.exports=io=>{
   const nsp=io.of('/poker'),tables=new Map();
   const bot=i=>({name:'Bot '+(i+1),av:'🤖',bot:true,chips:START,hole:[],bet:0,total:0,folded:true});
   const can=s=>!s.folded&&s.chips>0;
   const wait=(t,ms,fn)=>{clearTimeout(t.timer);t.timer=setTimeout(fn,ms)};
+  function hint(t,i,pot){ // built only from this player's own cards and the board
+    const s=t.seats[i];
+    if(s.folded||s.hole.length!==2)return null;
+    const name=holding(s.hole,t.board);
+    if(t.turn===null)return{name,rank:t.board.length?cat(best([...s.hole,...t.board])):null};
+    const foes=t.seats.filter((x,j)=>j!==i&&!x.folded).length,key=[...s.hole,...t.board,foes].join();
+    if(s.memo?.key!==key)s.memo={key,odds:equity(s.hole,t.board,foes,300),draws:draws(s.hole,t.board)};
+    const {odds}=s.memo,h={name,foes,odds:Math.round(odds*100),draws:s.memo.draws,
+      rank:t.board.length?cat(best([...s.hole,...t.board])):+(val(s.hole[0])===val(s.hole[1]))};
+    if(t.turn===i){
+      const owe=Math.min(t.cur-s.bet,s.chips),need=owe?owe/(pot+owe):0;
+      const raise=!s.acted&&s.chips>owe&&t.seats.some((x,j)=>j!==i&&can(x)),strong=Math.min(.75,1.6/(foes+1));
+      h.need=Math.round(need*100);
+      h.advice=raise&&odds>strong?'Raise':!owe?'Check':odds>need+.03?'Call':'Fold';
+    }
+    return h;
+  }
   function send(t){
     const pot=t.seats.reduce((a,s)=>a+s.total,0);
     t.seats.forEach((me,you)=>{
@@ -49,7 +82,7 @@ module.exports=io=>{
         if(!p||!p.id)continue;
         const seated=p===me,s=me;
         const owe=Math.min(t.cur-s.bet,s.chips);
-        nsp.to(p.id).emit('state',{code:t.code,you,waiting:!seated,phase:t.phase,board:t.board,pot,button:t.button,turn:t.turn,msg:t.msg,
+        nsp.to(p.id).emit('state',{code:t.code,you,hint:seated?hint(t,you,pot):null,waiting:!seated,phase:t.phase,board:t.board,pot,button:t.button,turn:t.turn,msg:t.msg,
           legal:seated&&t.turn===you?{owe,min:Math.min(t.cur+t.min,s.bet+s.chips),max:s.bet+s.chips,raise:!s.acted&&s.chips>owe&&t.seats.some((x,i)=>i!==you&&can(x))}:null,
           seats:t.seats.map((x,i)=>({name:x.name,av:x.av,bot:x.bot,chips:x.chips,bet:x.bet,status:x.status,
             cards:!x.hole.length?[]:(i===you&&seated)||(t.show&&!x.folded)?x.hole:[-1,-1]}))});
@@ -169,5 +202,6 @@ module.exports=io=>{
       if(t.seats.every(x=>(x.bot||!x.id)&&!x.next?.id))t.empty=setTimeout(()=>{clearTimeout(t.timer);tables.delete(t.code)},60000);
     });
   });
+  return ()=>[...tables.keys()];
 };
 Object.assign(module.exports,{best,title,pots});

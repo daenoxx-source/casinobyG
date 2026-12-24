@@ -1,7 +1,12 @@
 // Casino ni G: Blackjack server. Everything lives in memory; a restart starts fresh.
 const http=require('http'),fs=require('fs'),path=require('path'),{randomInt}=require('crypto'),{Server}=require('socket.io');
 const PAGES={'/':'index.html','/index.html':'index.html'};
+let others=[];
 const web=http.createServer((q,r)=>{
+  if(q.url==='/rooms'){ // a count only, never the codes
+    r.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+    return r.end(JSON.stringify({n:new Set([...tables.keys(),...others.flatMap(f=>f())]).size}));
+  }
   const f=PAGES[q.url.split('?')[0]];
   if(!f){r.writeHead(404);return r.end('Not found')}
   r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
@@ -125,11 +130,10 @@ io.on('connection',sock=>{
     if(t.phase==='playing'&&t.turn.s===t.seats.indexOf(me))advance(t);
   });
 });
-require('./poker')(io);
-require('./pusoy')(io);
+others=[require('./poker')(io),require('./pusoy')(io)];
 for(const n of ['/','/poker','/pusoy']){const nsp=io.of(n);nsp.on('connection',sock=>{
   let room,name,last=0;
   sock.on('join',m=>{if(room||!m)return;room=String(m.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);name=String(m.name||'Player').slice(0,12);sock.join(room)});
-  sock.on('react',e=>{if(room&&['👍','😂','❤️','🔥','👏'].includes(e)&&Date.now()-last>1000){last=Date.now();nsp.to(room).emit('react',e,name)}});
+  sock.on('react',e=>{if(room&&['😀','😂','😍','😯','😎','👍','👏','🎉'].includes(e)&&Date.now()-last>1000){last=Date.now();nsp.to(room).emit('react',e,name)}});
 })}
 web.listen(process.env.PORT||3000,()=>console.log('Casino ni G running'));
