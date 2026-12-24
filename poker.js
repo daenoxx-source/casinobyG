@@ -140,6 +140,7 @@ module.exports=io=>{
       if(t||!m||typeof m.token!=='string'||m.token.length<8)return;
       const code=String(m.code||'MAIN').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8)||'MAIN';
       let table=tables.get(code);
+      if(!table&&m.create===false)return sock.emit('missing');
       if(!table){
         if(tables.size>=100)return sock.emit('full');
         table={code,seats:[0,1,2,3].map(bot),board:[],phase:'Starting soon',button:randomInt(4),turn:null,cur:0,min:BB,

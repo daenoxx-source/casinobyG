@@ -47,7 +47,7 @@ function peek(t){
   advance(t);
 }
 function advance(t){
-  for(let s=0;s<4;s++){
+  for(let s=0;s<t.seats.length;s++){
     const h=t.seats[s].hands.findIndex(x=>!x.done);
     if(h<0)continue;
     t.turn={s,h};const p=t.seats[s];
@@ -98,8 +98,9 @@ io.on('connection',sock=>{
     const token=typeof m.token==='string'&&m.token.length>=8?m.token.slice(0,40):null;
     const old=token&&table?.seats.find(s=>s.token===token);
     if(old){t=table;me=old;me.id=sock.id;me.gone=0;clearTimeout(t.empty);return send(t)}
+    if(!table&&m.create===false)return sock.emit('missing');
     if(table&&table.seats.every(s=>!s.bot))return sock.emit('full');
-    if(!table){if(tables.size>=100)return sock.emit('full');table={code,seats:[0,1,2,3].map(bot),deck:[],dealer:[],phase:'new'};table.level=m.level;tables.set(code,table)}
+    if(!table){if(tables.size>=100)return sock.emit('full');table={code,seats:[0,1,2].map(bot),deck:[],dealer:[],phase:'new'};table.level=m.level;tables.set(code,table)}
     t=table;const i=t.seats.findIndex(s=>s.bot);
     const av=typeof m.av==='string'&&(m.av.length<9||(m.av.length<20000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.av)))?m.av:'😎';
     clearTimeout(t.empty);me=t.seats[i]={token,id:sock.id,name:String(m.name||'Player').slice(0,12),av,chips:START,hands:[]};
@@ -126,4 +127,9 @@ io.on('connection',sock=>{
 });
 require('./poker')(io);
 require('./pusoy')(io);
+for(const n of ['/','/poker','/pusoy']){const nsp=io.of(n);nsp.on('connection',sock=>{
+  let room,name,last=0;
+  sock.on('join',m=>{if(room||!m)return;room=String(m.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);name=String(m.name||'Player').slice(0,12);sock.join(room)});
+  sock.on('react',e=>{if(room&&['👍','😂','❤️','🔥','👏'].includes(e)&&Date.now()-last>1000){last=Date.now();nsp.to(room).emit('react',e,name)}});
+})}
 web.listen(process.env.PORT||3000,()=>console.log('Casino ni G running'));

@@ -50,12 +50,13 @@ function botRows(hand,level){
 }
 module.exports=io=>{
   const nsp=io.of('/pusoy'),tables=new Map(),bot=i=>({name:'Bot '+(i+1),av:'🤖',bot:true,wins:0,score:0});
+  const host=t=>(t.seats.find(s=>s.token===t.host&&s.id)||t.seats.find(s=>s.id))?.token;
   function send(t){
     t.seats.forEach((seat,you)=>{for(const p of [seat,seat.next]){
       if(!p||!p.id)continue;const on=p===seat;
       nsp.to(p.id).emit('state',{code:t.code,you,waiting:!on,round:t.round,phase:t.phase,
         hand:on&&t.phase==='arranging'?seat.hand:[],mine:on?seat.set:null,
-        seats:t.seats.map(s=>({name:s.name,av:s.av,bot:s.bot,wins:s.wins,score:s.score,ready:!!s.set,
+        seats:t.seats.map(s=>({host:!!s.token&&s.token===host(t),name:s.name,av:s.av,bot:s.bot,wins:s.wins,score:s.score,ready:!!s.set,
           ...(t.phase==='results'?{rows:s.set,points:s.points,byRow:t.seats.some(x=>special(x.set))?null:s.byRow,special:!!special(s.set),labels:s.set.map(h=>special(s.set)&&isRun(h)&&h.length===3?'Straight':NAMES[rate(h).cat])}:{})}))});
     }});
   }
@@ -96,6 +97,7 @@ module.exports=io=>{
       if(t||!m||typeof m.token!=='string'||m.token.length<8)return;
       const code=String(m.code||'MAIN').toUpperCase().slice(0,8);
       let table=tables.get(code);
+      if(!table&&m.create===false)return sock.emit('missing');
       if(!table){if(tables.size>=100)return sock.emit('full');table={code,seats:[0,1,2,3].map(bot),round:0,phase:'waiting',level:m.level};tables.set(code,table)}
       token=m.token.slice(0,40);t=table;
       let p=me();
@@ -106,9 +108,9 @@ module.exports=io=>{
         p={token,name:String(m.name||'Player').slice(0,12),av,wins:0,score:0};
         if(t.phase==='arranging')t.seats[i].next=p;else t.seats[i]=p;
       }
-      p.id=sock.id;p.gone=0;send(t);
+      p.id=sock.id;p.gone=0;t.host=t.host||token;send(t);
     });
-    sock.on('deal',()=>{if(me())deal(t)});
+    sock.on('deal',()=>{if(me()&&token===host(t))deal(t)});
     sock.on('submit',r=>{const s=me();if(s&&s.hand)submit(t,s,r)});
     sock.on('auto',done=>{const s=me();if(s&&s.hand&&typeof done==='function')done(arrange(s.hand))});
     sock.on('disconnect',()=>{
