@@ -1,275 +1,248 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Casino ni G</title>
-<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Playfair+Display:wght@700&display=swap">
-<style>
-:root{--gold:#d8b76a;--ivory:#fbf6e9}
-body{margin:0;min-height:100vh;background:#06241a radial-gradient(ellipse at 50% 30%,#17694a,#06241a 75%);color:var(--ivory);font:16px system-ui,sans-serif;text-align:center}
-main{box-sizing:border-box;max-width:720px;margin:12px auto;padding:20px 12px;border:1px solid var(--gold);outline:1px solid #d8b76a55;outline-offset:5px;border-radius:24px;width:calc(100% - 24px)}
-h1,h2,h3{font-family:'Playfair Display',Georgia,serif;color:var(--gold);margin:14px}
-h1{font-size:2.8rem}
-button,input{font:inherit;padding:11px 20px;margin:5px;border-radius:999px;border:1px solid var(--gold)}
-input{background:#0005;color:var(--ivory);text-align:center}
-button{background:linear-gradient(#f3dc9a,#c49a45);color:#241a05;font-weight:700;cursor:pointer}
-button:disabled{opacity:.35;cursor:default}
-:focus-visible{outline:3px solid #fff}
-.c{display:inline-block;box-sizing:border-box;width:46px;height:66px;line-height:62px;padding:0;margin:3px;border-radius:7px;border:2px solid var(--gold);background:linear-gradient(145deg,#fff,#efe5ca);color:#14110f;font:700 1.15rem/62px 'Playfair Display',Georgia,serif;box-shadow:0 4px 8px #0007;vertical-align:middle}
-.r{color:#a80f2b}
-button.c{transition:transform .15s}
-button.c.on{transform:translateY(-12px);box-shadow:0 10px 16px #000a,0 0 0 3px #fff3b0}
-.p{max-width:340px;margin:4px auto;padding:7px;border-bottom:1px solid #d8b76a33}
-.turn{background:#d8b76a2e;border:1px solid var(--gold);border-radius:999px}
-.fan{height:110px;display:flex;justify-content:center;align-items:flex-end}
-.fan .c{margin:0 -8px;transform-origin:50% 140%;transform:rotate(var(--a))}
-.av{display:inline-block;width:30px;height:30px;line-height:30px;border-radius:50%;background:#06241a;border:2px solid var(--gold);margin-right:8px}
-.back{display:inline-block;width:9px;height:22px;margin-left:-3px;border:1px solid var(--gold);border-radius:3px;background:repeating-linear-gradient(45deg,#7d1128 0 3px,#a8233d 3px 6px);vertical-align:middle}
-.crown{width:110px;display:block;margin:auto}
-.c{width:72px;height:101px;line-height:0;border:1px solid #9a8a60;background:#fff;font-family:Georgia,serif;font-weight:700}
-button.c{background:#fff}
-.c svg{display:block;width:100%;height:100%}
-.fan{height:145px}
-:root{--felt:#6d1430;--edge:#24040e;--face:#fbf6e9;--b1:#7d1128;--b2:#a8233d}
-body{background:var(--edge) radial-gradient(ellipse at 50% 30%,var(--felt),var(--edge) 75%)}
-.c,button.c{background:var(--face);box-shadow:none;transition:none}
-button.c.on{box-shadow:0 0 0 3px #fff3b0}
-.back{background:repeating-linear-gradient(45deg,var(--b1) 0 3px,var(--b2) 3px 6px)}
-.av{background:var(--edge);overflow:hidden;vertical-align:middle}
-.av img{width:100%;height:100%;object-fit:cover;display:block}
-table{margin:auto;border-collapse:collapse}td,th{padding:5px 10px;border-bottom:1px solid #d8b76a55}
-select{font:inherit;padding:8px;border-radius:8px}
-.table{position:relative;max-width:700px;height:720px;margin:auto}
-.oval{position:absolute;inset:100px 6%;border:5px solid var(--gold);border-radius:50%;background:radial-gradient(#8a1c3d,#4a0c20)}
-.mid{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:220px}
-.seat{position:absolute;width:132px;padding:3px;background:var(--edge);border:1px solid #d8b76a55;border-radius:12px;font-size:12px}
-.seat .c,.mid .c{width:30px;height:42px;margin:1px}.seat .back{width:22px;height:34px;margin:1px}
-.p0{bottom:0;left:calc(50% - 69px)}.p1{left:0;top:290px}.p2{top:0;left:calc(50% - 69px)}.p3{right:0;top:290px}
-.bj .p2{top:60px;left:0}.bj .dl{top:0;left:calc(50% - 69px)}
-@media(max-width:480px){main{padding:8px 2px;width:calc(100% - 8px)}.seat{width:104px}.p0,.p2,.bj .dl{left:calc(50% - 55px)}.bj .p2{left:0}.mid{width:150px}}
-.pt{display:grid;grid-template-columns:1fr 250px 1fr;grid-template-areas:". top ." "left mid right" ". me .";gap:6px;align-items:center;max-width:700px;margin:auto;padding:14px;border:4px solid var(--gold);border-radius:80px;background:radial-gradient(#8a1c3d,#4a0c20)}
-.ps{background:var(--edge);border-radius:12px;padding:4px;font-size:12px;min-width:0}.s0{grid-area:me}.s1{grid-area:left}.s2{grid-area:top}.s3{grid-area:right}
-.centre{grid-area:mid}.area{border:2px solid var(--gold);border-radius:10px;margin:4px 0;padding:3px;min-height:76px;cursor:pointer}
-.row,.tiny{display:flex;justify-content:center;gap:2px}.area .c{width:40px;height:56px;margin:0}.tiny .c{width:17px;height:24px;margin:0}
-.hand{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;max-width:760px;margin:auto}.hand .c{width:100%;height:auto;aspect-ratio:5/7;margin:0}
-@media(max-width:600px){.pt{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"left top right" "mid mid mid" "me me me";padding:8px;border-radius:30px}.hand{grid-template-columns:repeat(7,minmax(0,1fr))}}
-:root{--cw:clamp(23px,5vw,52px)}
-main{max-width:980px;width:100%;margin:0 auto;padding:4px;border:0;outline:0}
-.tb{position:relative;height:clamp(540px,62vw,640px);margin:auto}
-.felt{position:absolute;inset:55px 5% 60px;border-radius:45% / 50%;background:radial-gradient(ellipse,#ffffff26,transparent 70%),var(--felt);border:clamp(10px,2.5vw,24px) solid #2b1712;box-shadow:0 0 0 2px var(--gold),inset 0 0 0 2px var(--gold),0 14px 24px #000a}
-.pl{position:absolute;width:24%;font-size:clamp(10px,1.6vw,13px);line-height:1.25;z-index:1}
-.p0{bottom:0;left:38%}.p1{left:0;top:36%}.p2{top:4%;left:8%}.p3{right:0;top:36%}.dealer{top:0;left:38%}
-.face .av{width:clamp(34px,6vw,58px);height:clamp(34px,6vw,58px);line-height:clamp(34px,6vw,58px);font-size:clamp(20px,4vw,36px);margin:0}
-.plate{display:inline-block;min-width:70%;max-width:100%;background:#000c;border:1px solid var(--gold);border-radius:8px;padding:1px 5px;margin-top:-4px;position:relative}
-.act .av,.act .plate{box-shadow:0 0 0 3px #ffe27a}
-.tag{display:inline-block;background:#e0a91b;color:#1d1400;font-weight:700;border-radius:6px;padding:0 7px}
-.chip{display:inline-block;background:#8b1026;border:2px dashed #fbf6e9;border-radius:99px;padding:0 8px;font-weight:700}
-.mid{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44%}
-.tb .row{display:flex;justify-content:center;gap:2px;margin:2px 0}
-.tb .c{width:var(--cw);height:calc(var(--cw)*1.4);margin:0;flex:none}.tb .back{width:calc(var(--cw)*.6);height:calc(var(--cw)*.9);margin:0}
-.pl .c{width:calc(var(--cw)*.75);height:calc(var(--cw)*1.05)}
-.tb .stack{gap:0}.tb .stack>*+*{margin-left:calc(var(--cw)*-.35)}
-.ps{height:clamp(600px,68vw,700px)}.ps .mid{top:52%}.ps .area{min-height:calc(var(--cw)*1.3);padding:1px;margin:3px 0}.ps .area .c{width:calc(var(--cw)*.82);height:calc(var(--cw)*1.15)}
-.ps .p2{top:2%}
-.bar{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:6px;background:#000a;z-index:5}.bar:empty{display:none}
-.bar button{border-radius:8px;min-width:88px;margin:0}
-.score{display:inline-block;background:#000c;border:1px solid var(--gold);border-radius:8px;padding:6px 14px;margin:6px}
-@media(max-width:600px){.ps .mid{width:54%}.ps .area .c{width:27px;height:38px}.ps .p1,.ps .p3{width:21%}}
-:root{--cw:clamp(26px,5.6vw,60px)}
-body,button,input,select{font-family:Nunito,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-h1,h2,h3{font-family:'Playfair Display',Georgia,serif;color:var(--gold)}
-main{max-width:1180px}
-.badge{display:inline-block;background:#0006;border:1px solid #d8b76a77;border-radius:99px;padding:4px 14px}
-.cards{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
-.gcard{width:230px;padding:14px;border:2px solid var(--gold);border-radius:18px;outline:1px solid #d8b76a66;outline-offset:-8px;background:radial-gradient(circle at 50% 20%,#ffffff2e,transparent 65%),var(--g)}
-.art{font:700 44px Georgia;margin:16px;color:var(--face);text-shadow:0 3px 6px #000a}
-.felt{inset:48px 2% 52px;border-radius:70px;border-color:#5a3418}
-.tb.bj .felt,.tb.ps .felt{background:radial-gradient(ellipse,#ffffff1f,transparent 70%),#17694a}
-.tb{height:clamp(540px,56vw,640px)}.ps{height:clamp(640px,66vw,720px)}
-.pk .p2,.ps .p2{left:38%;top:0}
-.c,button.c{background:linear-gradient(135deg,#fffaf0,#f3e9d2);border:1px solid #b8902f}
-.back{border:2px solid var(--gold);background:radial-gradient(circle,var(--gold) 0 12%,transparent 14%),repeating-linear-gradient(45deg,transparent 0 4px,#d8b76a77 4px 5px),repeating-linear-gradient(-45deg,transparent 0 4px,#d8b76a77 4px 5px),var(--b1)}
-.bj .pl:not(.dealer){display:flex;flex-direction:column;align-items:center}.bj .pl:not(.dealer)>.row,.bj .pl:not(.dealer)>.chip{order:-1}
-.bj .p0{bottom:0}.br{flex-basis:100%}
-.emo{position:fixed;right:6px;top:6px;display:flex;gap:2px;background:#000a;border-radius:99px;padding:3px;z-index:9}.emo button{padding:3px 6px;margin:0;background:none;border:0}
-.float{position:fixed;bottom:20%;font-size:30px;pointer-events:none;z-index:10;animation:up 2s ease-out forwards}@keyframes up{to{transform:translateY(-220px);opacity:0}}
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Casino ni G</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    :root{--bg:#16100e;--lounge:#241814;--felt:#5d1822;--felt-gold:#d4af5a;--ivory:#f7f1e3;--ink:#231815;--muted:#c8b8a6;--accent:#e5b85c;--ok:#2f9e6b;--bad:#c94a4a}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(circle at top,#2b1c17,var(--bg));color:#f8f3ea;font-family:'Plus Jakarta Sans',system-ui,sans-serif;min-height:100vh}
+    h1,h2,h3,.serif{font-family:'Fraunces',Georgia,serif;letter-spacing:.01em}
+    .num{font-variant-numeric:tabular-nums}
+    header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 22px;background:rgba(20,13,11,.85);border-bottom:1px solid rgba(212,175,90,.28)}
+    .brand{display:flex;align-items:center;gap:10px}
+    .code-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    input,button,select{font:inherit;border-radius:10px;border:1px solid rgba(212,175,90,.35);background:#2d1f1a;color:#fff;padding:8px 12px}
+    button{cursor:pointer;font-weight:600}
+    button.primary{background:linear-gradient(135deg,#e2b659,#b5862e);color:#1f140d;border:none}
+    .lobby{max-width:1100px;margin:28px auto;padding:0 18px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:18px}
+    .card-ui{background:var(--lounge);border:1px solid rgba(212,175,90,.28);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+    .badge{display:inline-block;font-size:12px;padding:3px 9px;border-radius:999px;background:rgba(212,175,90,.16);color:var(--accent)}
+    .table-wrap{max-width:1240px;margin:18px auto;padding:0 16px;display:none}
+    .felt{position:relative;width:100%;min-height:420px;border-radius:64px;background:radial-gradient(ellipse at center,#761e2b,var(--felt));border:4px solid var(--felt-gold);box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 18px 40px rgba(0,0,0,.45);padding:26px;display:flex;flex-direction:column;justify-content:space-between}
+    .seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+    .seat{background:rgba(20,12,10,.72);border:1px solid rgba(212,175,90,.3);border-radius:14px;padding:10px;text-align:center}
+    .playing-card{display:inline-flex;align-items:center;justify-content:center;width:44px;height:62px;border-radius:8px;background:var(--ivory);color:var(--ink);font-weight:700;margin:2px;box-shadow:0 3px 8px rgba(0,0,0,.35);border:1px solid #d7cbb3}
+    .playing-card.red{color:#a8242c}
+    .playing-card.back{background:repeating-linear-gradient(45deg,#7e1724,#7e1724 6px,#c89d43 6px,#c89d43 8px);color:transparent}
+    .pyramid-row{display:flex;justify-content:center;gap:4px;margin:3px 0;padding:2px 6px;border-radius:8px}
+    .pyramid-row.win{outline:2px solid var(--accent);background:rgba(47,158,107,.18)}
+    .pyramid-row.lose{opacity:.5;text-decoration:line-through}
+    .hud-bottom{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;background:rgba(22,15,13,.88);padding:12px 16px;border-radius:14px;border:1px solid rgba(212,175,90,.25)}
+    .reactions{display:flex;gap:6px}
+    .toast{position:fixed;top:74px;right:20px;background:#2b1d17;border:1px solid var(--accent);padding:10px 14px;border-radius:12px;font-size:18px;z-index:50}
+    .side-hint{position:fixed;left:18px;top:110px;width:210px;background:rgba(26,17,14,.92);border:1px solid rgba(212,175,90,.35);border-radius:14px;padding:12px;z-index:20;display:none}
+    .fx-banner{position:fixed;top:22%;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#e5b85c,#9f6f1d);color:#1f140d;padding:14px 28px;border-radius:999px;font-weight:700;font-size:22px;display:none;z-index:60}
+  </style>
 </head>
 <body>
-<button onclick="home()">← Lobby</button>
-<main id="app"></main>
-<script src="/socket.io/socket.io.js"></script>
-<script>
-const app=document.getElementById('app');
-const store=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const R=['3','4','5','6','7','8','9','10','J','Q','K','A','2'],S=['♣','♠','♥','♦'];
-const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
-const face=c=>R[c>>2]+S[c&3];
-const memo=[];
-const art=c=>memo[c]??=draw(c);
-function draw(c){
-  const r=R[c>>2],u=S[c&3],col=(c&3)>1?'#c4122f':'#111';
-  const t=(x,y,z,v)=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" fill="${col}">${v}</text>`;
-  const corner=t(15,27,r==='10'?23:28,r)+t(15,51,26,u);
-  let mid='';
-  if('JQK'.includes(r)){
-    const hat={K:'<path d="M32 44V20l9 11 9-15 9 15 9-11v24Z" fill="#e8b830" stroke="#6b4a00"/>',
-      Q:'<path d="M31 70q-3-38 19-38t19 38Z" fill="#7a3f12"/><path d="M36 38l3-15 6 9 5-12 5 12 6-9 3 15Z" fill="#e8b830" stroke="#6b4a00"/>',
-      J:'<path d="M33 44q1-22 25-18l10 18Z" fill="#1f5fa8"/><path d="M60 30q14-20 16-12-2 10-14 17Z" fill="#c4122f"/>'}[r];
-    mid=`<rect x="27" y="12" width="46" height="116" rx="3" fill="#dce9f7" stroke="#b8902f" stroke-width="2"/>${hat}
-    <path d="M29 127q2-48 21-48t21 48Z" fill="${col==='#111'?'#263a7a':'#b3122d'}"/><path d="M44 82l6 45 6-45Z" fill="#e8b830"/>
-    <circle cx="50" cy="57" r="15" fill="#f6cfa8"/><path d="M42 54h5m6 0h5" stroke="#222" stroke-width="3"/><path d="M45 65q5 4 10 0" fill="none" stroke="#a3342f" stroke-width="2"/>
-    ${r==='K'?'<path d="M36 60q14 10 28 0-2 27-14 29-12-2-14-29Z" fill="#8a8a8a"/><path d="M44 66h12" stroke="#fff" stroke-width="2"/>':''}
-    ${r==='Q'?'<circle cx="65" cy="96" r="7" fill="#e85d8a"/><circle cx="65" cy="96" r="3" fill="#ffd23f"/>':''}${t(50,122,20,u)}`;
-  }else if(r==='A') mid=t(52,94,66,u);
-  else{
-    const L=39,M=52,X=65,a=38,b=62,d=88,e=112;
-    const P={2:[M,a,M,e],3:[M,a,M,75,M,e],4:[L,a,X,a,L,e,X,e],5:[L,a,X,a,M,75,L,e,X,e],6:[L,a,X,a,L,75,X,75,L,e,X,e],
-      7:[L,a,X,a,M,56,L,75,X,75,L,e,X,e],8:[L,a,X,a,M,56,L,75,X,75,M,94,L,e,X,e],9:[L,a,X,a,L,b,X,b,M,75,L,d,X,d,L,e,X,e],
-      10:[L,a,X,a,M,50,L,b,X,b,L,d,X,d,M,100,L,e,X,e]}[r];
-    for(let i=0;i<P.length;i+=2)mid+=t(P[i],P[i+1]+8,24,u);
-  }
-  return `<svg viewBox="0 0 100 140" role="img" aria-label="${r}${u}">${mid}${corner}<g transform="rotate(180 50 70)">${corner}</g></svg>`;
-}
-const card=c=>`<span class="c">${art(c)}</span>`;
-const clean=a=>typeof a==='string'&&(a==='🤖'||AV.includes(a)||(a.length<20000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a)))?a:'😎';
-const avatar=a=>`<span class="av">${a.startsWith('data:')?`<img src="${a}" alt="">`:a}</span>`;
-const fan=`<div class="fan" aria-hidden="true">${[48,49,50,51].map((c,i)=>`<span class="c" style="--a:${i*16-24}deg">${art(c)}</span>`).join('')}</div>`;
-/* ---------- profile and style ---------- */
-const AV=['😎','🦁','🐯','🦊','🐼','👑','🌹','🐉'];
-const TABLES={Burgundy:['#6d1430','#24040e'],Emerald:['#17694a','#06241a'],Midnight:['#1d3566','#070d1f'],Charcoal:['#3a3a3f','#101012']};
-const BACKS={Burgundy:['#7d1128','#a8233d'],Blue:['#16356b','#2a579f'],Black:['#111','#333'],Gold:['#8a6a1f','#c49a45']};
-const FACES={Ivory:'#fbf6e9',White:'#fff',Parchment:'#efdcae',Blush:'#fbe4e8'};
-let me={name:'',av:'😎',table:'Burgundy',back:'Burgundy',face:'Ivory',...store('me',{})};
-me.av=clean(me.av);
-function theme(){
-  const set=(k,v)=>document.documentElement.style.setProperty(k,v);
-  const t=TABLES[me.table]||TABLES.Burgundy,b=BACKS[me.back]||BACKS.Burgundy;
-  set('--felt',t[0]);set('--edge',t[1]);set('--b1',b[0]);set('--b2',b[1]);set('--face',FACES[me.face]||FACES.Ivory);
-}
-function change(k,v){me[k]=v;keep('me',me);theme();profile()}
-function photo(file){ // shrink to a tiny square so it sends instantly
-  if(!file)return;
-  const img=new Image(),url=URL.createObjectURL(file);
-  img.onload=()=>{
-    const c=document.createElement('canvas'),m=Math.min(img.width,img.height);c.width=c.height=80;
-    c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,80,80);
-    URL.revokeObjectURL(url);change('av',c.toDataURL('image/jpeg',.7));
-  };
-  img.onerror=()=>alert('That photo could not be opened. Try a JPG or PNG.');
-  img.src=url;
-}
-function profile(){
-  const pick=(k,label,o)=>`<p>${label} <select onchange="change('${k}',this.value)">${Object.keys(o).map(x=>`<option ${me[k]===x?'selected':''}>${x}</option>`).join('')}</select></p>`;
-  app.innerHTML=`<h1>Your profile</h1>${avatar(me.av)}<p><input value="${esc(me.name)}" maxlength="12" placeholder="Your name" onchange="change('name',this.value.trim())"></p>
-  <p>${AV.map(a=>`<button onclick="change('av','${a}')">${a}</button>`).join('')}</p>
-  <p>Or use your photo: <input type="file" accept="image/*" onchange="photo(this.files[0])"></p>
-  ${pick('table','Table',TABLES)}${pick('back','Card back',BACKS)}${pick('face','Card face',FACES)}
-  <p>${card(48)} <i class="back"></i></p><button onclick="home()">Done</button>`;
-}
+  <header>
+    <div class="brand">
+      <h1 style="margin:0;font-size:22px">Casino ni G</h1>
+      <span class="badge" id="roomBadge">Isolated Lounge</span>
+    </div>
+    <div class="code-bar">
+      <input id="nameInput" placeholder="Your name" value="Player" style="width:120px" />
+      <button id="createCodeBtn" class="primary">Create Code</button>
+      <input id="codeInput" placeholder="Room code" maxlength="8" style="width:110px;text-transform:uppercase" />
+      <button id="joinCodeBtn">Join by Code</button>
+      <button id="leaveBtn" style="display:none">Lobby</button>
+    </div>
+  </header>
 
-/* ---------- lobby and connection ---------- */
-let sock=null,game='',G=null,rows,round,sel,token='';
-try{token=sessionStorage.getItem('tk')||''}catch{}
-if(!token){token=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);try{sessionStorage.setItem('tk',token)}catch{}}
-const btn=(t,f)=>`<button onclick="${f}">${t}</button>`,emit=(...a)=>sock.emit(...a);
-const GAMES={bj:['Blackjack','Classic, 3 seats and a dealer','♠ A K','#14543c'],poker:['Poker','Texas Hold’em, 4 seats','♥ Q J','#6d1430'],pusoy:['Pusoy','13 cards, 4 seats','♣ 3·5·5','#14485a']};
-const TITLE={bj:'Blackjack',poker:'Texas Hold’em',pusoy:'Pusoy'};
-let myCode='';
-const newCode=()=>Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.random()*31|0]).join('');
-function home(){
-  sock?.disconnect();sock=null;
-  app.innerHTML=`<h1>Casino ni G</h1><p>Pull up a chair. Good cards and good company.</p>
-  <p>${avatar(me.av)} <input id="n" placeholder="Your name" maxlength="12" value="${esc(me.name)}" onchange="me.name=this.value.trim();keep('me',me)"> ${btn('Profile and style','profile()')}</p>
-  <p>${btn('🔑 Create Code','myCode=newCode();home()')} <input id="t" placeholder="Enter room code" maxlength="8"> ${btn('Join','joinCode()')}</p>
-  <p class="badge">${myCode?`Your room code: <b>${myCode}</b>. Pick a game below, then share it. ${btn('Copy','navigator.clipboard.writeText(myCode)')}`:'Private tables only. No random auto-join.'}</p>
-  <p>Bots <select id="l"><option>Easy<option selected>Normal<option>Advanced</select></p>
-  <div class="cards">${Object.entries(GAMES).map(([g,[n,d,i,c]])=>`<div class="gcard" style="--g:${c}"><div class="art">${i}</div><h2>${n}</h2><p class="badge">${d}</p>${btn('Play now',`connect('${g}',myCode||newCode(),true)`)}</div>`).join('')}</div><p><small>Virtual chips only. No real money.</small></p>`;
-}
-function joinCode(){
-  const code=document.getElementById('t').value.trim().toUpperCase();
-  if(!code)return alert('Type the room code.');
-  const list=Object.keys(GAMES),tryNext=()=>list.length?connect(list.shift(),code,false,tryNext):(home(),alert('Room not found. Ask your host to sit down first.'));
-  tryNext();
-}
-function connect(g,code,create,missing){
-  if(!window.io)return alert('Open the game server’s web address to play.');
-  const level=document.getElementById('l')?.value||'Normal';
-  sock?.disconnect();game=g;round=0;myCode='';
-  sock=io(g==='bj'?'/':'/'+g,{forceNew:true});
-  const m={token,av:me.av,name:me.name,code,level,create};
-  app.textContent='Finding your table…';
-  sock.on('connect',()=>sock.emit('join',m));
-  sock.on('missing',()=>{sock.disconnect();missing?.()});
-  sock.on('full',()=>{home();alert('That table is full.')});
-  sock.on('foul',()=>alert('Foul: Back must be strongest, then Middle, then Front.'));
-  sock.on('react',(e,n)=>{const d=document.createElement('div');d.className='float';d.textContent=e+' '+n;d.style.left=15+Math.random()*60+'%';document.body.append(d);setTimeout(()=>d.remove(),2000)});
-  sock.on('state',x=>{G=x;({bj,poker,pusoy})[game]();app.insertAdjacentHTML('beforeend',`<div class="emo">${['👍','😂','❤️','🔥','👏'].map(e=>btn(e,`emit('react','${e}')`)).join('')}</div>`)});
-}
-const conv=c=>((c%13+11)%13)*4+((c/13|0)+1)%4; // server deck to card art
-const show=c=>c<0?'<i class="back"></i>':card(conv(c));
-const seat=(s,pos,on,info,body,tag)=>`<div class="pl p${pos} ${on?'act':''}">${tag?`<div class="tag">${tag}</div>`:''}<div class="face">${avatar(clean(s.av))}</div><div class="plate"><b>${esc(s.name)}</b><br>${info}</div>${body}</div>`;
-const dealer=body=>`<div class="pl dealer"><div class="face">${avatar('🤵')}</div><div class="plate"><b>Dealer</b></div>${body||''}</div>`;
-const table=(kind,inner)=>`<div class="tb ${kind}"><div class="felt"></div>${inner}</div>`;
-const bar=a=>`<div class="bar">${a}</div>`,hand=c=>`<div class="row">${c.map(show).join('')}</div>`;
-function bj(){
-  const g=G,p=g.seats[g.you];let a='';
-  if(g.phase==='betting'&&!p.hands.length)a=[10,50,100].filter(n=>n<=p.chips).map(n=>btn('Bet '+n,`emit('bet',${n})`)).join('');
-  if(g.phase==='insurance'&&p.hands.length&&!p.asked)a=btn('Take insurance',"emit('insure',true)")+btn('No insurance',"emit('insure',false)");
-  if(g.phase==='playing'&&g.turn&&g.turn.s===g.you){
-    const h=p.hands[g.turn.h],two=h.cards.length===2&&p.chips>=h.bet;
-    const btn2=(t,m,ok)=>`<button ${ok?'':'disabled'} onclick="emit('move','${m}')">${t}</button>`;
-    a=(two&&p.hands.length===1&&h.cards[0]%13===h.cards[1]%13?btn('Split',"emit('move','split')")+'<i class="br"></i>':'')+btn2('Double','double',two)+btn2('Stand','stand',true)+btn2('Hit','hit',true);
-  }
-  app.innerHTML=`<p class="badge">Room code: <b style="font-size:1.4em;letter-spacing:3px">${esc(g.code)}</b><br>: ${g.phase}</p>`+table('bj',dealer(`<div class="row">${g.dealer.map(show).join('')}${g.hidden?'<i class="back"></i>':''}</div>`)
-  +`<div class="mid"><b>Blackjack pays 3 to 2</b><br><small>Dealer stands on all 17s</small><br>${g.dealerTotal?'<span class="tag">'+g.dealerTotal+'</span>':''}</div>`
-  +g.seats.map((x,i)=>{const h=x.hands;return seat(x,[0,1,3][(i-g.you+3)%3],g.turn&&g.turn.s===i,'🪙 '+x.chips,h.map(y=>hand(y.cards)+(y.cards.length?`<span class="chip">${y.bet}</span> <span class="tag">${y.total}</span>`:`<span class="chip">${y.bet}</span>`)).join(''),h.map(y=>y.result).filter(Boolean).join(' / '))}).join(''))+bar(a);
-}
-function poker(){
-  const g=G,L=g.legal;
-  app.innerHTML=`<p class="badge">Room code: <b style="font-size:1.4em;letter-spacing:3px">${esc(g.code)}</b><br>: ${g.phase}, blinds 5/10${g.waiting?'. You join next hand.':''}</p>`+table('pk',`<div class="mid"><span class="chip">Pot ${g.pot}</span>${hand(g.board)}<small>${esc(g.msg||'')}</small></div>`
-  +g.seats.map((x,i)=>seat(x,(i-g.you+4)%4,g.turn===i||x.status==='Winner',(i===g.button?'<span class="chip">D</span> ':'')+'🪙 '+x.chips,hand(x.cards)+(x.bet?`<span class="chip">${x.bet}</span>`:''),x.status==='Waiting'?'':x.status)).join(''))
-  +bar(L?`${L.owe?btn('Fold',"emit('move','fold')"):''}${btn(L.owe?'Call '+L.owe:'Check',"emit('move','call')")}
-  ${L.raise&&L.max>L.min?`<input id="amt" type="number" value="${L.min}" min="${L.min}" max="${L.max}" style="width:80px">${btn('Raise to',"emit('move','raise',+document.getElementById('amt').value)")}`:''}
-  ${L.raise||L.max<=L.min?btn('All-In',"emit('move','allin')"):''}`:'');
-}
+  <main class="lobby" id="lobby">
+    <h2 style="margin:0">Warm Lounge Tables</h2>
+    <p style="color:var(--muted);margin:6px 0 0">Tables are isolated by default. Generate a private code to host, or enter a host's code to join.</p>
+    <div class="grid" id="gameCards"></div>
+  </main>
 
-/* ---------- pusoy ---------- */
-const ROWS=['Front','Middle','Back'],SIZE=[3,5,5];
-const tap=(c,f,on)=>`<button class="c ${on?'on':''}" onclick="${f}(${c})" aria-label="${face(c)}">${art(c)}</button>`;
-let past=[],bySuit=false;
-const val=c=>(c>>2)===12?2:(c>>2)+3;
-function toggle(c){sel.has(c)?sel.delete(c):sel.add(c);pusoy()}
-function arrangeTo(next){past.push(rows);rows=next;sel.clear();pusoy()}
-function place(i){ // i = 0..2 for a row, -1 returns cards to the hand
-  if(!sel.size)return;
-  const next=rows.map(r=>r.filter(c=>!sel.has(c)));
-  if(i>=0){next[i].push(...sel);if(next[i].length>SIZE[i])return alert(ROWS[i]+' holds '+SIZE[i]+' cards.')}
-  arrangeTo(next);
-}
-function undo(){if(past.length){rows=past.pop();sel.clear();pusoy()}}
-function auto(){sock.emit('auto',r=>arrangeTo(r))}
-function pusoy(){
-  const g=G,done=g.phase==='results';if(g.round!==round){round=g.round;rows=[[],[],[]];past=[];sel=new Set()}
-  const top=done?Math.max(...g.seats.map(x=>x.points)):0,editing=g.phase==='arranging'&&!g.mine&&!g.waiting;
-  const status=s=>done?(top>0&&s.points===top?'Winner':''):g.phase==='waiting'?'Waiting':s.ready?'Done':'Sorting';
-  const me_=g.seats[g.you],shown=done?me_.rows:g.mine||rows;
-  const areas=ROWS.map((n,i)=>`<div class="area" ${editing?`onclick="place(${i})"`:''}><small>${n} ${shown?shown[i].length:0}/${SIZE[i]}</small><div class="row">${(shown?shown[i]:[]).map(c=>editing?`<button class="c ${sel.has(c)?'on':''}" onclick="event.stopPropagation();toggle(${c})" aria-label="${face(c)}">${art(c)}</button>`:card(c)).join('')}</div></div>`).join('');
-  const fanned=r=>r.map(h=>`<div class="row stack">${h.map(card).join('')}</div>`).join('');
-  const seats=g.seats.map((s,i)=>{const pos=(i-g.you+4)%4;return seat(s,pos,status(s)==='Winner',`${s.host?'👑 Host / Dealer<br>':''}Wins ${s.wins}, ${s.score} pts`,
-    !pos?'':done?fanned(s.rows):g.phase==='arranging'?[3,5,5].map(n=>`<div class="row stack">${'<i class="back"></i>'.repeat(n)}</div>`).join(''):'',
-    done?`${status(s)} ${s.points>0?'+':''}${s.points}${s.special?' Special!':''}`:status(s))}).join('');
-  const left=editing?g.hand.filter(c=>!rows.flat().includes(c)).sort((a,b)=>bySuit?(a&3)-(b&3)||val(a)-val(b):val(a)-val(b)):[];
-  const sign=n=>(n>0?'+':'')+n;
-  const score=done&&me_.byRow?`<div class="score">${ROWS.map((n,i)=>`${n} <b>${sign(me_.byRow[i])}</b>`).join(' &nbsp; ')} &nbsp; Total <b>${sign(me_.points)}</b></div>`:'';
-  app.innerHTML=`<p class="badge">Room code: <b style="font-size:1.4em;letter-spacing:3px">${esc(g.code)}</b><br>, round ${g.round}${g.waiting?'. You join next round.':''}</p>`+table('ps',seats+`<div class="mid">${areas}</div>`)+score
-  +(editing?`<p>Tap cards, then tap Front, Middle or Back.</p><div class="hand">${left.map(c=>`<button class="c ${sel.has(c)?'on':''}" onclick="toggle(${c})" aria-label="${face(c)}">${art(c)}</button>`).join('')}</div>`
-  +bar(btn('Rearrange','arrangeTo([[],[],[]])')+btn('Sort Suit','bySuit=true;pusoy()')+btn('Sort Value','bySuit=false;pusoy()')+btn('Auto arrange','auto()')+btn('Undo','undo()')+btn('Return','place(-1)')+(rows.flat().length===13?btn('Ready',"emit('submit',rows)"):''))
-  :(done||g.phase==='waiting')&&me_.host?bar(btn(done?'Next round':'Start',"emit('deal')")):'');
-}
-theme();home();
-</script>
+  <aside class="side-hint" id="pokerHint">
+    <div class="serif" style="font-size:15px;color:var(--accent)">Hand Standing</div>
+    <div id="pokerHintBody" style="margin-top:6px;font-size:13px" class="num">—</div>
+  </aside>
+
+  <section class="table-wrap" id="tableWrap">
+    <div class="felt">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong id="tableTitle" class="serif" style="font-size:20px"></strong>
+        <span id="tableStatus" class="num"></span>
+      </div>
+      <div id="centerZone" style="text-align:center;margin:12px 0"></div>
+      <div class="seats" id="seatsZone"></div>
+    </div>
+    <div class="hud-bottom">
+      <div id="controlsZone" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"></div>
+      <div class="reactions" id="reactionsZone"></div>
+    </div>
+    <details id="pusoyBreakdown" style="display:none;margin-top:10px;background:#241814;border:1px solid rgba(212,175,90,.3);border-radius:12px;padding:10px 14px">
+      <summary style="cursor:pointer;font-weight:600">Round Breakdown</summary>
+      <div id="pusoyBreakdownBody" style="margin-top:8px;font-size:13px"></div>
+    </details>
+  </section>
+
+  <div class="fx-banner" id="fxBanner"></div>
+
+  <script>
+    const GAMES = [
+      { id: 'poker', name: 'Poker', ns: '/poker', desc: 'Velvet burgundy felt, centered pot, live hints, celebratory wins.' },
+      { id: 'blackjack', name: 'Blackjack', ns: '/', desc: '4 seats incl. Dealer, cards above avatar, Double | Stand | Hit.' },
+      { id: 'pusoy', name: 'Pusoy', ns: '/pusoy', desc: 'Host as dealer, 3-5-5 pyramids, F/M/B showdown tags, no confetti.' },
+      { id: 'unggoy', name: 'Unggoy-Unggoy ka', ns: '/unggoy', desc: 'Up to 5 players, 51-card or Joker odd card, blind fan draws.' },
+      { id: 'inbetween', name: 'In-Between', ns: '/inbetween', desc: '52-card deck, no Joker default, Ace lowest, Above/Below on pairs.' },
+      { id: 'lucky9', name: 'Lucky 9', ns: '/lucky9', desc: 'Tens-digit drop, Sebo on 0, Natural 9, banker rotation on win.' }
+    ];
+    const SUITS = ['♠', '♥', '♦', '♣'];
+    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    const token = localStorage.getItem('cng_tok') || (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2));
+    localStorage.setItem('cng_tok', token);
+
+    let activeGame = null, activeCode = '', socket = null, reactSocket = null, lastState = null;
+
+    const cardHtml = c => {
+      if (c < 0) return '<span class="playing-card back"></span>';
+      if (c === 52) return '<span class="playing-card red">★</span>';
+      const r = RANKS[c % 13], s = SUITS[Math.floor(c / 13) % 4];
+      return `<span class="playing-card ${s === '♥' || s === '♦' ? 'red' : ''}">${r}${s}</span>`;
+    };
+
+    const randCode = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+
+    function celebrate(text) {
+      const el = document.getElementById('fxBanner');
+      el.textContent = text; el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 2400);
+    }
+
+    function showToast(emoji, name) {
+      const t = document.createElement('div');
+      t.className = 'toast'; t.textContent = `${name || 'Player'}: ${emoji}`;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 1800);
+    }
+
+    function renderLobby() {
+      const box = document.getElementById('gameCards');
+      box.innerHTML = GAMES.map(g => `
+        <div class="card-ui">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <h3 style="margin:0">${g.name}</h3>
+            <span class="badge">Isolated</span>
+          </div>
+          <p style="margin:0;color:var(--muted);font-size:14px">${g.desc}</p>
+          <button class="primary" onclick="launchGame('${g.id}', true)">Create Private Table</button>
+        </div>
+      `).join('');
+    }
+
+    function launchGame(id, create = true, explicitCode = '') {
+      const g = GAMES.find(x => x.id === id) || GAMES[0];
+      const code = (explicitCode || document.getElementById('codeInput').value || randCode()).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+      document.getElementById('codeInput').value = code;
+      activeGame = g; activeCode = code;
+      if (socket) socket.disconnect();
+      if (reactSocket) reactSocket.disconnect();
+
+      document.getElementById('lobby').style.display = 'none';
+      document.getElementById('tableWrap').style.display = 'block';
+      document.getElementById('leaveBtn').style.display = 'inline-block';
+      document.getElementById('roomBadge').textContent = `${g.name} · ${code}`;
+      document.getElementById('tableTitle').textContent = `${g.name} — Room ${code}`;
+      document.getElementById('pokerHint').style.display = id === 'poker' ? 'block' : 'none';
+      document.getElementById('pusoyBreakdown').style.display = 'none';
+
+      const name = document.getElementById('nameInput').value || 'Player';
+      socket = io(g.ns);
+      socket.on('missing', () => { alert('Room code not found. Create a code or verify the host code.'); leaveToLobby(); });
+      socket.on('full', () => { alert('Table is full.'); leaveToLobby(); });
+      socket.on('state', st => { lastState = st; renderState(st); });
+      socket.emit('join', { code, create, token, name, av: '😎' });
+
+      reactSocket = io(g.ns);
+      reactSocket.emit('join', { code, name });
+      reactSocket.on('react', (e, who) => showToast(e, who));
+      document.getElementById('reactionsZone').innerHTML = ['👍', '😂', '❤️', '🔥', '👏'].map(e => `<button onclick="reactSocket.emit('react','${e}')">${e}</button>`).join('');
+    }
+
+    function leaveToLobby() {
+      if (socket) socket.disconnect();
+      if (reactSocket) reactSocket.disconnect();
+      document.getElementById('tableWrap').style.display = 'none';
+      document.getElementById('pokerHint').style.display = 'none';
+      document.getElementById('lobby').style.display = 'block';
+      document.getElementById('leaveBtn').style.display = 'none';
+      document.getElementById('roomBadge').textContent = 'Isolated Lounge';
+    }
+
+    function renderState(st) {
+      document.getElementById('tableStatus').textContent = `${st.phase || ''} ${st.msg ? '· ' + st.msg : ''}`;
+      const center = document.getElementById('centerZone');
+      const seats = document.getElementById('seatsZone');
+      const ctrl = document.getElementById('controlsZone');
+      ctrl.innerHTML = '';
+
+      if (activeGame.id === 'poker') {
+        center.innerHTML = `<div class="num" style="font-size:20px;color:var(--accent)">Pot: ${st.pot || 0}</div><div>${(st.board || []).map(cardHtml).join('')}</div>`;
+        document.getElementById('pokerHintBody').textContent = st.hint ? `${st.hint.rank} · Est. ${st.hint.equity}%` : 'Waiting for deal';
+        seats.innerHTML = (st.seats || []).map((s, i) => `<div class="seat"><div>${s.av} <strong>${s.name}</strong>${i === st.button ? ' (D)' : ''}</div><div class="num">${s.chips} chips · Bet ${s.bet}</div><div>${(s.cards || []).map(cardHtml).join('')}</div><small>${s.status || ''}</small></div>`).join('');
+        if (st.legal) {
+          ctrl.innerHTML = `<button onclick="socket.emit('move','fold')">Fold</button><button onclick="socket.emit('move','call')">${st.legal.owe ? 'Call ' + st.legal.owe : 'Check'}</button>${st.legal.raise ? `<button class="primary" onclick="socket.emit('move','raise',${st.legal.min})">Raise ${st.legal.min}</button>` : ''}`;
+        }
+        if (st.phase === 'Showdown' && st.msg && st.msg.includes('won')) celebrate(st.msg);
+      } else if (activeGame.id === 'blackjack') {
+        center.innerHTML = `<div>Dealer (${st.dealerTotal ?? '?'})</div><div>${(st.dealer || []).map(cardHtml).join('')}${st.hidden ? cardHtml(-1) : ''}</div>`;
+        seats.innerHTML = (st.seats || []).map(s => `<div class="seat"><div>${(s.hands || []).flatMap(h => h.cards).map(cardHtml).join('')}</div><div>${s.av} <strong>${s.name}</strong></div><div class="num">${s.chips} chips</div><div>${(s.hands || []).map(h => `${h.result || 'Bet ' + h.bet} (${h.total})`).join(' · ')}</div></div>`).join('');
+        if (st.phase === 'betting') ctrl.innerHTML = [10, 50, 100].map(b => `<button class="primary" onclick="socket.emit('bet',${b})">Bet ${b}</button>`).join('');
+        if (st.phase === 'playing' && st.turn?.s === st.you) {
+          ctrl.innerHTML = `<button onclick="socket.emit('move','double')">Double</button><button onclick="socket.emit('move','stand')">Stand</button><button class="primary" onclick="socket.emit('move','hit')">Hit</button>`;
+        }
+        if (st.phase === 'results' && st.seats?.[st.you]?.hands?.some(h => h.result === 'Win')) celebrate('Blackjack Win!');
+      } else if (activeGame.id === 'pusoy') {
+        center.innerHTML = `<button class="primary" onclick="socket.emit('deal')">Deal Round</button>`;
+        const bd = document.getElementById('pusoyBreakdown');
+        bd.style.display = st.phase === 'results' ? 'block' : 'none';
+        seats.innerHTML = (st.seats || []).map(s => {
+          const tags = s.byRow ? ['F', 'M', 'B'].map((lbl, idx) => `${lbl} ${s.byRow[idx] >= 0 ? '✓' : '✕'}`).join(' ') : '';
+          const rowsHtml = s.rows ? s.rows.map((r, idx) => `<div class="pyramid-row ${s.byRow ? (s.byRow[idx] >= 0 ? 'win' : 'lose') : ''}">${r.map(cardHtml).join('')}</div>`).join('') : '';
+          return `<div class="seat"><div>${s.av} <strong>${s.name}</strong> ${s.host ? '(Host/Dealer)' : ''}</div><div class="num">${s.score} pts ${s.points !== undefined ? `(${s.points >= 0 ? '+' : ''}${s.points})` : ''}</div><div>${tags}</div>${rowsHtml}</div>`;
+        }).join('');
+        if (st.phase === 'results') {
+          document.getElementById('pusoyBreakdownBody').innerHTML = (st.seats || []).map(s => `<div><strong>${s.name}:</strong> ${(s.labels || []).join(' · ')}</div>`).join('');
+        }
+        if (st.phase === 'arranging' && st.hand?.length === 13) {
+          ctrl.innerHTML = `<button onclick="socket.emit('auto',r=>socket.emit('submit',r))">Auto / Ready</button>`;
+        }
+      } else if (activeGame.id === 'unggoy') {
+        center.innerHTML = `<button class="primary" onclick="socket.emit('start')">Start / Deal</button>`;
+        seats.innerHTML = (st.seats || []).map((s, i) => `<div class="seat"><div>${s.av} <strong>${s.name}</strong> ${s.unggoy ? '🐒 Unggoy' : s.done ? '✓ Safe' : ''}</div><div class="num">${s.count} cards · Pairs ${s.discards?.length || 0}</div><div>${i === st.you ? (s.hand || []).map(cardHtml).join('') : Array.from({ length: s.count }, (_, ci) => `<span class="playing-card back" style="cursor:pointer" onclick="socket.emit('draw',${ci})"></span>`).join('')}</div></div>`).join('');
+      } else if (activeGame.id === 'inbetween') {
+        center.innerHTML = `<div class="num" style="font-size:22px;color:var(--accent)">Pot: ${st.pot || 0}</div><div>${cardHtml(st.posts?.[0] ?? -1)} ${cardHtml(st.middle ?? -1)} ${cardHtml(st.posts?.[1] ?? -1)}</div>`;
+        seats.innerHTML = (st.seats || []).map(s => `<div class="seat"><div>${s.av} <strong>${s.name}</strong></div><div class="num">${s.chips} chips</div></div>`).join('');
+        if (st.phase === 'choice') ctrl.innerHTML = `<button class="primary" onclick="socket.emit('wager',{amount:20,choice:'above'})">Above</button><button onclick="socket.emit('wager',{amount:20,choice:'below'})">Below</button><button onclick="socket.emit('wager',{amount:0})">Pass</button>`;
+        else if (st.phase === 'wager') ctrl.innerHTML = `<button class="primary" onclick="socket.emit('wager',{amount:20})">Bet 20</button><button onclick="socket.emit('wager',{amount:0})">Pass</button>`;
+      } else if (activeGame.id === 'lucky9') {
+        center.innerHTML = `<div>Banker (${st.bankerScore ?? '?'})</div><div>${(st.bankerCards || []).map(cardHtml).join('')}</div>`;
+        seats.innerHTML = (st.seats || []).map((s, i) => `<div class="seat"><div>${s.av} <strong>${s.name}</strong> ${i === st.banker ? '(Banker)' : ''}</div><div class="num">${s.chips} chips · Bet ${s.bet}</div><div>${(s.cards || []).map(cardHtml).join('')}</div><small>${s.result || ''}</small></div>`).join('');
+        if (st.phase === 'playing' && st.turn === st.you) ctrl.innerHTML = `<button class="primary" onclick="socket.emit('action','draw')">Draw 3rd</button><button onclick="socket.emit('action','stand')">Stand</button>`;
+      }
+    }
+
+    document.getElementById('createCodeBtn').onclick = () => {
+      const code = randCode();
+      document.getElementById('codeInput').value = code;
+      launchGame(activeGame?.id || 'poker', true, code);
+    };
+    document.getElementById('joinCodeBtn').onclick = () => {
+      const code = document.getElementById('codeInput').value.trim();
+      if (!code) return alert('Enter a room code first.');
+      launchGame(activeGame?.id || 'poker', false, code);
+    };
+    document.getElementById('leaveBtn').onclick = leaveToLobby;
+    renderLobby();
+  </script>
 </body>
 </html>
