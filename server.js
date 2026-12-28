@@ -137,8 +137,8 @@ io.on('connection',sock=>{
     if(t.phase==='playing'&&t.turn.s===t.seats.indexOf(me))advance(t);
   });
 });
-others=[require('./poker')(io),require('./pusoy')(io)];
-for(const n of ['/','/poker','/pusoy']){const nsp=io.of(n);nsp.on('connection',sock=>{
+others=[require('./poker')(io),require('./pusoy')(io),require('./inbetween')(io),require('./lucky9')(io),require('./unggoy')(io),require('./tongits')(io),require('./solitaire')(io),require('./chess')(io),require('./checkers')(io)];
+for(const n of ['/','/poker','/pusoy','/inbetween','/lucky9','/unggoy','/tongits','/solitaire','/chess','/checkers']){const nsp=io.of(n);nsp.on('connection',sock=>{
   let room,name,last=0;
   sock.on('join',m=>{if(room||!m)return;room=String(m.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);name=String(m.name||'Player').slice(0,12);sock.join(room)});
   sock.on('react',e=>{if(room&&['😀','😂','😍','😯','😎','👍','👏','🎉'].includes(e)&&Date.now()-last>1000){last=Date.now();nsp.to(room).emit('react',e,name)}});
