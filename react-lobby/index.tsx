@@ -8,6 +8,7 @@ import { Lucky9 } from "@/games/lucky9";
 import { Solitaire } from "@/games/solitaire";
 import { Tongits } from "@/games/tongits";
 import { Unggoy } from "@/games/unggoy";
+import { isMuted, setMuted } from "./audio";
 
 export const Route = createFileRoute("/")({ component: Home });
 
@@ -23,13 +24,8 @@ const GAMES = [
 ] as const;
 
 type Id = (typeof GAMES)[number]["id"];
+type FeltTheme = "green" | "burgundy" | "midnight";
 
-/**
- * Hotspot positions (% of the lobby image box).
- * Tuned to the Cozy Vintage Card Club Lobby art:
- * top row: Blackjack, In-Between, Lucky 9
- * bottom row: Unggoy, Tongits, Solitaire, Chess, Checkers
- */
 const HOTSPOTS: { id: Id; top: string; left: string; width: string; height: string }[] = [
   { id: "bj", top: "24%", left: "19%", width: "19%", height: "24%" },
   { id: "between", top: "24%", left: "40.5%", width: "19%", height: "24%" },
@@ -44,6 +40,8 @@ const HOTSPOTS: { id: Id; top: string; left: string; width: string; height: stri
 function Home() {
   const [bank, setBank] = useState(1250);
   const [game, setGame] = useState<Id | null>(null);
+  const [felt, setFelt] = useState<FeltTheme>("green");
+  const [muted, setMutedState] = useState(false);
 
   useEffect(() => {
     const raw = localStorage.getItem("casino-bank");
@@ -51,18 +49,45 @@ function Home() {
       const n = Number(raw);
       if (Number.isFinite(n) && n >= 0) setBank(n);
     }
+    const savedFelt = localStorage.getItem("casino-felt") as FeltTheme | null;
+    if (savedFelt && ["green", "burgundy", "midnight"].includes(savedFelt)) setFelt(savedFelt);
+    setMutedState(isMuted());
   }, []);
+
+  useEffect(() => { localStorage.setItem("casino-bank", String(bank)); }, [bank]);
   useEffect(() => {
-    localStorage.setItem("casino-bank", String(bank));
-  }, [bank]);
+    document.documentElement.dataset.felt = felt;
+    localStorage.setItem("casino-felt", felt);
+  }, [felt]);
+
+  function toggleMute() {
+    const next = !muted;
+    setMutedState(next);
+    setMuted(next);
+  }
+
+  function claimRefill() {
+    if (bank < 100) setBank(bank + 500);
+  }
 
   if (game) {
     return (
-      <div className="felt-bg min-h-screen">
+      <div className="felt-bg min-h-screen px-2 pb-6">
         <header className="game-topbar">
-          <button className="back-lobby" onClick={() => setGame(null)}>
-            ← Lobby
+          <button className="back-lobby" onClick={() => setGame(null)}>← Lobby</button>
+          <select value={felt} onChange={(e) => setFelt(e.target.value as FeltTheme)} className="rounded-full border border-gold bg-black/50 px-3 py-1 text-xs text-ivory">
+            <option value="green">Classic Green</option>
+            <option value="burgundy">Burgundy</option>
+            <option value="midnight">Midnight Blue</option>
+          </select>
+          <button onClick={toggleMute} className="rounded-full border border-gold px-3 py-1 text-xs text-gold">
+            {muted ? "🔇 Muted" : "🔊 SFX"}
           </button>
+          {bank < 100 && (
+            <button onClick={claimRefill} className="rounded-full bg-gold px-3 py-1 text-xs font-bold text-ink">
+              +500 Refill
+            </button>
+          )}
           <span className="coin-pill">
             <span className="coin-icon">🪙</span>
             {bank.toLocaleString()}
@@ -85,24 +110,13 @@ function Home() {
   return (
     <div className="lobby-root">
       <div className="lobby-art" role="img" aria-label="Cozy Vintage Card Club Lobby">
-        <img
-          src="/lobby-bg.png"
-          alt="Cozy Vintage Card Club Lobby"
-          className="lobby-art-img"
-          draggable={false}
-        />
-
+        <img src="/lobby-bg.png" alt="Cozy Vintage Card Club Lobby" className="lobby-art-img" draggable={false} />
         {HOTSPOTS.map((h) => (
           <button
             key={h.id}
             type="button"
             className="hotspot"
-            style={{
-              top: h.top,
-              left: h.left,
-              width: h.width,
-              height: h.height,
-            }}
+            style={{ top: h.top, left: h.left, width: h.width, height: h.height }}
             onClick={() => setGame(h.id)}
             aria-label={GAMES.find((g) => g.id === h.id)?.name}
           />
