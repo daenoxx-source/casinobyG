@@ -190,7 +190,7 @@ body.lobby main{max-width:none!important;width:100%!important;margin:0!important
 </style>
 </head>
 <body>
-<button id="back" onclick="home()">← Lobby</button>
+<button id="back" type="button" onclick="try{home()}catch(e){location.href=location.pathname}">← Lobby</button>
 <main id="app"></main>
 <script src="/socket.io/socket.io.js"></script>
 <script>
@@ -331,7 +331,7 @@ function home(){
   </div>`;
   fetch('/rooms').then(r=>r.json()).then(x=>{const e=document.getElementById('rooms');if(e)e.textContent=x.n}).catch(()=>{});
 }
-function joinCodefunction joinCode(){
+function joinCode(){
   const code=document.getElementById('t').value.trim().toUpperCase();
   if(!code)return alert('Type the room code.');
   const list=['bj','poker','pusoy','inbetween','lucky9','unggoy','tongits','solitaire','chess','checkers'],tryNext=()=>list.length?connect(list.shift(),code,false,tryNext):(home(),alert('Room not found. Ask your host to sit down first.'));
@@ -431,7 +431,7 @@ function pusoy(){
   +bar(btn('Rearrange','arrangeTo([[],[],[]])')+btn('Sort Suit','bySuit=true;pusoy()')+btn('Sort Value','bySuit=false;pusoy()')+btn('Auto arrange','auto()')+btn('Undo','undo()')+btn('Return','place(-1)')+(rows.flat().length===13?btn('Ready',"emit('submit',rows)"):''))
   :(done||g.phase==='waiting')&&me_.host?bar(btn(done?'Next round':'Start',"emit('deal')")):'');
 }
-theme();home();
+try{theme();home()}catch(e){console.error(e);document.getElementById('app').innerHTML='<p style="padding:20px;color:#f5e6c8">Load error: '+e.message+'</p><p><button onclick="location.reload()">Reload</button></p>'}
 
 function uiInBetween(){
   const g=G,p=g.seats[g.you];
