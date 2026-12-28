@@ -1,16 +1,23 @@
 // Casino ni G: Blackjack server. Everything lives in memory; a restart starts fresh.
 const http=require('http'),fs=require('fs'),path=require('path'),{randomInt}=require('crypto'),{Server}=require('socket.io');
-const PAGES={'/':'index.html','/index.html':'index.html'};
+const PUBLIC=path.join(__dirname,'public');
+const MIME={'.html':'text/html; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.css':'text/css','.js':'application/javascript','.ico':'image/x-icon','.webp':'image/webp'};
 let others=[];
 const web=http.createServer((q,r)=>{
   if(q.url==='/rooms'){ // a count only, never the codes
     r.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
     return r.end(JSON.stringify({n:new Set([...tables.keys(),...others.flatMap(f=>f())]).size}));
   }
-  const f=PAGES[q.url.split('?')[0]];
-  if(!f){r.writeHead(404);return r.end('Not found')}
-  r.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
-  fs.createReadStream(path.join(__dirname,'public',f)).pipe(r);
+  let u=decodeURIComponent((q.url||'/').split('?')[0]);
+  if(u==='/')u='/index.html';
+  const f=path.normalize(path.join(PUBLIC,u.replace(/^\/+/,'')));
+  if(!f.startsWith(PUBLIC)){r.writeHead(403);return r.end('Forbidden')}
+  fs.stat(f,(err,st)=>{
+    if(err||!st.isFile()){r.writeHead(404);return r.end('Not found')}
+    const ext=path.extname(f).toLowerCase();
+    r.writeHead(200,{'Content-Type':MIME[ext]||'application/octet-stream','Cache-Control':ext==='.html'?'no-store':'public,max-age=3600'});
+    fs.createReadStream(f).pipe(r);
+  });
 });
 const io=new Server(web,{maxHttpBufferSize:5e4}),tables=new Map(),START=1000,BETS=[10,50,100];
 const bot=i=>({name:'Bot '+(i+1),av:'🤖',bot:true,chips:START,hands:[]});
