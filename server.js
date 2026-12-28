@@ -154,4 +154,5 @@ for(const n of ['/','/poker','/pusoy','/inbetween','/lucky9','/unggoy','/tongits
   sock.on('join',m=>{if(room||!m)return;room=String(m.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);name=String(m.name||'Player').slice(0,12);sock.join(room)});
   sock.on('react',e=>{if(room&&['😀','😂','😍','😯','😎','👍','👏','🎉'].includes(e)&&Date.now()-last>1000){last=Date.now();nsp.to(room).emit('react',e,name)}});
 })}
-web.listen(process.env.PORT||3000,()=>console.log('Casino ni G running'));
+const PORT=Number(process.env.PORT)||3000;
+web.listen(PORT,'0.0.0.0',()=>console.log('Casino ni G running on port '+PORT));

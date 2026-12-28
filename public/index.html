@@ -470,7 +470,7 @@ function photo(file){ // shrink to a tiny square so it sends instantly
     c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,80,80);
     URL.revokeObjectURL(url);change('av',c.toDataURL('image/jpeg',.7));
   };
-  img.onerror=()=>alert('That photo could not be opened. Try a JPG or PNG.');
+  img.onerror=()=>notify('That photo could not be opened. Try a JPG or PNG.');
   img.src=url;
 }
 function profile(){
@@ -540,12 +540,12 @@ function home(){
 function copyCode(c,b){navigator.clipboard?.writeText(c).then(()=>b.textContent='Copied')}
 async function joinCode(){
   const code=document.getElementById('t').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(!code)return alert('Type the room code.');
+  if(!code)return notify('Type the room code.');
   try{
     const {game:g}=await (await fetch('/find?code='+code)).json();
-    if(!g)return alert('No room has that code. Ask your host to open a game first.');
-    connect(g,code,false,()=>{home();alert('That room just closed.')});
-  }catch{alert('The server did not answer. Try again in a moment.')}
+    if(!g)return notify('No room has that code. Ask your host to open a game first.');
+    connect(g,code,false,()=>{home();notify('That room just closed.')});
+  }catch{notify('The server did not answer. Try again in a moment.')}
 }
 function openGame(g){connect(g,myCode||newCode(),true)}
 function connect(g,code,create,missing){
@@ -553,7 +553,7 @@ function connect(g,code,create,missing){
     app.innerHTML='<div class="loading-screen"><div class="spin"></div><p>Connecting…</p></div>';document.body.className='';
     const s=document.getElementById('io');
     s.addEventListener('load',()=>connect(g,code,create,missing),{once:true});
-    s.addEventListener('error',()=>{home();alert('Could not reach the game server. Refresh and try again.')},{once:true});
+    s.addEventListener('error',()=>{home();notify('Could not reach the game server. Refresh and try again.')},{once:true});
     return;
   }
   const level=store('level','Normal');
@@ -563,8 +563,8 @@ function connect(g,code,create,missing){
   s.on('connect',()=>s.emit('join',{token,av:me.av,name:me.name,code,level,create}));
   s.on('connect_error',()=>{app.innerHTML=`<div class="loading-screen"><div class="spin"></div><p>Waking the server. This can take a minute…</p></div>`});
   s.on('missing',()=>{s.disconnect();missing?.()});
-  s.on('full',()=>{home();alert('That table is full or already playing.')});
-  s.on('foul',()=>alert('Foul: Back must be strongest, then Middle, then Front.'));
+  s.on('full',()=>{home();notify('That table is full or already playing.')});
+  s.on('foul',()=>notify('Foul: Back must be strongest, then Middle, then Front.'));
   s.on('react',(e,n)=>float(e+' '+n));
   s.on('state',x=>{G=x;myCode=x.code||myCode;render()});
 }
@@ -604,6 +604,7 @@ function toast(cls,text){
   document.querySelector('.toast.'+cls.split(' ')[0])?.remove();
   const d=document.createElement('div');d.className='toast '+cls;d.textContent=text;document.body.append(d);setTimeout(()=>d.remove(),2800);
 }
+const notify=msg=>toast('first',msg);
 function outcome(){
   const g=G,me=g.seats[g.you],over=g.phase==='results',wl=(w,l)=>w?'win':l?'lose':'draw';
   if(game==='poker')return(g.phase==='Showdown'||g.phase==='Hand over')&&!g.waiting&&me.cards.length?wl(me.status==='Winner',true):null;
@@ -700,7 +701,7 @@ function arrangeTo(next){past.push(rows);rows=next;sel.clear();render()}
 function place(i){ // i = 0..2 for a row, -1 returns cards to the hand
   if(!sel.size)return;
   const next=rows.map(r=>r.filter(c=>!sel.has(c)));
-  if(i>=0){next[i].push(...sel);if(next[i].length>SIZE[i])return alert(ROWS[i]+' holds '+SIZE[i]+' cards.')}
+  if(i>=0){next[i].push(...sel);if(next[i].length>SIZE[i])return notify(ROWS[i]+' holds '+SIZE[i]+' cards.')}
   arrangeTo(next);
 }
 function undo(){if(past.length){rows=past.pop();sel.clear();render()}}
@@ -818,13 +819,13 @@ function uiUnggoy(){
     bar(playing?off('Throw pair',"emit('throw',[...picked]);picked.clear()",pair):`<button data-next onclick="emit('start')">${g.phase==='results'?'Play again':'Start (bots fill empty seats)'}</button>`)+handRow(hand,conv));
 }
 const meld=cs=>{if(cs.length<3)return false;const r=cs.map(c=>c%13).sort((a,b)=>a-b);return r.every(v=>v===r[0])||(cs.every(c=>(c/13|0)===(cs[0]/13|0))&&r.every((v,i)=>!i||v===r[i-1]+1))};
-function tgMeld(){const set=[...picked];if(!meld(set))return alert('Pick 3 or more cards of one rank, or a run in one suit.');picked.clear();emit('meld',set)}
-function tgDiscard(){if(picked.size!==1)return alert('Select one card to discard.');emit('discard',[...picked][0]);picked.clear()}
+function tgMeld(){const set=[...picked];if(!meld(set))return notify('Pick 3 or more cards of one rank, or a run in one suit.');picked.clear();emit('meld',set)}
+function tgDiscard(){if(picked.size!==1)return notify('Select one card to discard.');emit('discard',[...picked][0]);picked.clear()}
 function tgHint(){
   const h=G.seats[G.you].hand,by={};for(const c of h)(by[c%13]??=[]).push(c);
   let m=Object.values(by).find(a=>a.length>2);
   if(!m){const x=[...h].sort((a,b)=>a-b);for(let i=0;i<x.length-2&&!m;i++){const run=x.slice(i,i+3);if(meld(run))m=run}}
-  if(!m)return alert('No meld in your hand yet.');
+  if(!m)return notify('No meld in your hand yet.');
   picked=new Set(m);render();
 }
 function tgSort(){order.sort((x,y)=>(x/13|0)-(y/13|0)||x%13-y%13);render()}

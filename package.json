@@ -2,6 +2,8 @@
   "name": "casino-ni-g",
   "private": true,
   "scripts": {
+    "dev": "node server.js",
+    "build": "node --check server.js",
     "start": "node server.js"
   },
   "engines": {
