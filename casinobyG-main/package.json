@@ -1,0 +1,1 @@
+{"name":"casino-ni-g","private":true,"scripts":{"start":"node server.js"},"engines":{"node":">=18"},"dependencies":{"socket.io":"^4.8.1"}}
