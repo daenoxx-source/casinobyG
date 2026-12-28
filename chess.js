@@ -118,7 +118,7 @@ const rules = {
   order: (g, m) => 10 * (VALUE[g.board[m.to[0]][m.to[1]]?.t] || 100) - (VALUE[g.board[m.from[0]][m.from[1]].t] || 0),
   turnValue: g => g.white,
   note: g => (inCheck(g.board, g.white) ? ' Check!' : ''),
-  best: (g, depth) => table.search(rules, g, depth)
+  best: (g, depth, noise) => table.search(rules, g, depth, noise)
 };
 module.exports = io => table(io, '/chess', rules);
 module.exports.rules = rules;

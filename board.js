@@ -1,7 +1,16 @@
 // Shared 1v1 table for Chess and Checkers: rooms, turns, computer opponent, rematch.
-const { opening, HOLD } = require('./turns');
+const { opening, HOLD, think: pace } = require('./turns');
 const BOT = { token: 'bot', id: null, name: 'Computer', av: '🤖', bot: true };
-const DEPTH = { Easy: 1, Normal: 2, Advanced: 3 };
+const STAGE_MAP = {
+  beginner: { depth: 1, noise: 220 },
+  casual: { depth: 1, noise: 80 },
+  amateur: { depth: 2, noise: 40 },
+  intermediate: { depth: 2, noise: 12 },
+  candidate: { depth: 3, noise: 8 },
+  master: { depth: 3, noise: 2 },
+  grandmaster: { depth: 4, noise: 0 },
+};
+const LEVEL_TO_STAGE = { Easy: 'beginner', Normal: 'amateur', Advanced: 'candidate' };
 
 module.exports = (io, path, rules) => {
   const nsp = io.of(path), tables = new Map();
@@ -13,6 +22,7 @@ module.exports = (io, path, rules) => {
       if (!me.id) return;
       nsp.to(me.id).emit('state', {
         code: t.code, opening: t.opening, win: t.win || null, phase: t.phase, turn: rules.turnValue(g), msg: t.msg, you, winner: t.winner,
+        stage: t.stage || 'casual',
         board: g.board, last: g.last || null,
         legal: me.color === colorOf(g.white) ? legal.map(m => [m.from, m.to]) : [],
         seats: t.seats.map(s => ({ name: s.name, av: s.av, color: s.color, bot: !!s.bot }))
@@ -42,9 +52,10 @@ module.exports = (io, path, rules) => {
     if (t.phase !== 'playing') return;
     const s = t.seats.find(x => x.color === colorOf(t.game.white));
     if (!s?.bot) return;
+    const cfg = STAGE_MAP[t.stage] || STAGE_MAP.casual;
     t.timer = setTimeout(() => {
-      if (tables.get(t.code) === t) apply(t, rules.best(t.game, DEPTH[t.level] || 2));
-    }, +process.env.THINK || 800);
+      if (tables.get(t.code) === t) apply(t, rules.best(t.game, cfg.depth, cfg.noise));
+    }, pace());
   }
 
   function begin(t) {
@@ -67,7 +78,8 @@ module.exports = (io, path, rules) => {
       if (!table && m.create === false) return sock.emit('missing');
       if (!table) {
         if (tables.size >= 100) return sock.emit('full');
-        table = { code, seats: [], phase: 'waiting', game: rules.fresh(), msg: 'Waiting for an opponent.', winner: null, level: m.level };
+        const stage = STAGE_MAP[m.stage] ? m.stage : (LEVEL_TO_STAGE[m.level] || 'casual');
+        table = { code, seats: [], phase: 'waiting', game: rules.fresh(), msg: 'Waiting for an opponent.', winner: null, level: m.level, stage };
         tables.set(code, table);
       }
       token = m.token.slice(0, 40);
@@ -85,9 +97,15 @@ module.exports = (io, path, rules) => {
       send(t);
     });
 
-    sock.on('bots', () => {
+    sock.on('bots', stage => {
       if (!me() || t.phase !== 'waiting' || t.seats.length !== 1) return;
+      if (typeof stage === 'string' && STAGE_MAP[stage]) t.stage = stage;
       t.seats.push({ ...BOT, color: 'b' }); begin(t);
+    });
+
+    sock.on('setStage', stage => {
+      if (!me() || typeof stage !== 'string' || !STAGE_MAP[stage]) return;
+      if (t.phase !== 'playing') { t.stage = stage; send(t); }
     });
 
     sock.on('move', d => {
@@ -98,8 +116,9 @@ module.exports = (io, path, rules) => {
       if (move) apply(t, move);
     });
 
-    sock.on('again', () => {
+    sock.on('again', stage => {
       if (!me() || t.phase !== 'results' || Date.now() - t.ended < HOLD) return;
+      if (typeof stage === 'string' && STAGE_MAP[stage]) t.stage = stage;
       t.game = rules.fresh(); begin(t);
     });
 
@@ -114,7 +133,7 @@ module.exports = (io, path, rules) => {
 };
 
 // Alpha-beta search used by both board games.
-module.exports.search = (rules, game, depth) => {
+module.exports.search = (rules, game, depth, noiseScale) => {
   let nodes = 0;
   function walk(g, d, a, b, ply) {
     const moves = rules.moves(g);
@@ -138,10 +157,12 @@ module.exports.search = (rules, game, depth) => {
     }
     return a;
   }
-  let best = [], top = -Infinity;
-  for (const m of rules.moves(game)) {
+  const all = rules.moves(game);
+  let best = all[0] || null, top = -Infinity;
+  const spread = typeof noiseScale === 'number' ? noiseScale : (depth === 1 ? 120 : 8);
+  for (const m of all) {
     const next = rules.play(game, m);
-    const noise = Math.random() * (depth === 1 ? 120 : 8);
+    const noise = Math.random() * spread;
     const v = noise + (next.white === game.white
       ? walk(next, depth - 1, -Infinity, Infinity, 1)
       : -walk(next, depth - 1, -Infinity, Infinity, 1));

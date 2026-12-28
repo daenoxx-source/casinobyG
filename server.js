@@ -109,7 +109,7 @@ function finish(t){
     const m=p>21?0:n&&!dn?2.5:dn&&!n?0:n&&dn?1:d>21||p>d?2:p===d?1:0;
     s.chips+=Math.floor(h.bet*m);h.result=m>1?'Win':m===1?'Draw':'Lose';
   }
-  t.ended=Date.now();wait(t,PAUSE,()=>betting(t));send(t);
+  t.ended=Date.now();send(t);
 }
 io.on('connection',sock=>{
   let t,me;
@@ -150,9 +150,10 @@ io.on('connection',sock=>{
 });
 others=['poker','pusoy','inbetween','lucky9','unggoy','tongits','solitaire','chess','checkers'].map(name=>({name,codes:require('./'+name)(io)}));
 for(const n of ['/','/poker','/pusoy','/inbetween','/lucky9','/unggoy','/tongits','/solitaire','/chess','/checkers']){const nsp=io.of(n);nsp.on('connection',sock=>{
-  let room,name,last=0;
+  let room,name,last=0,lastSay=0;
   sock.on('join',m=>{if(room||!m)return;room=String(m.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);name=String(m.name||'Player').slice(0,12);sock.join(room)});
-  sock.on('react',e=>{if(room&&['😀','😂','😍','😯','😎','👍','👏','🎉'].includes(e)&&Date.now()-last>1000){last=Date.now();nsp.to(room).emit('react',e,name)}});
+  sock.on('react',e=>{if(room&&['😀','😂','😍','😯','😎','👍','👏','🎉','🔥','🤔','😮','🤝'].includes(e)&&Date.now()-last>800){last=Date.now();nsp.to(room).emit('react',e,name)}});
+  sock.on('say',txt=>{if(room&&typeof txt==='string'&&Date.now()-lastSay>1200){const clean=txt.trim().slice(0,48);if(clean){lastSay=Date.now();nsp.to(room).emit('say',clean,name)}}});
 })}
 const PORT=Number(process.env.PORT)||3000;
 web.listen(PORT,'0.0.0.0',()=>console.log('Casino ni G running on port '+PORT));

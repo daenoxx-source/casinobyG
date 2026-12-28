@@ -1,6 +1,6 @@
 // Lucky 9 (Filipino card game), in memory only.
 const { randomInt } = require('crypto');
-const { opening, PAUSE, think } = require('./turns');
+const { opening, PAUSE, HOLD, think } = require('./turns');
 const START = 1000;
 const pts = c => { const r = (c % 13) + 1; return r >= 10 ? 0 : r; };
 const score = cards => cards.reduce((a, c) => a + pts(c), 0) % 10;
@@ -20,10 +20,11 @@ module.exports = io => {
       if (!me.id) return;
       nsp.to(me.id).emit('state', {
         code: t.code, opening: t.opening, phase: t.phase, banker: t.banker, turn: t.turn, msg: t.msg, you,
+        min: 10, max: Math.max(10, Math.min(500, me.chips)),
         bankerCards: open ? t.bankerCards : t.bankerCards.map((_, i) => (i === 0 ? t.bankerCards[0] : -1)),
         bankerScore: open ? score(t.bankerCards) : null,
         seats: t.seats.map((s, i) => ({
-          name: s.name, av: s.av, chips: s.chips, bet: s.bet, stood: s.stood, result: s.result,
+          name: s.name, av: s.av, bot: !!s.bot, chips: s.chips, bet: s.bet, stood: s.stood, result: s.result,
           score: i === you || open ? score(s.cards) : null,
           cards: i === you || open ? s.cards : s.cards.map(() => -1)
         }))
@@ -98,9 +99,9 @@ module.exports = io => {
     }
     banker.result = banker.chips > before ? 'Banker wins' : banker.chips < before ? 'Banker loses' : 'Banker even';
     t.banker = nextBanker;
+    t.ended = Date.now();
     t.msg = `Banker total: ${bScore}${bScore === 0 ? ' (Sebo)' : ''}. Banker rotates to ${t.seats[t.banker].name}.`;
     send(t);
-    t.next = setTimeout(() => { t.next = null; if (t.seats.some(x => !x.bot && x.id)) startRound(t); }, PAUSE);
   }
 
   nsp.on('connection', sock => {
@@ -133,8 +134,9 @@ module.exports = io => {
     const mine = () => t ? t.seats.findIndex(s => s.token === token && s.id === sock.id) : -1;
     sock.on('bet', n => {
       const you = mine();
-      if (you < 0 || t.phase === 'playing' || ![10, 20, 50, 100].includes(n)) return;
-      if (t.seats[you].chips >= n) { t.seats[you].bet = n; send(t); }
+      const val = Math.floor(Number(n));
+      if (you < 0 || t.phase === 'playing' || !Number.isFinite(val) || val < 10 || val > 500) return;
+      if (t.seats[you].chips >= val) { t.seats[you].bet = val; send(t); }
     });
     sock.on('action', move => {
       const you = mine();
@@ -144,6 +146,9 @@ module.exports = io => {
       if (mine() < 0 || t.phase !== 'waiting') return;
       while (t.seats.length < 3) t.seats.push({ token: 'bot' + t.seats.length, name: 'Bot ' + t.seats.length, av: '🤖', bot: true, chips: START, bet: 20, cards: [], stood: false, result: null });
       startRound(t);
+    });
+    sock.on('nextRound', () => {
+      if (t && t.phase === 'results' && mine() >= 0 && Date.now() - (t.ended || 0) >= HOLD) startRound(t);
     });
 
     sock.on('disconnect', () => {

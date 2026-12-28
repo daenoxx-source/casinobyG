@@ -63,3 +63,30 @@ export function PlayingCard({
     </Tag>
   );
 }
+
+export function WaterfallShuffle({ count = 12, onDone }: { count?: number; onDone?: () => void }) {
+  return (
+    <div
+      className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center"
+      aria-hidden="true"
+      onAnimationEnd={(e) => {
+        if (e.currentTarget.lastElementChild === e.target) onDone?.();
+      }}
+    >
+      <div className="relative h-40 w-72">
+        {Array.from({ length: count }, (_, i) => (
+          <span
+            key={i}
+            className="waterfall-card"
+            style={{
+              animationDelay: `${i * 36}ms`,
+              zIndex: i,
+              ["--arc" as string]: `${(i - (count - 1) / 2) * 14}px`,
+              ["--rot" as string]: `${(i - (count - 1) / 2) * 3.5}deg`,
+            }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

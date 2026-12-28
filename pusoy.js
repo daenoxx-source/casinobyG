@@ -56,6 +56,7 @@ module.exports=io=>{
     t.seats.forEach((seat,you)=>{for(const p of [seat,seat.next]){
       if(!p||!p.id)continue;const on=p===seat;
       nsp.to(p.id).emit('state',{code:t.code,you,waiting:!on,round:t.round,phase:t.phase,
+        deadline:t.phase==='arranging'?t.deadline||null:null,
         hand:on&&t.phase==='arranging'?seat.hand:[],mine:on?seat.set:null,
         seats:t.seats.map(s=>({host:!!s.token&&s.token===host(t),name:s.name,av:s.av,bot:s.bot,wins:s.wins,score:s.score,ready:!!s.set,
           ...(t.phase==='results'?{rows:s.set,points:s.points,byRow:t.seats.some(x=>special(x.set))?null:s.byRow,special:!!special(s.set),labels:s.set.map(h=>special(s.set)&&isRun(h)&&h.length===3?'Straight':NAMES[rate(h).cat])}:{})}))});
@@ -65,10 +66,11 @@ module.exports=io=>{
     if(t.phase==='arranging'||Date.now()-(t.ended||0)<HOLD)return;
     t.seats=t.seats.map((s,i)=>s.next?{...bot(i),...s.next,bot:false}:s.gone&&Date.now()-s.gone>60000?bot(i):s);
     const d=[...Array(52).keys()];for(let i=51;i>0;i--){const j=randomInt(i+1);[d[i],d[j]]=[d[j],d[i]]}
-    t.round++;t.phase='arranging';
-    t.seats.forEach((s,i)=>{s.hand=d.slice(i*13,i*13+13);s.set=null});
-    t.seats.forEach(s=>{if(s.bot||s.gone)setTimeout(()=>submit(t,s,botRows(s.hand,t.level)),600+randomInt(600))});
-    t.timer=setTimeout(()=>t.seats.forEach(s=>submit(t,s,arrange(s.hand))),300000);
+    t.round++;t.phase='arranging';t.deadline=Date.now()+300000;
+    t.seats.forEach((s,i)=>{s.hand=d.slice(i*13,i*13+13);s.set=null;s.draft=null});
+    t.seats.forEach(s=>{if(s.bot||s.gone)setTimeout(()=>submit(t,s,botRows(s.hand,t.level)),600+randomInt(1201))});
+    clearTimeout(t.timer);
+    t.timer=setTimeout(()=>t.seats.forEach(s=>{if(!s.set){const valid=s.draft&&!fouled(s.draft)?s.draft:arrange(s.hand);submit(t,s,valid)}}),300000);
     send(t);
   }
   function submit(t,s,r){
@@ -78,7 +80,7 @@ module.exports=io=>{
     if(fouled(r))return s.id&&nsp.to(s.id).emit('foul');
     s.set=r;
     if(t.seats.every(x=>x.set)){
-      clearTimeout(t.timer);t.phase='results';t.ended=Date.now();
+      clearTimeout(t.timer);t.deadline=null;t.phase='results';t.ended=Date.now();
       for(const x of t.seats){x.points=0;x.byRow=[0,0,0]}
       for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){
         const x=t.seats[a],y=t.seats[b],sx=special(x.set),sy=special(y.set);
@@ -113,6 +115,7 @@ module.exports=io=>{
     });
     sock.on('deal',()=>{if(me()&&token===host(t))deal(t)});
     sock.on('submit',r=>{const s=me();if(s&&s.hand)submit(t,s,r)});
+    sock.on('draft',r=>{const s=me();if(s&&t.phase==='arranging'&&s.hand&&Array.isArray(r)&&r.length===3&&r.every(Array.isArray)&&r.map(x=>x.length).join()==='3,5,5'){const all=r.flat();if(all.length===13&&new Set(all).size===13&&all.every(c=>s.hand.includes(c)))s.draft=r}});
     sock.on('auto',done=>{const s=me();if(s&&s.hand&&typeof done==='function')done(arrange(s.hand))});
     sock.on('disconnect',()=>{
       const s=me();if(!s||s.id!==sock.id)return;

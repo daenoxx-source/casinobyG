@@ -29,6 +29,7 @@ module.exports = io => {
       if (!me.id) return;
       nsp.to(me.id).emit('state', {
         code: t.code, opening: t.opening, phase: t.phase, turn: t.turn, msg: t.msg, you, drew: !!t.seats[you]._drew,
+        turnSeconds: t.turnSeconds || 30, turnDeadline: t.phase === 'playing' ? (t.turnDeadline || null) : null,
         discard: t.discard.at(-1) ?? null, stock: t.stock.length,
         seats: t.seats.map((s, i) => ({
           name: s.name, av: s.av, bot: !!s.bot, count: s.hand.length, melds: s.melds,
@@ -44,7 +45,59 @@ module.exports = io => {
     while (t.seats.length < 3) t.seats.push(bot(t.seats.length));
   }
 
+  function clearTurn(t) {
+    clearTimeout(t.turnTimer); t.turnTimer = null; t.turnDeadline = null;
+  }
+
+  function finishByStock(t) {
+    clearTurn(t);
+    t.phase = 'results'; t.ended = Date.now();
+    let best = 1e9, win = 0;
+    t.seats.forEach((x, i) => {
+      const d = deadwood(x.hand, x.melds);
+      x.result = d + ' pts';
+      if (d < best) { best = d; win = i; }
+    });
+    t.seats[win].result = 'Win (' + best + ')';
+    t.msg = t.seats[win].name + ' wins on points.';
+    send(t);
+  }
+
+  function startTurnTimer(t) {
+    clearTurn(t);
+    if (t.phase !== 'playing') return;
+    const secs = [15, 30, 60].includes(t.turnSeconds) ? t.turnSeconds : 30;
+    t.turnSeconds = secs;
+    const s = t.seats[t.turn];
+    if (!s || s.bot || !s.id) return;
+    t.turnDeadline = Date.now() + secs * 1000;
+    t.turnTimer = setTimeout(() => {
+      if (t.phase !== 'playing' || t.seats[t.turn] !== s) return;
+      if (!s._drew) {
+        if (t.stock.length) s.hand.push(t.stock.pop());
+        else if (t.discard.length) s.hand.push(t.discard.pop());
+        s._drew = true;
+      }
+      if (!s.hand.length) {
+        clearTurn(t); t.phase = 'results'; t.ended = Date.now(); s.result = 'Tongits!'; t.msg = s.name + ' wins with Tongits!';
+        return send(t);
+      }
+      const ri = randomInt(s.hand.length);
+      const dumped = s.hand.splice(ri, 1)[0];
+      t.discard.push(dumped);
+      s._drew = false;
+      t.msg = `${s.name} timed out — discarded a random card.`;
+      if (!s.hand.length) {
+        clearTurn(t); t.phase = 'results'; t.ended = Date.now(); s.result = 'Tongits!'; t.msg = s.name + ' wins with Tongits!';
+        return send(t);
+      }
+      if (!t.stock.length) return finishByStock(t);
+      nextTurn(t);
+    }, secs * 1000);
+  }
+
   function start(t) {
+    clearTurn(t);
     fillBots(t);
     const deck = shuffle([...Array(52).keys()]);
     for (const s of t.seats) { s.hand = []; s.melds = []; s.result = null; s._drew = false; }
@@ -57,12 +110,14 @@ module.exports = io => {
     t.turn = first;
     t.seats[first]._drew = true; // the starter holds 13 and discards first
     t.msg = 'Draw from stock or discard, meld, then discard.';
+    startTurnTimer(t);
     send(t);
     botAct(t);
   }
 
   function nextTurn(t) {
     t.turn = (t.turn + 1) % t.seats.length;
+    startTurnTimer(t);
     send(t);
     botAct(t);
   }
@@ -81,11 +136,13 @@ module.exports = io => {
       s.hand.forEach((c, i) => { if (pts(c) >= best) { best = pts(c); bi = i; } });
       t.discard.push(s.hand.splice(bi, 1)[0]);
       if (!s.hand.length) {
+        clearTurn(t);
         t.phase = 'results'; t.ended = Date.now();
         s.result = 'Tongits!';
         t.msg = s.name + ' wins with Tongits!';
         return send(t);
       }
+      if (!t.stock.length) return finishByStock(t);
       nextTurn(t);
     }, think());
   }
@@ -99,7 +156,7 @@ module.exports = io => {
       let table = tables.get(code);
       if (!table && m.create === false) return sock.emit('missing');
       if (!table) {
-        table = { code, seats: [], phase: 'waiting', turn: 0, stock: [], discard: [], msg: 'Invite friends, or start now and bots fill the empty seats.' };
+        table = { code, seats: [], phase: 'waiting', turn: 0, turnSeconds: 30, turnDeadline: null, stock: [], discard: [], msg: 'Invite friends, or start now and bots fill the empty seats.' };
         tables.set(code, table);
       }
       if (table.phase !== 'waiting' && table.phase !== 'results') {
@@ -125,6 +182,13 @@ module.exports = io => {
       if (!t || t.phase === 'playing' || Date.now() - (t.ended || 0) < HOLD) return;
       if (t.seats.filter(s => !s.bot).length < 1) return;
       start(t);
+    });
+
+    sock.on('setTimer', secs => {
+      if (!t || ![15, 30, 60].includes(Number(secs))) return;
+      t.turnSeconds = Number(secs);
+      if (t.phase === 'playing') startTurnTimer(t);
+      send(t);
     });
 
     sock.on('draw', fromDiscard => {
@@ -171,22 +235,12 @@ module.exports = io => {
       t.discard.push(c);
       s._drew = false;
       if (!s.hand.length) {
+        clearTurn(t);
         t.phase = 'results'; t.ended = Date.now(); s.result = 'Tongits!'; t.msg = s.name + ' wins with Tongits!';
         return send(t);
       }
       // fight / challenge simplified: if stock empty, lowest deadwood wins
-      if (!t.stock.length) {
-        t.phase = 'results'; t.ended = Date.now();
-        let best = 1e9, win = 0;
-        t.seats.forEach((x, i) => {
-          const d = deadwood(x.hand, x.melds);
-          x.result = d + ' pts';
-          if (d < best) { best = d; win = i; }
-        });
-        t.seats[win].result = 'Win (' + best + ')';
-        t.msg = t.seats[win].name + ' wins on points.';
-        return send(t);
-      }
+      if (!t.stock.length) return finishByStock(t);
       nextTurn(t);
     });
 
@@ -194,8 +248,8 @@ module.exports = io => {
       if (!t) return;
       const s = t.seats.find(x => x.token === token && x.id === sock.id);
       if (s) s.id = null;
-      if (t.seats.every(x => !x.id)) t.empty = setTimeout(() => tables.delete(t.code), 60000);
-      else if (t.seats[t.turn] === s) botAct(t);
+      if (t.seats.every(x => !x.id)) t.empty = setTimeout(() => { clearTurn(t); tables.delete(t.code); }, 60000);
+      else if (t.seats[t.turn] === s) { clearTurn(t); botAct(t); }
     });
   });
 

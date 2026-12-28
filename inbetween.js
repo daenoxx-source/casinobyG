@@ -1,7 +1,7 @@
 // In-Between (Ace is low, no Joker), in memory only.
 // Every player gets two posts of their own, then takes a turn: bet any amount up to the pot, or pass.
 const { randomInt } = require('crypto');
-const { opening, PAUSE, think } = require('./turns');
+const { opening, PAUSE, HOLD, think } = require('./turns');
 const START = 1000, ANTE = 20, MIN = 10;
 const SHOW = +process.env.SHOW || 2500; // time to look at each drawn card
 const rank = c => c % 13; // 0 = Ace (lowest), 12 = King
@@ -59,9 +59,8 @@ module.exports = io => {
   }
 
   function finishRound(t) {
-    t.phase = 'results'; t.turn = null; t.msg = 'Round over. New cards shortly.';
+    t.phase = 'results'; t.turn = null; t.ended = Date.now(); t.msg = 'Round over. Ready for the next round!';
     send(t);
-    t.timer = setTimeout(() => { if (t.seats.some(s => !s.bot && s.id)) startRound(t); else t.timer = null; }, PAUSE);
   }
 
   function auto(t) { // computer and disconnected players
@@ -150,6 +149,9 @@ module.exports = io => {
       if (mine() < 0 || t.phase !== 'waiting') return;
       while (t.seats.length < 3) t.seats.push(person('bot' + t.seats.length, null, 'Bot ' + t.seats.length, '🤖', true));
       startRound(t);
+    });
+    sock.on('nextRound', () => {
+      if (t && t.phase === 'results' && mine() >= 0 && Date.now() - (t.ended || 0) >= HOLD) startRound(t);
     });
 
     sock.on('disconnect', () => {

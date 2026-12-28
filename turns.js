@@ -8,6 +8,6 @@ function opening(players) { // players: [{seat, name}] in turn order
 }
 const everyone = seats => seats.map((s, seat) => ({ seat, name: s.name }));
 // How long a finished round stays on the table before anything else can happen.
-const PAUSE = +process.env.PAUSE || 7000, HOLD = +process.env.HOLD || 3000;
-const think = () => +process.env.THINK || 900 + randomInt(400); // computer players
+const PAUSE = +process.env.PAUSE || 7000, HOLD = +process.env.HOLD || 1500;
+const think = () => +process.env.THINK || 600 + randomInt(1201); // human-like 0.6s-1.8s computer delay
 module.exports = { opening, everyone, PAUSE, HOLD, think };

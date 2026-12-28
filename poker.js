@@ -1,6 +1,6 @@
 // Texas Hold'em, in memory only. Server owns the deck, bets and payouts.
 const {randomInt}=require('crypto');
-const {opening,everyone,PAUSE,think:pace}=require('./turns');
+const {opening,everyone,PAUSE,HOLD,think:pace}=require('./turns');
 const START=1000,SB=5,BB=10,NAMES=['High Card','One Pair','Two Pair','Three of a Kind','Straight','Flush','Full House','Four of a Kind','Straight Flush'];
 const val=c=>c%13===0?14:c%13+1,suit=c=>c/13|0;
 function score5(h){
@@ -192,8 +192,7 @@ module.exports=io=>{
     t.msg=[...won].map(i=>t.seats[i].name+(t.show?' ('+title(score[i])+')':'')).join(', ')+' won';
     for(const i of won)t.seats[i].status='Winner';
     for(const s of t.seats){s.total=0;s.bet=0}
-    t.phase=t.show?'Showdown':'Hand over';send(t);
-    wait(t,PAUSE,()=>start(t));
+    t.phase=t.show?'Showdown':'Hand over';t.ended=Date.now();send(t);
   }
   nsp.on('connection',sock=>{
     let t,token;
@@ -223,6 +222,7 @@ module.exports=io=>{
       t=table;send(t);
     });
     sock.on('move',(m,to)=>{if(t){const i=find();if(i>=0&&!t.seats[i].next)act(t,i,m,to)}});
+    sock.on('nextRound',()=>{if(t&&(t.phase==='Showdown'||t.phase==='Hand over')&&Date.now()-(t.ended||0)>=HOLD)start(t)});
     sock.on('disconnect',()=>{
       if(!t)return;const i=find();if(i<0)return;
       const s=t.seats[i].next?.token===token?t.seats[i].next:t.seats[i];

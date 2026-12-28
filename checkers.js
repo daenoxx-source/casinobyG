@@ -72,7 +72,7 @@ const rules = {
   result: g => (!moves(g).length ? (g.white ? 'b' : 'w') : g.quiet >= 80 ? 'draw' : null),
   turnValue: g => (g.white ? 'w' : 'b'),
   note: g => (moves(g)[0]?.capture ? ' A capture is compulsory.' : ''),
-  best: (g, depth) => table.search(rules, g, depth + 2)
+  best: (g, depth, noise) => table.search(rules, g, depth + 1, noise)
 };
 module.exports = io => table(io, '/checkers', rules);
 module.exports.rules = rules;
