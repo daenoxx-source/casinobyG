@@ -31,7 +31,8 @@ module.exports = io => {
         discard: t.discard.at(-1) ?? null, stock: t.stock.length,
         seats: t.seats.map((s, i) => ({
           name: s.name, av: s.av, bot: !!s.bot, count: s.hand.length, melds: s.melds,
-          hand: i === you ? s.hand : [], dead: i === you || t.phase === 'results' ? deadwood(s.hand, s.melds) : null,
+          hand: (i === you || t.phase === 'results') ? s.hand : [],
+          dead: i === you || t.phase === 'results' ? deadwood(s.hand, s.melds) : null,
           result: s.result || null
         }))
       });

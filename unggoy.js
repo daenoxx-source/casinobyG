@@ -24,7 +24,7 @@ module.exports = io => {
         seats: t.seats.map((s, i) => ({
           name: s.name, av: s.av, bot: !!s.bot, done: s.done, unggoy: s.unggoy,
           count: s.hand.length, discards: s.discards,
-          hand: i === you ? s.hand : []
+          hand: (i === you || t.phase === 'results') ? s.hand : []
         }))
       });
     });
