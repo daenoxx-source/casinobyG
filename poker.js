@@ -101,7 +101,7 @@ module.exports=io=>{
         if(!p||!p.id)continue;
         const seated=p===me,s=me;
         const owe=Math.min(t.cur-s.bet,s.chips);
-        nsp.to(p.id).emit('state',{code:t.code,you,hint:seated?hint(t,you,pot):null,waiting:!seated,phase:t.phase,board:t.board,pot,button:t.button,turn:t.turn,msg:t.msg,
+        nsp.to(p.id).emit('state',{code:t.code,you,hint:seated?hint(t,you,pot):null,waiting:!seated,phase:t.phase,board:t.board,pot,log:t.log||[],button:t.button,turn:t.turn,msg:t.msg,
           legal:seated&&t.turn===you?{owe,min:Math.min(t.cur+t.min,s.bet+s.chips),max:s.bet+s.chips,raise:!s.acted&&s.chips>owe&&t.seats.some((x,i)=>i!==you&&can(x))}:null,
           seats:t.seats.map((x,i)=>({name:x.name,av:x.av,bot:x.bot,chips:x.chips,bet:x.bet,status:x.status,
             cards:!x.hole.length?[]:(i===you&&seated)||(t.show&&!x.folded)?x.hole:[-1,-1]}))});
@@ -115,7 +115,7 @@ module.exports=io=>{
       return s;
     });
     for(const s of t.seats){if(s.chips<=0)s.chips=START;Object.assign(s,{hole:[],bet:0,total:0,folded:false,acted:false,status:'Waiting'})}
-    t.deck=shuffle([...Array(52).keys()]);t.board=[];t.show=false;t.msg='';t.phase='Pre-Flop';
+    t.deck=shuffle([...Array(52).keys()]);t.board=[];t.show=false;t.log=[...(t.log||[]),'— New hand —'].slice(-30);t.msg='';t.phase='Pre-Flop';
     t.button=(t.button+1)%4;t.cur=BB;t.min=BB;
     for(const s of t.seats)s.hole=[t.deck.pop(),t.deck.pop()];
     put(t.seats[(t.button+1)%4],SB);put(t.seats[(t.button+2)%4],BB);
@@ -154,6 +154,7 @@ module.exports=io=>{
       if(to-t.cur>=t.min){t.min=to-t.cur;for(const x of t.seats)x.acted=false}
       t.cur=to;
     }else return;
+    t.log.push(s.name+' → '+s.status+(move==='raise'?' to ₱'+to:move==='call'&&owe?' ₱'+Math.min(owe,s.total):''));t.log=t.log.slice(-30);
     s.acted=true;t.turn=null;next(t,i);
   }
   function think(t,i){

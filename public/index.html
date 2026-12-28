@@ -294,6 +294,43 @@ body:not(.lobby) main>.solo{flex:1;min-height:0;overflow:auto;background:radial-
 .solo p{margin:6px}
 .solo>.bar{position:static;background:none}
 .three{display:flex;flex-direction:column;align-items:center;gap:3px}.z-top .three{flex-direction:row;gap:14px}@media(max-width:600px){.three,.z-top .three{flex-direction:column;gap:2px}}
+
+/* ===== table and card finish ===== */
+:root{--grain:repeating-radial-gradient(circle at 17% 31%,#ffffff09 0 1px,#0000 1px 3px);--wood:linear-gradient(100deg,#3b2110,#7a4a26 30%,#4a2a14 60%,#8a5a30)}
+.tb .felt{border:clamp(10px,2vw,20px) solid #4a2a14;box-shadow:0 0 0 2px var(--gold),inset 0 0 40px #0009,0 18px 30px #000b}
+.tb .felt,body:not(.lobby) main>.side,body:not(.lobby) main>.solo{background-image:var(--grain),radial-gradient(ellipse at 50% 40%,#1f7d58,#0b3a29 80%)}
+body:not(.lobby) main .c,.ghost .c{box-shadow:0 1px 0 #fff inset,0 2px 2px #0006,0 7px 12px #0006;border-radius:8px}
+:root[data-back=Stripes] .back{background:repeating-linear-gradient(45deg,var(--b1) 0 5px,var(--b2) 5px 10px)}
+:root[data-back=Rings] .back{background:repeating-radial-gradient(circle,var(--b1) 0 4px,#d8b76a 4px 5px,var(--b2) 5px 9px)}
+body .av{border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 0 2px #000a,0 3px 8px #000a}
+.who.on,.act .plate{box-shadow:0 0 0 2px #ffe27a,0 0 22px #ffd45a88}
+.chip{border:3px dashed #fff;box-shadow:0 3px 0 #5a0a18,0 6px 0 #ddd,0 8px 8px #0008;margin-bottom:8px}
+.tag{box-shadow:0 2px 6px #0008}
+.deal .c,.deal .back{animation:deal .45s backwards .55s}@keyframes deal{from{transform:translateY(-35vh) rotate(-12deg);opacity:0}}
+.shuffle{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:40}
+.shuffle .back{grid-area:1/1;width:80px;height:112px;margin:0;animation:shf .3s ease-in-out 3 alternate!important}
+.shuffle .back:nth-child(odd){--x:-75px}.shuffle .back:nth-child(even){--x:75px}@keyframes shf{to{transform:translateX(var(--x)) rotate(8deg)}}
+@media(prefers-reduced-motion:reduce){.deal .c,.deal .back,.shuffle{animation:none!important;display:revert}.shuffle{display:none}}
+/* Unggoy-Unggoy */
+.thrown{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.pair{display:flex}.side .pair .c{width:calc(var(--cw)*.45);height:calc(var(--cw)*.63)}.pair .c+.c{margin-left:-12px}
+.drew{display:flex;align-items:center;gap:8px;font-weight:700}
+.side button.c.back{border:2px solid var(--gold);cursor:pointer}
+/* Tongits */
+body:not(.lobby) main>.side.tongits .arena{grid-template-areas:"left top right" "mid mid mid";grid-template-columns:1fr auto 1fr;grid-template-rows:auto 1fr}
+.tongits .who{background:none}.tongits .who .stackb .back{width:calc(var(--cw)*.5);height:calc(var(--cw)*.72)}
+.tongits .stackb .back:nth-child(-n+3){transform:rotate(-8deg) translateY(4px)}.tongits .stackb .back:nth-last-child(-n+3){transform:rotate(8deg) translateY(4px)}
+.piles{display:flex;gap:10px;text-align:center}.piles small{display:block}
+.side .piles .spot,.side .piles .c{width:var(--cw);height:calc(var(--cw)*1.4);margin:0;padding:0}
+.piles .spot{background:#0003;border:1px dashed #fff6;border-radius:9px;color:#fff;font-size:13px}
+/* Pusoy */
+body:not(.lobby) main>.side.pusoy{background-image:radial-gradient(ellipse 46% 36% at 50% 42%,#8a2438 0 80%,#c9a22766 81%,#2a2a30 84% 98%,#0000 100%),linear-gradient(#3d0d35,#25081f)}
+.pusoy .who{background:none}.pusoy .three{flex-direction:column!important;gap:0!important}
+.pusoy .three>*+*,.pusoy .myrows>*+*{margin-top:calc(var(--cw)*-.25)}
+.pusoy .row .c+.c,.pusoy .row .back+.back{margin-left:calc(var(--cw)*-.18)}
+.pusoy .score{font-size:1.3rem;color:#6dff7a;background:#3a0d18}
+/* poker history and slider */
+.log{position:fixed;right:8px;bottom:84px;z-index:12;background:#000d;border:1px solid var(--gold);border-radius:10px;padding:8px 12px;text-align:left;font-size:13px;max-height:45vh;overflow:auto}
+#amt{width:min(260px,50vw);accent-color:#e8b830;padding:0}
 </style>
 </head>
 <body>
@@ -347,7 +384,7 @@ me.av=clean(me.av);
 function theme(){
   const set=(k,v)=>document.documentElement.style.setProperty(k,v);
   const t=TABLES[me.table]||TABLES.Burgundy,b=BACKS[me.back]||BACKS.Burgundy;
-  set('--felt',t[0]);set('--edge',t[1]);set('--b1',b[0]);set('--b2',b[1]);set('--face',FACES[me.face]||FACES.Ivory);
+  document.documentElement.dataset.back=me.pattern||'Lattice';set('--felt',t[0]);set('--edge',t[1]);set('--b1',b[0]);set('--b2',b[1]);set('--face',FACES[me.face]||FACES.Ivory);
 }
 function change(k,v){me[k]=v;keep('me',me);theme();profile()}
 function photo(file){ // shrink to a tiny square so it sends instantly
@@ -367,7 +404,7 @@ function profile(){
   app.innerHTML=`<h1>Your profile</h1>${avatar(me.av)}<p><input value="${esc(me.name)}" maxlength="12" placeholder="Your name" onchange="change('name',this.value.trim())"></p>
   <p>${AV.map(a=>`<button onclick="change('av','${a}')">${a}</button>`).join('')}</p>
   <p>Or use your photo: <input type="file" accept="image/*" onchange="photo(this.files[0])"></p>
-  ${pick('table','Table',TABLES)}${pick('back','Card back',BACKS)}${pick('face','Card face',FACES)}
+  ${pick('table','Table',TABLES)}${pick('back','Card back',BACKS)}${pick('face','Card face',FACES)}${pick('pattern','Back design',{Lattice:1,Stripes:1,Rings:1})}
   <p>${card(48)} <i class="back"></i></p><button onclick="home()">Done</button>`;
 }
 
@@ -403,7 +440,7 @@ const RULES=`<h3>How to play</h3>
 <p>Virtual chips only. No real money.</p>`;
 const mini=(r,s)=>`<span class="mini ${'♥♦'.includes(s)?'r':''}">${r}<br>${s}</span>`;
 const TILES=[['bj','Blackjack',mini('A','♠')+mini('J','♥')],['poker','Poker',mini('Q','♥')+mini('J','♠')],['lucky9','Lucky 9',mini('9','♠')+mini('9','♥')],['inbetween','In-Between',mini('2','♠')+mini('K','♥')],['pusoy','Pusoy',mini('K','♣')+mini('A','♦')],
-  ['tongits','Tongits',mini('10','♥')+mini('J','♥')+mini('Q','♥')],['unggoy','Unggoy','🐵'],['solitaire','Solitaire','<i class="back" style="width:44px;height:64px"></i>'+mini('A','♠')],['chess','Chess',piece('k',true)+piece('n',false)],['checkers','Checkers','<span class="disc b"></span><span class="disc w"></span>']];
+  ['tongits','Tongits',mini('10','♥')+mini('J','♥')+mini('Q','♥')],['unggoy','Unggoy-Unggoy','🐵'],['solitaire','Solitaire','<i class="back" style="width:44px;height:64px"></i>'+mini('A','♠')],['chess','Chess',piece('k',true)+piece('n',false)],['checkers','Checkers','<span class="disc b"></span><span class="disc w"></span>']];
 function home(){
   sock?.disconnect();sock=null;document.body.className='lobby';
   app.innerHTML=`<div class="lb">
@@ -452,11 +489,17 @@ function connect(g,code,create,missing){
   s.on('react',(e,n)=>float(e+' '+n));
   s.on('state',x=>{G=x;myCode=x.code||myCode;render()});
 }
+let dealt='';
 function render(){
   if(dragging){pending=true;return}
   const ui={bj,poker,pusoy,inbetween:uiInBetween,lucky9:uiLucky9,unggoy:uiUnggoy,tongits:uiTongits,solitaire:uiSolitaire,chess:uiChess,checkers:uiCheckers}[game];
   const sc=()=>document.querySelector('.solo,.arena'),scroll=sc()?.scrollTop;
+  const openLog=document.querySelector('.log')?.open;
   ui();
+  if(game==='poker')app.insertAdjacentHTML('beforeend',`<details class="log" ${openLog?'open':''}><summary>History</summary>${[...G.log].reverse().map(l=>`<div>${esc(l)}</div>`).join('')}</details>`);
+  const live=['playing','arranging','racing','wager','choice','insurance','Pre-Flop'].includes(G.phase),key=game+G.code;
+  if(live&&dealt!==key){app.insertAdjacentHTML('beforeend','<div class="shuffle">'+'<i class="back"></i>'.repeat(6)+'</div>');app.classList.add('deal');setTimeout(()=>{app.classList.remove('deal');document.querySelector('.shuffle')?.remove()},1100)}
+  dealt=live?key:'';
   if(scroll&&sc())sc().scrollTop=scroll;
   app.insertAdjacentHTML('beforeend',`<div class="emo">${EMO.map(e=>btn(e,`emit('react','${e}')`)).join('')}</div>`);
 }
@@ -496,7 +539,7 @@ function poker(){
   app.innerHTML=`<p class="badge">Room code: <b style="font-size:1.4em;letter-spacing:3px">${esc(g.code)}</b><br>${g.phase==='Showdown'||g.phase==='Hand over'?'<span class="results-banner">All cards revealed</span> · ':''}${g.phase}, blinds 5/10${g.waiting?'. You join next hand.':''}</p>`+`<div class="pkwrap">${hints(g)}<div>`+table('pk',`<div class="mid"><span class="chip">Pot ${g.pot}</span>${hand(g.board)}<small>${esc(g.msg||'')}</small></div>`
   +g.seats.map((x,i)=>seat(x,(i-g.you+4)%4,g.turn===i||x.status==='Winner',(i===g.button?'<span class="chip">D</span> ':'')+'🪙 '+x.chips,hand(x.cards)+(x.bet?`<span class="chip">${x.bet}</span>`:''),x.status==='Waiting'?'':x.status)).join(''))
   +bar(L?`${L.owe?btn('Fold',"emit('move','fold')"):''}${btn(L.owe?'Call '+L.owe:'Check',"emit('move','call')")}
-  ${L.raise&&L.max>L.min?`<input id="amt" type="number" value="${L.min}" min="${L.min}" max="${L.max}" style="width:80px">${btn('Raise to',"emit('move','raise',+document.getElementById('amt').value)")}`:''}
+  ${L.raise&&L.max>L.min?`<input id="amt" type="range" value="${L.min}" min="${L.min}" max="${L.max}" oninput="this.nextElementSibling.value='₱'+this.value"><output>₱${L.min}</output>${btn('Raise to',"emit('move','raise',+document.getElementById('amt').value)")}`:''}
   ${L.raise||L.max<=L.min?btn('All-In',"emit('move','allin')"):''}`:'')+'</div></div>';
 }
 
@@ -576,7 +619,7 @@ function sideScreen(person,mid,dock){
   const zone={left:[],top:[],right:[]};
   if(others.length<2)zone.top=others;
   else{zone.left=[others[0]];zone.right=[others.at(-1)];zone.top=others.slice(1,-1)}
-  app.innerHTML=`${roomPill()}<div class="side"><div class="arena">${Object.entries(zone).map(([z,l])=>`<div class="zone z-${z}">${l.map(person).join('')}</div>`).join('')}<div class="zone z-mid">${mid}</div></div><div class="dock">${dock}</div></div>`;
+  app.innerHTML=`${roomPill()}<div class="side ${game}"><div class="arena">${Object.entries(zone).map(([z,l])=>`<div class="zone z-${z}">${l.map(person).join('')}</div>`).join('')}<div class="zone z-mid">${mid}</div></div><div class="dock">${dock}</div></div>`;
 }
 const who=(i,info,body,on)=>`<div class="who ${on?'on':''}"><div>${avatar(clean(G.seats[i].av))}<b>${esc(G.seats[i].name)}</b></div><small>${info}</small>${body||''}</div>`;
 // the Blackjack look, shared with Lucky 9 and In-Between
@@ -610,25 +653,34 @@ function uiLucky9(){
 }
 function uiUnggoy(){
   const g=G,p=g.seats[g.you],playing=g.phase==='playing',mine=playing&&g.turn===g.you,t=playing?g.seats[g.target]:null;
-  const hand=p.hand||[];order=[...hand];
-  handCfg={arranged:next=>{p.hand=next;emit('arrange',next)}};picked.clear();
-  const mid=status(g.msg||g.phase)+(mine?`<b>Tap one of ${esc(t.name)}’s cards</b>${row(Array.from({length:t.count},(_,i)=>`<button class="c" aria-label="Draw card ${i+1}" onclick="emit('draw',${i})"><i class="back" style="width:100%;height:100%;display:block;border:0"></i></button>`).join(''))}`:playing?`<b>${esc(g.seats[g.turn].name)} is drawing…</b>`:'');
+  const hand=arranged(p.hand||[]);for(const c of picked)if(!hand.includes(c))picked.delete(c);
+  handCfg={arranged:()=>emit('arrange',[...order])};
+  const set=[...picked],pair=set.length===2&&set[0]%13===set[1]%13;
+  const thrown=g.seats.flatMap(s=>(s.discards||[]).map(d=>`<div class="pair" title="${esc(s.name)}">${d.map(show).join('')}</div>`)).join('');
+  const mid=status(g.msg||g.phase)+(mine?`<b>Your turn: pick one of ${esc(t.name)}’s cards</b>${row(Array.from({length:t.count},(_,i)=>`<button class="c back" aria-label="Draw card ${i+1}" onclick="emit('draw',${i})"></button>`).join(''))}`:playing?`<b>${esc(g.seats[g.turn].name)} is drawing…</b>`:'')
+    +(p.drew!=null&&playing?`<div class="drew">You picked ${show(p.drew)}</div>`:'')+(thrown?`<small>Thrown pairs</small><div class="thrown">${thrown}</div>`:'');
   sideScreen(i=>{const s=g.seats[i];return who(i,`${s.count} cards${s.unggoy?' · UNGGOY!':s.done?' · safe':''}`,g.phase==='results'&&s.hand.length?row(s.hand.map(show).join('')):stackB(Math.min(s.count,9)),g.turn===i)},mid,
-    bar(playing?'':btn(g.phase==='results'?'Play again':'Start (bots fill empty seats)',"emit('start')"))+`<small>${hand.length?'Drag your cards to rearrange them.':''}</small>`+handRow(hand,conv));
+    bar(playing?off('Throw pair',"emit('throw',[...picked]);picked.clear()",pair):btn(g.phase==='results'?'Play again':'Start (bots fill empty seats)',"emit('start')"))+handRow(hand,conv));
 }
 const meld=cs=>{if(cs.length<3)return false;const r=cs.map(c=>c%13).sort((a,b)=>a-b);return r.every(v=>v===r[0])||(cs.every(c=>(c/13|0)===(cs[0]/13|0))&&r.every((v,i)=>!i||v===r[i-1]+1))};
 function tgMeld(){const set=[...picked];if(!meld(set))return alert('Pick 3 or more cards of one rank, or a run in one suit.');picked.clear();emit('meld',set)}
 function tgDiscard(){if(picked.size!==1)return alert('Select one card to discard.');emit('discard',[...picked][0]);picked.clear()}
+function tgHint(){
+  const h=G.seats[G.you].hand,by={};for(const c of h)(by[c%13]??=[]).push(c);
+  let m=Object.values(by).find(a=>a.length>2);
+  if(!m){const x=[...h].sort((a,b)=>a-b);for(let i=0;i<x.length-2&&!m;i++){const run=x.slice(i,i+3);if(meld(run))m=run}}
+  if(!m)return alert('No meld in your hand yet.');
+  picked=new Set(m);render();
+}
 function tgSort(){order.sort((x,y)=>(x/13|0)-(y/13|0)||x%13-y%13);render()}
 function uiTongits(){
   const g=G,p=g.seats[g.you],playing=g.phase==='playing',mine=playing&&g.turn===g.you;
-  const hand=arranged(p.hand||[]);handCfg={};for(const c of picked)if(!hand.includes(c))picked.delete(c);
+  const hand=arranged(p.hand||[]);handCfg={drop:(c,el)=>{const d=el?.closest('[data-drop]')?.dataset.drop;if(!d||!mine)return false;picked.add(c);d==='meld'?tgMeld():(picked.clear(),picked.add(c),tgDiscard());return true}};for(const c of picked)if(!hand.includes(c))picked.delete(c);
   const a=!playing?btn(g.phase==='results'?'Play again':'Start',"emit('start')")
-    :off('Draw stock',"emit('draw',false)",mine&&!g.drew)+off('Take discard',"emit('draw',true)",mine&&!g.drew&&g.discard!=null)+off('Meld',"tgMeld()",mine)+off('Discard',"tgDiscard()",mine&&g.drew)+btn('Sort','tgSort()');
+    :off('Draw stock',"emit('draw',false)",mine&&!g.drew)+off('Take discard',"emit('draw',true)",mine&&!g.drew&&g.discard!=null)+off('Meld',"tgMeld()",mine)+off('Discard',"tgDiscard()",mine&&g.drew)+btn('Sort','tgSort()')+off('Hint','tgHint()',mine);
   const melds=s=>(s.melds||[]).map(m=>row(m.map(show).join(''))).join('');
   sideScreen(i=>{const s=g.seats[i];return who(i,`${s.count} cards${s.dead!=null?' · deadwood '+s.dead:''} ${esc(s.result||'')}`,(g.phase==='results'&&s.hand.length?row(s.hand.map(show).join('')):stackB(Math.min(s.count,9)))+melds(s),g.turn===i)},
-    status(g.msg||g.phase)+`<b>Stock ${g.stock}${g.discard!=null?' · Discard pile':''}</b>${row('<i class="back" style="width:var(--cw);height:calc(var(--cw)*1.4)"></i>'+(g.discard!=null?show(g.discard):''))}`
-    +(p.melds?.length?`<small>Your melds</small>${melds(p)}`:'')+`<small>Your deadwood ${p.dead??'–'} ${esc(p.result||'')}</small>`,
+    `<div class="piles"><button class="spot" data-drop="meld" onclick="tgMeld()">Meld here</button><div><button class="c back" aria-label="Draw stock" onclick="emit('draw',false)"></button><small>Stock · ${g.stock}</small></div><div><button class="spot" data-drop="discard" onclick="picked.size?tgDiscard():emit('draw',true)">${g.discard!=null?show(g.discard):''}</button><small>Discard</small></div></div>`+status(mine?'Your turn · '+(g.drew?'meld or discard':'draw a card'):g.msg||g.phase)+(p.melds?.length?`<small>Your melds</small>${melds(p)}`:'')+`<small>Your deadwood ${p.dead??'–'} ${esc(p.result||'')}</small>`,
     bar(a)+handRow(hand,conv));
 }
 

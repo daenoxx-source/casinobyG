@@ -23,7 +23,7 @@ module.exports = io => {
         code: t.code, phase: t.phase, turn: t.turn, target: t.target, oddMode: t.oddMode, msg: t.msg, you,
         seats: t.seats.map((s, i) => ({
           name: s.name, av: s.av, bot: !!s.bot, done: s.done, unggoy: s.unggoy,
-          count: s.hand.length, discards: s.discards,
+          count: s.hand.length, discards: s.discards, drew: i === you ? s.drew : null,
           hand: (i === you || t.phase === 'results') ? s.hand : []
         }))
       });
@@ -39,6 +39,9 @@ module.exports = io => {
   }
 
   function checkFinish(t) {
+    // one unmatched card left on the whole table ends the round
+    if (t.seats.reduce((n, s) => n + stripPairs(s.hand).hand.length, 0) <= 1)
+      for (const s of t.seats) { const r = stripPairs(s.hand); s.discards.push(...r.pairs); s.hand = r.hand; }
     for (const s of t.seats) if (s.hand.length === 0) s.done = true;
     const alive = t.seats.map((s, i) => ({ s, i })).filter(x => x.s.hand.length > 0);
     if (alive.length <= 1) {
@@ -62,8 +65,8 @@ module.exports = io => {
     let idx = 0;
     while (deck.length) { t.seats[idx % t.seats.length].hand.push(deck.pop()); idx++; }
     for (const s of t.seats) {
-      const { pairs, hand } = stripPairs(s.hand);
-      s.discards = pairs; s.hand = hand;
+      if (s.bot) { const { pairs, hand } = stripPairs(s.hand); s.discards = pairs; s.hand = hand; }
+      s.drew = null;
     }
     t.phase = 'playing'; t.msg = 'Draw a card face-down from your neighbor.';
     if (!checkFinish(t)) {
@@ -88,9 +91,9 @@ module.exports = io => {
     const pick = Number.isInteger(cardIdx) && cardIdx >= 0 && cardIdx < targetSeat.hand.length ? cardIdx : randomInt(targetSeat.hand.length);
     const [drawn] = targetSeat.hand.splice(pick, 1);
     t.seats[you].hand.push(drawn);
-    const { pairs, hand } = stripPairs(t.seats[you].hand);
-    t.seats[you].discards.push(...pairs);
-    t.seats[you].hand = t.seats[you].bot ? shuffle(hand) : hand;
+    const p = t.seats[you], r = p.bot ? stripPairs(p.hand) : { pairs: [], hand: p.hand };
+    p.drew = drawn; p.discards.push(...r.pairs); p.hand = p.bot ? shuffle(r.hand) : r.hand;
+    const pairs = r.pairs;
     t.msg = `${t.seats[you].name} drew from ${targetSeat.name}${pairs.length ? ' and discarded a pair!' : '.'}`;
     if (!checkFinish(t)) {
       t.turn = nextAlive(t, you);
@@ -132,6 +135,18 @@ module.exports = io => {
       const s = t?.seats[mine()];
       if (!s || !Array.isArray(order) || order.length !== s.hand.length || new Set(order).size !== order.length || !order.every(c => s.hand.includes(c))) return;
       s.hand = [...order]; send(t);
+    });
+    sock.on('throw', cs => {
+      const s = t?.seats[mine()];
+      if (!s || t.phase !== 'playing' || !Array.isArray(cs) || cs.length !== 2 || cs[0] === cs[1]) return;
+      if (!cs.every(c => c !== 52 && s.hand.includes(c)) || cs[0] % 13 !== cs[1] % 13) return;
+      s.hand = s.hand.filter(c => !cs.includes(c)); s.discards.push(cs);
+      t.msg = s.name + ' threw a pair.';
+      if (!checkFinish(t)) {
+        if (!t.seats[t.turn].hand.length) t.turn = nextAlive(t, t.turn);
+        t.target = nextAlive(t, t.turn);
+      }
+      send(t); auto(t);
     });
     sock.on('draw', cardIdx => {
       const you = mine();
