@@ -23,7 +23,7 @@ module.exports = (io, path, rules) => {
       nsp.to(me.id).emit('state', {
         code: t.code, opening: t.opening, win: t.win || null, phase: t.phase, turn: rules.turnValue(g), msg: t.msg, you, winner: t.winner,
         stage: t.stage || 'casual',
-        board: g.board, last: g.last || null,
+        board: g.board, last: g.last || null, must: g.must || null, chainCount: g.chainCount || 0,
         legal: me.color === colorOf(g.white) ? legal.map(m => [m.from, m.to]) : [],
         seats: t.seats.map(s => ({ name: s.name, av: s.av, color: s.color, bot: !!s.bot }))
       });

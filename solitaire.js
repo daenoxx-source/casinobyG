@@ -138,7 +138,7 @@ module.exports = io => {
     t.seats.forEach((me, you) => {
       if (!me.id) return;
       nsp.to(me.id).emit('state', {
-        code: t.code, phase: t.phase, msg: t.msg, you, winner: t.winner, winSeat: t.winSeat,
+        code: t.code, phase: t.phase, msg: t.msg, you, winner: t.winner, winSeat: t.winSeat, dealId: t.dealId || 0,
         variant: t.variant, family: VARIANTS[t.variant].family,
         variants: Object.entries(VARIANTS).map(([id, v]) => ({ id, name: v.name, level: v.level })),
         seats: t.seats.map((s, i) => ({ name: s.name, av: s.av, moves: s.board.moves, done: s.board.done, board: i === you ? view(s.board) : null }))
@@ -192,6 +192,7 @@ module.exports = io => {
     sock.on('start', () => {
       if (!me() || t.phase === 'racing' || Date.now() - (t.ended || 0) < HOLD) return;
       for (const s of t.seats) s.board = dealBoard(t.variant);
+      t.dealId = (t.dealId || 0) + 1;
       t.phase = 'racing'; t.winner = t.winSeat = null; t.msg = VARIANTS[t.variant].name + ': go!';
       send(t);
     });

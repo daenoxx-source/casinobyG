@@ -1,6 +1,6 @@
 // Texas Hold'em, in memory only. Server owns the deck, bets and payouts.
 const {randomInt}=require('crypto');
-const {opening,everyone,PAUSE,HOLD,think:pace}=require('./turns');
+const {opening,everyone,HOLD,think:pace}=require('./turns');
 const START=1000,SB=5,BB=10,NAMES=['High Card','One Pair','Two Pair','Three of a Kind','Straight','Flush','Full House','Four of a Kind','Straight Flush'];
 const val=c=>c%13===0?14:c%13+1,suit=c=>c/13|0;
 function score5(h){
@@ -102,7 +102,7 @@ module.exports=io=>{
         if(!p||!p.id)continue;
         const seated=p===me,s=me;
         const owe=Math.min(t.cur-s.bet,s.chips);
-        nsp.to(p.id).emit('state',{code:t.code,you,opening:t.opening,hint:seated?hint(t,you,pot):null,waiting:!seated,phase:t.phase,board:t.board,pot,log:t.log||[],button:t.button,turn:t.turn,msg:t.msg,
+        nsp.to(p.id).emit('state',{code:t.code,you,opening:t.opening,handNum:t.handNum||0,hint:seated?hint(t,you,pot):null,waiting:!seated,phase:t.phase,board:t.board,pot,log:t.log||[],button:t.button,turn:t.turn,msg:t.msg,
           legal:seated&&t.turn===you?{owe,min:Math.min(t.cur+t.min,s.bet+s.chips),max:s.bet+s.chips,raise:!s.acted&&s.chips>owe&&t.seats.some((x,i)=>i!==you&&can(x))}:null,
           seats:t.seats.map((x,i)=>({name:x.name,av:x.av,bot:x.bot,chips:x.chips,bet:x.bet,status:x.status,
             cards:!x.hole.length?[]:(i===you&&seated)||(t.show&&!x.folded)?x.hole:[-1,-1]}))});
@@ -117,6 +117,7 @@ module.exports=io=>{
     });
     for(const s of t.seats){if(s.chips<=0)s.chips=START;Object.assign(s,{hole:[],bet:0,total:0,folded:false,acted:false,status:'Waiting'})}
     t.deck=shuffle([...Array(52).keys()]);t.board=[];t.show=false;t.log=[...(t.log||[]),'— New hand —'].slice(-30);t.msg='';t.phase='Pre-Flop';
+    t.handNum=(t.handNum||0)+1;
     t.button=(t.button+1)%4;
     if(!t.opening){t.opening=opening(everyone(t.seats));t.button=(t.opening.seat+1)%4} // first to act sits 3 after the button
     t.cur=BB;t.min=BB;

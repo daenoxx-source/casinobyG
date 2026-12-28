@@ -26,10 +26,12 @@ function moves(g) {
       }
       continue;
     }
-    for (const dr of p === 'w' ? [-1] : [1]) for (const dc of [-1, 1]) {
+    // Men step forward only, but can capture in all 4 diagonal directions for full multi-jump chains.
+    const fwd = p === 'w' ? -1 : 1;
+    for (const dr of [-1, 1]) for (const dc of [-1, 1]) {
       const y = r + dr, x = c + dc;
       if (y < 0 || y > 7 || x < 0 || x > 7) continue;
-      if (!b[y][x]) { steps.push({ from: [r, c], to: [y, x] }); continue; }
+      if (!b[y][x]) { if (dr === fwd) steps.push({ from: [r, c], to: [y, x] }); continue; }
       const yy = y + dr, xx = x + dc;
       if (b[y][x].toLowerCase() !== mine && yy >= 0 && yy < 8 && xx >= 0 && xx < 8 && !b[yy][xx])
         jumps.push({ from: [r, c], to: [yy, xx], over: [y, x], capture: true });
@@ -48,9 +50,9 @@ function play(g, m) {
   const crowned = man && y === (p === 'w' ? 0 : 7);
   if (crowned) p = p.toUpperCase();
   board[y][x] = p;
-  const next = { board, white: g.white, must: m.to, quiet: m.over || man ? 0 : g.quiet + 1, last: [m.from, m.to] };
-  if (m.over && !crowned && moves(next).length) return next; // keep jumping
-  next.white = !g.white; next.must = null;
+  const next = { board, white: g.white, must: m.to, quiet: m.over || man ? 0 : g.quiet + 1, last: [m.from, m.to], chainCount: (g.chainCount || 0) + (m.over ? 1 : 0) };
+  if (m.over && !crowned && moves(next).length) return next; // keep jumping with the same piece
+  next.white = !g.white; next.must = null; next.chainCount = 0;
   return next;
 }
 
@@ -71,7 +73,7 @@ const rules = {
   stuck: () => 'loss',
   result: g => (!moves(g).length ? (g.white ? 'b' : 'w') : g.quiet >= 80 ? 'draw' : null),
   turnValue: g => (g.white ? 'w' : 'b'),
-  note: g => (moves(g)[0]?.capture ? ' A capture is compulsory.' : ''),
+  note: g => (g.must ? ' Chain capture! Keep jumping with the same piece.' : moves(g)[0]?.capture ? ' A capture is compulsory.' : ''),
   best: (g, depth, noise) => table.search(rules, g, depth + 1, noise)
 };
 module.exports = io => table(io, '/checkers', rules);

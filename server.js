@@ -4,7 +4,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),zlib=require('z
 const page=fs.readFileSync(path.join(__dirname,'public','index.html'));
 const packed={br:zlib.brotliCompressSync(page),gzip:zlib.gzipSync(page,{level:9})};
 const tag='"'+createHash('sha1').update(page).digest('base64url')+'"';
-const {opening,everyone,PAUSE,HOLD,think}=require('./turns');
+const {opening,everyone,HOLD,think}=require('./turns');
 let others=[];
 const codes=()=>[tables,...others].map(x=>x===tables?[...x.keys()]:x.codes());
 const web=http.createServer((q,r)=>{

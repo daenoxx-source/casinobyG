@@ -1,7 +1,7 @@
 // In-Between (Ace is low, no Joker), in memory only.
 // Every player gets two posts of their own, then takes a turn: bet any amount up to the pot, or pass.
 const { randomInt } = require('crypto');
-const { opening, PAUSE, HOLD, think } = require('./turns');
+const { opening, HOLD, think } = require('./turns');
 const START = 1000, ANTE = 20, MIN = 10;
 const SHOW = +process.env.SHOW || 2500; // time to look at each drawn card
 const rank = c => c % 13; // 0 = Ace (lowest), 12 = King

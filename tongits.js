@@ -25,7 +25,6 @@ module.exports = io => {
 
   function send(t) {
     t.seats.forEach((me, you) => {
-      if (!me.id && !me.bot) return;
       if (!me.id) return;
       nsp.to(me.id).emit('state', {
         code: t.code, opening: t.opening, phase: t.phase, turn: t.turn, msg: t.msg, you, drew: !!t.seats[you]._drew,
@@ -156,11 +155,9 @@ module.exports = io => {
       let table = tables.get(code);
       if (!table && m.create === false) return sock.emit('missing');
       if (!table) {
-        table = { code, seats: [], phase: 'waiting', turn: 0, turnSeconds: 30, turnDeadline: null, stock: [], discard: [], msg: 'Invite friends, or start now and bots fill the empty seats.' };
+        const initSecs = [15, 30, 60].includes(Number(m.timer)) ? Number(m.timer) : 30;
+        table = { code, seats: [], phase: 'waiting', turn: 0, turnSeconds: initSecs, turnDeadline: null, stock: [], discard: [], msg: 'Invite friends, or start now and bots fill the empty seats.' };
         tables.set(code, table);
-      }
-      if (table.phase !== 'waiting' && table.phase !== 'results') {
-        // allow reconnect
       }
       token = m.token.slice(0, 40);
       let s = table.seats.find(x => x.token === token);
@@ -178,16 +175,16 @@ module.exports = io => {
       send(t);
     });
 
-    sock.on('start', () => {
+    sock.on('start', secs => {
       if (!t || t.phase === 'playing' || Date.now() - (t.ended || 0) < HOLD) return;
       if (t.seats.filter(s => !s.bot).length < 1) return;
+      if ([15, 30, 60].includes(Number(secs))) t.turnSeconds = Number(secs);
       start(t);
     });
 
     sock.on('setTimer', secs => {
-      if (!t || ![15, 30, 60].includes(Number(secs))) return;
+      if (!t || t.phase === 'playing' || ![15, 30, 60].includes(Number(secs))) return;
       t.turnSeconds = Number(secs);
-      if (t.phase === 'playing') startTurnTimer(t);
       send(t);
     });
 
@@ -218,6 +215,7 @@ module.exports = io => {
       }
       s.melds.push(set);
       if (!s.hand.length) {
+        clearTurn(t);
         t.phase = 'results'; t.ended = Date.now(); s.result = 'Tongits!'; t.msg = s.name + ' wins with Tongits!';
       }
       send(t);
