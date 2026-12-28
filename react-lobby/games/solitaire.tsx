@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { PlayingCard, shuffle } from "./cards";
-import { playCardSnap, playOutcome } from "../audio";
 
 type Pile = number[];
 const red = (c: number) => Math.floor(c / 13) % 2 === 1;
@@ -51,25 +50,28 @@ export function Solitaire() {
   }
 
   function clickStock() {
-    playCardSnap();
     setSel(null);
     setG((prev) => {
-      const stock = [...prev.stock], waste = [...prev.waste];
+      const stock = [...prev.stock];
+      const waste = [...prev.waste];
       if (!stock.length) return { ...prev, stock: waste.reverse(), waste: [] };
       waste.push(stock.pop()!);
       return { ...prev, stock, waste };
     });
   }
 
+  function selectWaste() {
+    if (!g.waste.length) return;
+    setSel({ from: "w" });
+  }
+
   function playToFound(fi: number) {
     const c = takeSelected();
     if (c == null || !canOnFound(c, g.found[fi])) return;
-    playCardSnap();
     setG((prev) => {
       const next = structuredClone(prev);
       removeSelected(next);
       next.found[fi].push(c);
-      if (next.found.every((f) => f.length === 13)) playOutcome("win");
       return next;
     });
     setMoves((m) => m + 1);
@@ -83,9 +85,11 @@ export function Solitaire() {
       if (pile.cards.length > pile.up) setSel({ from: "t", col: ci });
       return;
     }
-    if (sel?.from === "t" && sel.col === ci) { setSel(null); return; }
+    if (sel?.from === "t" && sel.col === ci) {
+      setSel(null);
+      return;
+    }
     if (!canOnTab(c, g.tab[ci])) return;
-    playCardSnap();
     setG((prev) => {
       const next = structuredClone(prev);
       removeSelected(next);
@@ -99,20 +103,16 @@ export function Solitaire() {
   const won = g.found.every((f) => f.length === 13);
 
   return (
-    <section className={`table-surface mx-auto mt-3 flex max-w-5xl flex-col gap-3 p-4 ${won ? "win-pulse" : ""}`}>
+    <section className="mx-auto flex max-w-5xl flex-col gap-3 p-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-muted">{won ? "The tableau is clear!" : "Tap a card, then a legal pile. Stock cycles when empty."} · Moves: {moves}</p>
-        <button className="rounded-full bg-gold px-5 py-2 font-bold text-ink" onClick={() => { setG(deal()); setSel(null); setMoves(0); }}>
-          {won ? "Start / Next Round" : "Redeal"}
-        </button>
+        <p className="text-muted">{won ? "The tableau is clear." : "Tap a card, then a legal pile. Stock cycles when empty."} Moves {moves}</p>
+        <button className="rounded-full border border-gold px-4 py-2" onClick={() => { setG(deal()); setSel(null); setMoves(0); }}>Redeal</button>
       </div>
       <div className="flex flex-wrap gap-3">
         <button onClick={clickStock} className="rounded-[10px]">
           {g.stock.length ? <PlayingCard faceDown /> : <span className="inline-flex h-[124px] w-[88px] items-center justify-center rounded-[10px] border border-dashed border-gold text-sm text-gold">Stock</span>}
         </button>
-        <button onClick={() => g.waste.length && setSel({ from: "w" })}>
-          {g.waste.length ? <PlayingCard id={g.waste.at(-1)} selected={sel?.from === "w"} /> : <span className="inline-flex h-[124px] w-[88px]" />}
-        </button>
+        <button onClick={selectWaste}>{g.waste.length ? <PlayingCard id={g.waste.at(-1)} selected={sel?.from === "w"} /> : <span className="inline-flex h-[124px] w-[88px]" />}</button>
         <div className="ml-auto flex gap-2">
           {g.found.map((f, i) => (
             <button key={i} onClick={() => playToFound(i)}>
@@ -125,7 +125,7 @@ export function Solitaire() {
         {g.tab.map((pile, ci) => (
           <button key={ci} className="flex min-h-[160px] flex-col items-center" onClick={() => playToTab(ci)}>
             {pile.cards.map((c, i) => (
-              <span key={i} className="-mt-16 first:mt-0" style={{ transform: "translate3d(0,0,0)" }}>
+              <span key={i} className="-mt-16 first:mt-0">
                 <PlayingCard id={i >= pile.up ? c : undefined} faceDown={i < pile.up} small selected={sel?.from === "t" && sel.col === ci && i === pile.cards.length - 1} />
               </span>
             ))}
