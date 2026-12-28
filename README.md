@@ -1,26 +1,17 @@
 # Casino ni G
 
-Multiplayer virtual-chip card & board games. No real money.
+Multiplayer virtual-chip casino (Node + Socket.io).
 
-## Games
-- **Blackjack**, **Poker**, **Lucky 9**, **In-Between** — multiplayer tables
-- **Pusoy**, **Tongits**, **Unggoy-Unggoy** — multiplayer
-- **Solitaire** — race (multiplayer)
-- **Chess**, **Checkers** — 1v1
-
-## Run locally
+## Run
 ```bash
 npm install
 npm start
 ```
 Open http://localhost:3000
 
-## Deploy (Render / Node host)
-- Build: leave empty (or `npm install`)
+## Render
+- Build: `npm install`
 - Start: `npm start`
-- Root is this folder (`server.js` + `public/`)
+- Runtime: Node
 
-## Notes
-- Virtual chips only
-- Create a room code or join one from the lobby
-- Bots fill empty seats where supported
+Virtual chips only. No real money.

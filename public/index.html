@@ -86,7 +86,7 @@ main{max-width:1180px}
 .art{font:700 44px Georgia;margin:16px;color:var(--face);text-shadow:0 3px 6px #000a}
 .felt{inset:48px 2% 52px;border-radius:70px;border-color:#5a3418}
 .tb.bj .felt,.tb.ps .felt{background:radial-gradient(ellipse,#ffffff1f,transparent 70%),#17694a}
-.tb{height:clamp(580px,60vw,700px)}.ps{height:clamp(680px,70vw,780px)}
+.tb{height:clamp(620px,72dvh,820px);max-width:1100px;margin:0 auto;width:100%}.ps{height:clamp(700px,78dvh,900px)}
 .pk .p2,.ps .p2{left:38%;top:0}
 .c,button.c{background:linear-gradient(135deg,#fffaf0,#f3e9d2);border:1px solid #b8902f}
 .back{border:2px solid var(--gold);background:radial-gradient(circle,var(--gold) 0 12%,transparent 14%),repeating-linear-gradient(45deg,transparent 0 4px,#d8b76a77 4px 5px),repeating-linear-gradient(-45deg,transparent 0 4px,#d8b76a77 4px 5px),var(--b1)}
@@ -140,6 +140,37 @@ dialog{background:#1f120a;color:var(--ivory);border:2px solid var(--gold);border
 .tb.results .mid .tag,.results-banner{display:inline-block;background:#e0a91b;color:#1d1400;font-weight:800;border-radius:8px;padding:4px 12px;margin:4px}
 .results-banner{font-size:15px;letter-spacing:.03em}
 
+
+/* ===== Full-screen game shell ===== */
+body:not(.lobby){margin:0;min-height:100dvh;overflow-x:hidden}
+body:not(.lobby) main{max-width:none!important;width:100%!important;margin:0!important;padding:0!important;border:0!important;outline:0!important;border-radius:0!important;min-height:100dvh}
+.gs{min-height:100dvh;min-height:100dvh;display:flex;flex-direction:column;box-sizing:border-box;padding:8px 10px 72px;position:relative}
+.gs-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:4px 8px}
+.gs-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;max-width:1100px;margin:0 auto}
+.gs .bar{position:sticky;bottom:0;width:100%;max-width:720px;margin:8px auto 0;z-index:6}
+.gs .emo{position:fixed;top:8px;right:8px;z-index:12}
+.loading-screen{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(ellipse at 50% 40%,#1a3560,#0a1628 70%);color:#e8d5a8}
+.loading-screen .spin{width:36px;height:36px;border:3px solid #c9a22755;border-top-color:#c9a227;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-screen p{margin:0;opacity:.85;font-size:15px}
+
+/* Chess / Checkers full-screen wood table */
+.wood-table{width:100%;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 30%,#6b4423,#3d2817 55%,#2a1a10 100%);padding:10px 8px 80px;box-sizing:border-box}
+.wood-table .opp,.wood-table .me-bar{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.35);border:1px solid #c9a22766;border-radius:14px;padding:6px 12px;margin:8px;color:#f5e6c8}
+.wood-table .opp{align-self:flex-start}.wood-table .me-bar{align-self:flex-end}
+.sq-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(92vw,min(92dvh,560px));aspect-ratio:1;border:6px solid #5c3d24;border-radius:6px;
+  box-shadow:0 12px 32px #000a,inset 0 0 0 2px #8b6914;overflow:hidden}
+.sq-board button{border:0;padding:0;margin:0;aspect-ratio:1;font-size:clamp(22px,5.5vw,42px);line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.sq-board .light{background:#e8d0a8}.sq-board .dark{background:#b58863}
+.sq-board .sel{outline:3px solid #f0c040;outline-offset:-3px;z-index:1}
+.ck-piece{width:72%;height:72%;border-radius:50%;box-shadow:0 3px 6px #0007,inset 0 2px 4px #fff4}
+.ck-piece.w{background:radial-gradient(circle at 35% 30%,#fff,#d8d8d8 45%,#a8a8a8)}.ck-piece.b{background:radial-gradient(circle at 35% 30%,#555,#222 50%,#0a0a0a)}
+.ck-piece.king:after{content:'♔';font-size:.45em;position:absolute;color:#e8c060}
+.ck-piece{position:relative;display:flex;align-items:center;justify-content:center}
+.ch-piece{filter:drop-shadow(0 2px 2px #0006);user-select:none}
+.turn-pill{background:#e0a91b;color:#1d1400;font-weight:800;border-radius:999px;padding:4px 12px;font-size:13px}
+
 /* ===== Full-screen cozy lobby (CSS only) ===== */
 body.lobby{margin:0;min-height:100vh;min-height:100dvh;background:#1a120c;overflow-x:hidden;text-align:left}
 body.lobby>#back{display:none}
@@ -164,16 +195,14 @@ body.lobby main{max-width:none!important;width:100%!important;margin:0!important
 .lb-pill{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(180deg,#3a2a1c,#2a1c12);border:2px solid #8a6a3a;border-radius:999px;padding:7px 14px;color:#f5e6c8;font-weight:700;font-size:13px}
 .lb-pill button,.lb-pill select,.lb-pill input{margin:0;padding:6px 12px;border-radius:999px;font-size:13px}
 .lb-pill input{width:110px;background:#0006;color:#f5e6c8;border:1px solid #8a6a3a;text-align:center}
-.lb-main{position:relative;z-index:4;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:12px 16px 90px;max-width:1100px;margin:0 auto;width:100%;box-sizing:border-box}
+.lb-main{position:relative;z-index:4;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:12px 16px 90px;max-width:1200px;margin:0 auto;width:100%;box-sizing:border-box}
 .lb-row{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 20px;width:100%}
-.lb-tile{background:transparent;border:none;padding:0;cursor:pointer;transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .15s}
-.lb-tile.lg{width:min(22vw,240px)}
-.lb-tile.md{width:min(20vw,210px)}
-.lb-tile.sm{width:min(18vw,190px)}
+.lb-tile{background:transparent;border:none;padding:0;cursor:pointer;transition:transform .18s cubic-bezier(.2,.8,.2,1),filter .15s;width:min(18vw,200px)}
+.lb-tile.lg,.lb-tile.md,.lb-tile.sm{width:min(18vw,200px)}
 .lb-tile:hover{transform:translateY(-8px) scale(1.05);filter:brightness(1.12)}
 .lb-tile:active{transform:scale(.97)}
-.lb-frame{position:relative;background:linear-gradient(165deg,#2e2018,#1a120c 55%,#241810);border:3px solid #8a6a3a;border-radius:20px;padding:16px 12px 36px;
-  box-shadow:0 8px 22px #0009,inset 0 1px 0 rgba(255,220,150,.14)}
+.lb-frame{position:relative;background:linear-gradient(160deg,#3a2a1c 0%,#1a120c 50%,#2a1810 100%);border:3px solid #c9a227;border-radius:18px;padding:18px 12px 40px;
+  box-shadow:0 10px 28px #000a,0 0 0 1px #5a4030,inset 0 1px 0 rgba(255,220,150,.2)}
 .lb-tile.lg .lb-frame{padding:18px 14px 40px;border-radius:22px;border-width:3.5px}
 .lb-frame:before{content:'';position:absolute;inset:5px;border-radius:16px;border:1px solid rgba(201,162,39,.4);pointer-events:none}
 .lb-art{display:flex;align-items:center;justify-content:center;min-height:88px;margin-bottom:6px;gap:6px;font-size:34px}
@@ -192,9 +221,7 @@ body.lobby main{max-width:none!important;width:100%!important;margin:0!important
 .solo-wrap{max-width:720px;margin:12px auto;padding:12px;text-align:center}
 .solo-wrap .board{display:inline-grid;gap:2px;margin:12px auto}
 @media(max-width:700px){
-  .lb-tile.lg{width:min(42vw,200px)}
-  .lb-tile.md{width:min(40vw,180px)}
-  .lb-tile.sm{width:min(38vw,170px)}
+  .lb-tile,.lb-tile.lg,.lb-tile.md,.lb-tile.sm{width:min(30vw,160px)}
   .lb-art{min-height:64px;font-size:26px}
   .lb-tile.lg .lb-art{min-height:72px;font-size:28px}
   .lb-art .mini{width:30px;height:42px;font-size:11px}
@@ -311,42 +338,41 @@ const RULES=`<h3>Multiplayer tables</h3>
 <p>Virtual chips only. No real money.</p>`;
 function home(){
   sock?.disconnect();sock=null;document.body.className='lobby';
-  const tier1=[
+  const row1=[
     {id:'bj',name:'BLACKJACK',art:'<span class="mini b">A<br>♠</span><span class="mini r">J<br>♥</span>'},
     {id:'poker',name:'POKER',art:'<span class="mini r">Q<br>♥</span><span class="mini b">J<br>♠</span>'},
     {id:'lucky9',name:'LUCKY 9',art:'<span class="mini b">9<br>♠</span><span class="mini r">9<br>♥</span>'},
-    {id:'inbetween',name:'IN-BETWEEN',art:'<span class="mini b">7<br>♠</span><span class="mini r">8<br>♥</span>'}
+    {id:'inbetween',name:'IN-BETWEEN',art:'<span class="mini b">7<br>♠</span><span class="mini r">8<br>♥</span>'},
+    {id:'pusoy',name:'PUSOY',art:'<span class="mini b">K<br>♣</span><span class="mini r">A<br>♦</span>'}
   ];
-  const tier2=[
-    {id:'pusoy',name:'PUSOY',art:'<span class="mini b">K<br>♣</span><span class="mini r">A<br>♦</span>'},
+  const row2=[
     {id:'tongits',name:'TONGITS',art:'<span class="mini r">10</span><span class="mini r">J</span><span class="mini r">Q</span>'},
-    {id:'unggoy',name:'UNGGOY-UNGGOY',art:'🐵'}
-  ];
-  const tier3=[
+    {id:'unggoy',name:'UNGGOY',art:'🐵'},
     {id:'solitaire',name:'SOLITAIRE',art:'🂠 <span class="mini b">A<br>♠</span>'},
-    {id:'chess',name:'CHESS',art:'♔♞'},
-    {id:'checkers',name:'CHECKERS',art:'🔴⚪'}
+    {id:'chess',name:'CHESS',art:'<span style="font-size:1.35em;filter:drop-shadow(0 2px 2px #0008)">♔♞</span>'},
+    {id:'checkers',name:'CHECKERS',art:'<span style="display:inline-flex;gap:4px;align-items:center"><i style="width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#666,#111);box-shadow:0 2px 3px #0008;display:inline-block"></i><i style="width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#bbb);box-shadow:0 2px 3px #0008;display:inline-block"></i></span>'}
   ];
-  const tile=(g,size)=>`<button type="button" class="lb-tile ${size}" onclick="openGame('${g.id}')" aria-label="${g.name}"><div class="lb-frame"><div class="lb-art">${g.art}</div><div class="lb-banner">${g.name}</div></div></button>`;
+  const tile=g=>`<button type="button" class="lb-tile lg" onclick="openGame('${g.id}')" aria-label="${g.name}"><div class="lb-frame"><div class="lb-art">${g.art}</div><div class="lb-banner">${g.name}</div></div></button>`;
   const roomNote=myCode?`<span class="lb-pill">Room <b>${myCode}</b> <button type="button" onclick="navigator.clipboard.writeText(myCode)">Copy</button></span>`:'';
   app.innerHTML=`<div class="lb">
   <div class="lb-scene" aria-hidden="true"><div class="lb-shelf L"></div><div class="lb-shelf R"></div><div class="lb-rug"></div></div>
   <header class="lb-hud">
     <div class="lb-player">${avatar(me.av)}<div class="lb-meta"><b>${esc(me.name||'Player')}</b><small>Casino ni G</small></div>
       <button type="button" class="tool" style="margin-left:6px" onclick="profile()">Edit</button></div>
-    <div class="lb-right">
+    <div class="lb-right" style="flex:1;justify-content:center;gap:10px">
       ${roomNote}
+      <span class="lb-pill"><button type="button" onclick="document.getElementById('rules').showModal()">📘 Rules</button></span>
       <span class="lb-pill">🔑 <button type="button" onclick="myCode=newCode();home()">New code</button></span>
       <span class="lb-pill"><input id="t" placeholder="Room code" maxlength="8"><button type="button" onclick="joinCode()">Join</button></span>
+    </div>
+    <div class="lb-right">
       <span class="lb-pill">Bots <select id="l"><option>Easy</option><option selected>Normal</option><option>Advanced</option></select></span>
       <span class="lb-pill">👥 <b id="rooms">–</b></span>
-      <span class="lb-pill"><button type="button" onclick="document.getElementById('rules').showModal()">Rules</button></span>
     </div>
   </header>
   <div class="lb-main">
-    <div class="lb-row tier1">${tier1.map(g=>tile(g,'lg')).join('')}</div>
-    <div class="lb-row tier2">${tier2.map(g=>tile(g,'md')).join('')}</div>
-    <div class="lb-row tier3">${tier3.map(g=>tile(g,'sm')).join('')}</div>
+    <div class="lb-row">${row1.map(tile).join('')}</div>
+    <div class="lb-row">${row2.map(tile).join('')}</div>
   </div>
   <nav class="lb-nav">
     <button type="button" onclick="profile()"><span class="ico">👤</span>Profile</button>
@@ -367,21 +393,23 @@ function openGame(g){connect(g,myCode||newCode(),true);}
 function connect(g,code,create,missing){
   if(!window.io)return alert('Open the game server’s web address to play.');
   const level=document.getElementById('l')?.value||'Normal';
-  sock?.disconnect();game=g;round=0;myCode='';document.body.className='';
+  sock?.disconnect();game=g;round=0;myCode=code||'';document.body.className='';
   const path=g==='bj'?'/':'/'+g;
-  sock=io(path,{forceNew:true});
+  app.innerHTML=`<div class="loading-screen"><div class="spin"></div><p>Opening ${esc(g)}…</p><p style="font-size:12px;opacity:.6">Room ${esc(code||'—')}</p><p>${btn('← Lobby','home()')}</p></div>`;
+  sock=io(path,{forceNew:true,transports:['websocket','polling'],timeout:6000,reconnection:true,reconnectionAttempts:3});
   const m={token,av:me.av,name:me.name,code,level,create};
-  app.textContent='Finding your table…';
-  sock.on('connect',()=>sock.emit('join',m));
+  const doJoin=()=>sock.emit('join',m);
+  if(sock.connected)doJoin();else sock.once('connect',doJoin);
+  sock.on('connect_error',()=>{app.innerHTML=`<div class="loading-screen"><p>Connection slow — retrying…</p><p>${btn('← Lobby','home()')}</p></div>`});
   sock.on('missing',()=>{sock.disconnect();missing?.()});
   sock.on('full',()=>{home();alert('That table is full.')});
   sock.on('foul',()=>alert('Foul: Back must be strongest, then Middle, then Front.'));
   sock.on('react',(e,n)=>float(e+' '+n));
   sock.on('state',x=>{
-    G=x;
+    G=x;myCode=x.code||myCode;
     const ui={bj,poker,pusoy,inbetween:uiInBetween,lucky9:uiLucky9,unggoy:uiUnggoy,tongits:uiTongits,solitaire:uiSolitaire,chess:uiChess,checkers:uiCheckers}[game];
     if(ui)ui();
-    app.insertAdjacentHTML('beforeend',`<div class="emo">${EMO.map(e=>btn(e,`emit('react','${e}')`)).join('')}</div><p>${btn('← Lobby','home()')}</p>`);
+    app.insertAdjacentHTML('beforeend',`<div class="emo">${EMO.map(e=>btn(e,`emit('react','${e}')`)).join('')}</div>`);
   });
 }
 const conv=c=>((c%13+11)%13)*4+((c/13|0)+1)%4; // server deck to card art
@@ -543,20 +571,31 @@ function uiChess(){
   const g=G,you=g.seats[g.you],white=you&&you.color==='w';
   const myTurn=g.phase==='playing'&&((white&&g.turn)||(!white&&!g.turn));
   window._chSel=window._chSel||null;
+  const flip=!white; // black at bottom if playing black
   const cells=[];
-  for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  for(let rr=0;rr<8;rr++)for(let cc=0;cc<8;cc++){
+    const r=flip?7-rr:rr,c=flip?7-cc:cc;
     const dark=(r+c)%2,cell=g.board[r][c],on=window._chSel&&window._chSel[0]===r&&window._chSel[1]===c;
-    cells.push(`<button type="button" style="width:36px;height:36px;border:0;background:${on?'#c9a227':dark?'#6a4a28':'#e8d8b0'};font-size:22px;padding:0" onclick="window._chClick(${r},${c})">${pieceGlyph(cell)}</button>`);
+    const glyph=pieceGlyph(cell);
+    cells.push(`<button type="button" class="${dark?'dark':'light'}${on?' sel':''}" onclick="window._chClick(${r},${c})"><span class="ch-piece">${glyph}</span></button>`);
   }
   window._chClick=(r,c)=>{
     if(!myTurn)return;
     if(!window._chSel){const cell=g.board[r][c];if(cell&&cell.w===white){window._chSel=[r,c];uiChess()}}
     else{const [r1,c1]=window._chSel;window._chSel=null;if(r1===r&&c1===c)return uiChess();emit('move',{from:[r1,c1],to:[r,c]})}
   };
-  app.innerHTML=`<p class="badge">Chess · Room <b>${esc(g.code)}</b><br>${esc(g.msg||g.phase)}${g.winner?' · '+esc(g.winner)+' wins':''}</p>
-  <p>${g.seats.map(s=>`${avatar(s.av)} ${esc(s.name)} (${s.color==='w'?'White':'Black'})`).join(' · ')}</p>
-  <div class="board" style="display:grid;grid-template-columns:repeat(8,36px);margin:12px auto;width:max-content">${cells.join('')}</div>
-  <p>${myTurn?'Your turn — tap piece, then square.':'Waiting…'}</p>`;
+  const opp=g.seats.find((s,i)=>i!==g.you)||{};
+  const me=you||{};
+  app.innerHTML=`<div class="wood-table">
+    <button type="button" class="tool" style="position:fixed;top:10px;left:10px;z-index:10" onclick="home()">← Lobby</button>
+    <div class="opp">${avatar(opp.av||'🤖')}<div><b>${esc(opp.name||'Opponent')}</b><br><small>${opp.color==='w'?'White':'Black'}</small></div>
+      ${!myTurn&&g.phase==='playing'?'<span class="turn-pill">Their turn</span>':''}</div>
+    <div class="sq-board">${cells.join('')}</div>
+    <div class="me-bar">${avatar(me.av||me.av)}<div><b>${esc(me.name||'You')}</b><br><small>${white?'White':'Black'}</small></div>
+      ${myTurn?'<span class="turn-pill">Your turn</span>':''}
+      <span class="badge" style="margin-left:8px">Room <b>${esc(g.code)}</b></span></div>
+    <p style="color:#e8d5a8;margin:6px;text-align:center">${esc(g.msg||g.phase)}${g.winner?' · '+esc(g.winner)+' wins':''}</p>
+  </div>`;
 }
 function uiCheckers(){
   const g=G,you=g.seats[g.you],myTurn=g.phase==='playing'&&you&&you.color===g.turn;
@@ -564,19 +603,30 @@ function uiCheckers(){
   const cells=[];
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
     const dark=(r+c)%2,p=g.board[r][c],on=window._ckSel&&window._ckSel[0]===r&&window._ckSel[1]===c;
-    const icon=p==='w'?'⚪':p==='b'?'🔴':p==='W'?'⬜':p==='B'?'🟥':'';
-    cells.push(`<button type="button" style="width:36px;height:36px;border:0;background:${on?'#c9a227':dark?'#6a4a28':'#e8d8b0'};font-size:18px;padding:0" onclick="window._ckClick(${r},${c})">${icon}</button>`);
+    let piece='';
+    if(p==='w'||p==='W')piece=`<span class="ck-piece w${p==='W'?' king':''}"></span>`;
+    if(p==='b'||p==='B')piece=`<span class="ck-piece b${p==='B'?' king':''}"></span>`;
+    cells.push(`<button type="button" class="${dark?'dark':'light'}${on?' sel':''}" onclick="window._ckClick(${r},${c})">${piece}</button>`);
   }
   window._ckClick=(r,c)=>{
     if(!myTurn)return;
     if(!window._ckSel){const p=g.board[r][c];const ok=you.color==='w'?(p==='w'||p==='W'):(p==='b'||p==='B');if(ok){window._ckSel=[r,c];uiCheckers()}}
     else{const [r1,c1]=window._ckSel;window._ckSel=null;if(r1===r&&c1===c)return uiCheckers();emit('move',{from:[r1,c1],to:[r,c]})}
   };
-  app.innerHTML=`<p class="badge">Checkers · Room <b>${esc(g.code)}</b><br>${esc(g.msg||g.phase)}${g.winner?' · '+esc(g.winner)+' wins':''}</p>
-  <p>${g.seats.map(s=>`${avatar(s.av)} ${esc(s.name)} (${s.color==='w'?'White':'Black'})`).join(' · ')}</p>
-  <div class="board" style="display:grid;grid-template-columns:repeat(8,36px);margin:12px auto;width:max-content">${cells.join('')}</div>
-  <p>${myTurn?'Your turn — tap piece, then square.':'Waiting…'}</p>`;
+  const opp=g.seats.find((s,i)=>i!==g.you)||{};
+  const me=you||{};
+  app.innerHTML=`<div class="wood-table">
+    <button type="button" class="tool" style="position:fixed;top:10px;left:10px;z-index:10" onclick="home()">← Lobby</button>
+    <div class="opp">${avatar(opp.av||'🤖')}<div><b>${esc(opp.name||'Opponent')}</b></div>
+      ${!myTurn&&g.phase==='playing'?'<span class="turn-pill">Their turn</span>':''}</div>
+    <div class="sq-board">${cells.join('')}</div>
+    <div class="me-bar">${avatar(me.av||'😎')}<div><b>${esc(me.name||'You')}</b></div>
+      ${myTurn?'<span class="turn-pill">Your turn</span>':''}
+      <span class="badge" style="margin-left:8px">Room <b>${esc(g.code)}</b></span></div>
+    <p style="color:#e8d5a8;margin:6px;text-align:center">${esc(g.msg||g.phase)}${g.winner?' · '+esc(g.winner)+' wins':''}</p>
+  </div>`;
 }
+
 
 </script>
 </body>
