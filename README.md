@@ -1,6 +1,6 @@
 # Casino ni G
 
-Multiplayer virtual-chip casino (Node + Socket.io).
+Virtual-chip card and board games, solo or multiplayer (Node + Socket.io). All client code is in `public/index.html`; it is compressed once at start-up, so restart after editing it.
 
 ## Run
 ```bash

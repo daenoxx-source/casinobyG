@@ -46,10 +46,51 @@ module.exports = io => {
       t.msg = 'Bet from minimum up to the pot (or pass).';
     }
     send(t);
+    auto(t);
+  }
+
+  function auto(t) { // computer and disconnected players
+    clearTimeout(t.timer);
+    if (!['wager', 'choice'].includes(t.phase)) return;
+    const i = t.turn, s = t.seats[i];
+    if (!s.bot && s.id) return;
+    t.timer = setTimeout(() => {
+      const gap = Math.abs(rank(t.posts[0]) - rank(t.posts[1])) - 1;
+      if (t.phase === 'choice') wager(t, i, 20, rank(t.posts[0]) < 6 ? 'above' : 'below');
+      else wager(t, i, s.bot && gap >= 6 ? 20 : 0);
+    }, 900);
+  }
+
+  function wager(t, you, amount, choice) {
+    clearTimeout(t.timer);
+    const s = t.seats[you];
+    if (amount === 0) { t.msg = `${s.name} passed.`; return rotate(t); }
+    const bet = Math.max(0, Math.min(Math.max(10, Number(amount) || 0), t.pot, s.chips));
+    s.chips -= bet; s.bet = bet;
+    const mid = freshDeck(t).pop();
+    t.middle = mid;
+    const rm = rank(mid), r0 = rank(t.posts[0]), r1 = rank(t.posts[1]);
+    let win = false;
+    if (t.mode === 'pair') win = choice === 'above' ? rm > r0 : choice === 'below' ? rm < r0 : false;
+    else win = rm > Math.min(r0, r1) && rm < Math.max(r0, r1);
+    if (win) {
+      const payout = Math.min(t.pot, bet * 2);
+      t.pot -= payout; s.chips += payout;
+      t.msg = `${s.name} won ${payout}!`;
+    } else {
+      const hitPost = rm === r0 || rm === r1;
+      const extra = hitPost && t.doublePenalty ? Math.min(bet, s.chips) : 0;
+      s.chips -= extra; t.pot += bet + extra;
+      t.msg = `${s.name} lost${hitPost ? ' (hit post)' : ''} (+${bet + extra} to pot).`;
+    }
+    t.phase = 'resolved';
+    send(t);
+    t.timer = setTimeout(() => rotate(t), 2400);
   }
 
   function rotate(t) {
     if (!t.seats.length) return;
+    for (const s of t.seats) if (s.chips < 10) s.chips = START;
     t.dealer = (t.dealer + 1) % t.seats.length;
     t.turn = (t.dealer + 1) % t.seats.length;
     for (const s of t.seats) s.bet = 0;
@@ -75,50 +116,30 @@ module.exports = io => {
         s = { token, id: sock.id, name: String(m.name || 'Player').slice(0, 12), av, chips: START, bet: 0 };
         table.seats.push(s);
       } else s.id = sock.id;
-      t = table;
+      t = table; clearTimeout(t.empty);
       if (t.phase === 'waiting' && t.seats.length >= 2) rotate(t);
       else send(t);
     });
 
-    sock.on('wager', ({ amount, choice }) => {
-      if (!t || !['wager', 'choice'].includes(t.phase)) return;
-      const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
-      if (you !== t.turn) return;
-      const s = t.seats[you];
-      if (amount === 0) { t.msg = `${s.name} passed.`; return rotate(t); }
-      const bet = Math.max(10, Math.min(Number(amount) || 0, t.pot, s.chips));
-      s.chips -= bet; s.bet = bet;
-      const mid = freshDeck(t).pop();
-      t.middle = mid;
-      const rm = rank(mid), r0 = rank(t.posts[0]), r1 = rank(t.posts[1]);
-      let win = false;
-      if (t.mode === 'pair') {
-        win = choice === 'above' ? rm > r0 : choice === 'below' ? rm < r0 : false;
-      } else {
-        const lo = Math.min(r0, r1), hi = Math.max(r0, r1);
-        win = rm > lo && rm < hi;
-      }
-      if (win) {
-        const payout = Math.min(t.pot, bet * 2);
-        t.pot -= payout; s.chips += payout;
-        t.msg = `${s.name} won ${payout}!`;
-      } else {
-        const hitPost = rm === r0 || rm === r1;
-        const extra = hitPost && t.doublePenalty ? Math.min(bet, s.chips) : 0;
-        s.chips -= extra;
-        t.pot += bet + extra;
-        t.msg = `${s.name} lost${hitPost ? ' (hit post)' : ''} (+${bet + extra} to pot).`;
-      }
-      t.phase = 'resolved';
-      send(t);
-      setTimeout(() => rotate(t), 2400);
+    const mine = () => t ? t.seats.findIndex(s => s.token === token && s.id === sock.id) : -1;
+    sock.on('wager', d => {
+      const you = mine();
+      if (you < 0 || !d || !['wager', 'choice'].includes(t.phase) || you !== t.turn) return;
+      wager(t, you, d.amount, d.choice);
+    });
+    sock.on('bots', () => {
+      if (mine() < 0 || t.phase !== 'waiting') return;
+      while (t.seats.length < 3) t.seats.push({ token: 'bot' + t.seats.length, name: 'Bot ' + t.seats.length, av: '🤖', bot: true, chips: START, bet: 0 });
+      rotate(t);
     });
 
     sock.on('disconnect', () => {
       if (!t) return;
       const s = t.seats.find(x => x.token === token && x.id === sock.id);
       if (s) s.id = null;
-      if (t.seats.every(x => !x.id)) tables.delete(t.code);
+      if (t.seats.every(x => !x.id)) t.empty = setTimeout(() => { clearTimeout(t.timer); tables.delete(t.code); }, 60000);
+      else if (t.seats[t.turn] === s) auto(t);
     });
   });
+  return () => [...tables.keys()];
 };

@@ -1,126 +1,65 @@
-// Checkers 1v1 multiplayer, in memory only.
-module.exports = io => {
-  const nsp = io.of('/checkers'), tables = new Map();
+// Checkers (8x8): captures are compulsory and multi-jumps continue with the same piece.
+const table = require('./board');
 
-  function freshBoard() {
-    return Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) => {
-      if ((r + c) % 2 === 0) return null;
-      if (r < 3) return 'b';
-      if (r > 4) return 'w';
-      return null;
-    }));
-  }
+function fresh() {
+  const board = Array.from({ length: 8 }, (_, r) => Array.from({ length: 8 }, (_, c) =>
+    (r + c) % 2 === 0 ? null : r < 3 ? 'b' : r > 4 ? 'w' : null));
+  return { board, white: true, must: null, quiet: 0 };
+}
 
-  function send(t) {
-    t.seats.forEach((me, you) => {
-      if (!me.id) return;
-      nsp.to(me.id).emit('state', {
-        code: t.code, phase: t.phase, turn: t.turn, msg: t.msg, you, winner: t.winner,
-        board: t.board,
-        seats: t.seats.map(s => ({ name: s.name, av: s.av, color: s.color }))
-      });
-    });
-  }
-
-  function count(b, color) {
-    let n = 0;
-    for (const row of b) for (const p of row) {
-      if (color === 'w' && (p === 'w' || p === 'W')) n++;
-      if (color === 'b' && (p === 'b' || p === 'B')) n++;
+function moves(g) {
+  const b = g.board, mine = g.white ? 'w' : 'b', jumps = [], steps = [];
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const p = b[r][c];
+    if (!p || p.toLowerCase() !== mine) continue;
+    if (g.must && (g.must[0] !== r || g.must[1] !== c)) continue;
+    for (const dr of p === 'w' ? [-1] : p === 'b' ? [1] : [-1, 1]) for (const dc of [-1, 1]) {
+      const y = r + dr, x = c + dc;
+      if (y < 0 || y > 7 || x < 0 || x > 7) continue;
+      if (!b[y][x]) { steps.push({ from: [r, c], to: [y, x] }); continue; }
+      const yy = y + dr, xx = x + dc;
+      if (b[y][x].toLowerCase() !== mine && yy >= 0 && yy < 8 && xx >= 0 && xx < 8 && !b[yy][xx])
+        jumps.push({ from: [r, c], to: [yy, xx], over: [y, x], capture: true });
     }
-    return n;
   }
+  return jumps.length || g.must ? jumps : steps;
+}
 
-  nsp.on('connection', sock => {
-    let t, token;
-    sock.on('join', m => {
-      if (t || !m || typeof m.token !== 'string' || m.token.length < 8) return;
-      const code = String(m.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
-      if (!code) return sock.emit('missing');
-      let table = tables.get(code);
-      if (!table && m.create === false) return sock.emit('missing');
-      if (!table) {
-        table = { code, seats: [], phase: 'waiting', board: freshBoard(), turn: 'w', msg: 'Waiting for opponent.', winner: null };
-        tables.set(code, table);
-      }
-      token = m.token.slice(0, 40);
-      let s = table.seats.find(x => x.token === token);
-      if (!s) {
-        if (table.seats.length >= 2) return sock.emit('full');
-        const av = typeof m.av === 'string' && m.av.length < 9 ? m.av : '😎';
-        const color = table.seats.length === 0 ? 'w' : 'b';
-        s = { token, id: sock.id, name: String(m.name || 'Player').slice(0, 12), av, color };
-        table.seats.push(s);
-      } else s.id = sock.id;
-      t = table;
-      if (t.seats.length === 2 && t.phase === 'waiting') {
-        t.phase = 'playing'; t.msg = 'White to move.';
-      }
-      send(t);
-    });
+function play(g, m) {
+  const board = g.board.map(row => row.slice());
+  const [r, c] = m.from, [y, x] = m.to;
+  let p = board[r][c];
+  const man = p === 'w' || p === 'b';
+  board[r][c] = null;
+  if (m.over) board[m.over[0]][m.over[1]] = null;
+  const crowned = man && y === (p === 'w' ? 0 : 7);
+  if (crowned) p = p.toUpperCase();
+  board[y][x] = p;
+  const next = { board, white: g.white, must: m.to, quiet: m.over || man ? 0 : g.quiet + 1, last: [m.from, m.to] };
+  if (m.over && !crowned && moves(next).length) return next; // keep jumping
+  next.white = !g.white; next.must = null;
+  return next;
+}
 
-    sock.on('move', ({ from, to }) => {
-      if (!t || t.phase !== 'playing') return;
-      const you = t.seats.find(x => x.token === token && x.id === sock.id);
-      if (!you || you.color !== t.turn) return;
-      const [r1, c1] = from, [r2, c2] = to;
-      if (r2 < 0 || r2 > 7 || c2 < 0 || c2 > 7) return;
-      const piece = t.board[r1][c1];
-      if (!piece) return;
-      const isW = piece === 'w' || piece === 'W';
-      const isB = piece === 'b' || piece === 'B';
-      if (you.color === 'w' && !isW) return;
-      if (you.color === 'b' && !isB) return;
-      if (t.board[r2][c2]) return;
-      const dr = r2 - r1, dc = c2 - c1;
-      const king = piece === 'W' || piece === 'B';
-      // simple step
-      if (Math.abs(dr) === 1 && Math.abs(dc) === 1) {
-        if (!king) {
-          if (isW && dr !== -1) return;
-          if (isB && dr !== 1) return;
-        }
-        t.board[r2][c2] = piece;
-        t.board[r1][c1] = null;
-      } else if (Math.abs(dr) === 2 && Math.abs(dc) === 2) {
-        const mr = r1 + dr / 2, mc = c1 + dc / 2;
-        const mid = t.board[mr][mc];
-        if (!mid) return;
-        if (isW && !(mid === 'b' || mid === 'B')) return;
-        if (isB && !(mid === 'w' || mid === 'W')) return;
-        if (!king) {
-          if (isW && dr !== -2) return;
-          if (isB && dr !== 2) return;
-        }
-        t.board[r2][c2] = piece;
-        t.board[r1][c1] = null;
-        t.board[mr][mc] = null;
-      } else return;
+function score(g) {
+  let s = 0;
+  g.board.forEach((row, r) => row.forEach((p, c) => {
+    if (!p) return;
+    const white = p.toLowerCase() === 'w';
+    let v = p === 'W' || p === 'B' ? 170 : 100 + (white ? 7 - r : r) * 4;
+    if (c > 1 && c < 6 && r > 1 && r < 6) v += 5;
+    s += white === g.white ? v : -v;
+  }));
+  return s;
+}
 
-      // promote
-      if (t.board[r2][c2] === 'w' && r2 === 0) t.board[r2][c2] = 'W';
-      if (t.board[r2][c2] === 'b' && r2 === 7) t.board[r2][c2] = 'B';
-
-      if (count(t.board, 'w') === 0) {
-        t.phase = 'results'; t.winner = t.seats.find(s => s.color === 'b')?.name; t.msg = t.winner + ' wins!';
-        return send(t);
-      }
-      if (count(t.board, 'b') === 0) {
-        t.phase = 'results'; t.winner = t.seats.find(s => s.color === 'w')?.name; t.msg = t.winner + ' wins!';
-        return send(t);
-      }
-      t.turn = t.turn === 'w' ? 'b' : 'w';
-      t.msg = (t.turn === 'w' ? 'White' : 'Black') + ' to move.';
-      send(t);
-    });
-
-    sock.on('disconnect', () => {
-      if (!t) return;
-      const s = t.seats.find(x => x.token === token && x.id === sock.id);
-      if (s) s.id = null;
-      if (t.seats.every(x => !x.id)) tables.delete(t.code);
-    });
-  });
-
-  return () => [...tables.keys()];
+const rules = {
+  fresh, moves, play, score,
+  stuck: () => 'loss',
+  result: g => (!moves(g).length ? (g.white ? 'b' : 'w') : g.quiet >= 80 ? 'draw' : null),
+  turnValue: g => (g.white ? 'w' : 'b'),
+  note: g => (moves(g)[0]?.capture ? ' A capture is compulsory.' : ''),
+  best: (g, depth) => table.search(rules, g, depth + 2)
 };
+module.exports = io => table(io, '/checkers', rules);
+module.exports.rules = rules;

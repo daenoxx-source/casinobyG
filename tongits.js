@@ -46,7 +46,7 @@ module.exports = io => {
   function start(t) {
     fillBots(t);
     const deck = shuffle([...Array(52).keys()]);
-    for (const s of t.seats) { s.hand = []; s.melds = []; s.result = null; }
+    for (const s of t.seats) { s.hand = []; s.melds = []; s.result = null; s._drew = false; }
     t.seats[0].hand = deck.splice(0, 13);
     t.seats[1].hand = deck.splice(0, 12);
     t.seats[2].hand = deck.splice(0, 12);
@@ -54,6 +54,7 @@ module.exports = io => {
     t.discard = [];
     t.phase = 'playing';
     t.turn = 0;
+    t.seats[0]._drew = true; // dealer holds 13 and discards first
     t.msg = 'Draw from stock or discard, meld, then discard.';
     send(t);
     botAct(t);
@@ -68,7 +69,7 @@ module.exports = io => {
   function botAct(t) {
     if (t.phase !== 'playing') return;
     const s = t.seats[t.turn];
-    if (!s || !s.bot) return;
+    if (!s || (!s.bot && s.id)) return;
     setTimeout(() => {
       if (t.phase !== 'playing' || t.seats[t.turn] !== s) return;
       if (t.discard.length && randomInt(2)) s.hand.push(t.discard.pop());
@@ -96,7 +97,7 @@ module.exports = io => {
       let table = tables.get(code);
       if (!table && m.create === false) return sock.emit('missing');
       if (!table) {
-        table = { code, seats: [], phase: 'waiting', turn: 0, stock: [], discard: [], msg: 'Waiting (need 2+ to start).' };
+        table = { code, seats: [], phase: 'waiting', turn: 0, stock: [], discard: [], msg: 'Invite friends, or start now and bots fill the empty seats.' };
         tables.set(code, table);
       }
       if (table.phase !== 'waiting' && table.phase !== 'results') {
@@ -110,15 +111,16 @@ module.exports = io => {
         s = { token, id: sock.id, name: String(m.name || 'Player').slice(0, 12), av, bot: false, hand: [], melds: [], result: null };
         // replace bot seat if any
         const bi = table.seats.findIndex(x => x.bot);
-        if (bi >= 0 && table.phase === 'waiting') table.seats[bi] = s;
-        else table.seats.push(s);
+        if (bi >= 0 && table.phase !== 'playing') table.seats[bi] = s;
+        else if (table.seats.length < 3) table.seats.push(s);
+        else return sock.emit('full');
       } else s.id = sock.id;
-      t = table;
+      t = table; clearTimeout(t.empty);
       send(t);
     });
 
     sock.on('start', () => {
-      if (!t || t.phase !== 'waiting') return;
+      if (!t || t.phase === 'playing') return;
       if (t.seats.filter(s => !s.bot).length < 1) return;
       start(t);
     });
@@ -128,6 +130,7 @@ module.exports = io => {
       const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
       if (you !== t.turn) return;
       const s = t.seats[you];
+      if (s._drew) return;
       if (fromDiscard && t.discard.length) s.hand.push(t.discard.pop());
       else if (t.stock.length) s.hand.push(t.stock.pop());
       else return;
@@ -161,7 +164,7 @@ module.exports = io => {
       const s = t.seats[you];
       const c = Number(card);
       const i = s.hand.indexOf(c);
-      if (i < 0) return;
+      if (i < 0 || !s._drew) return;
       s.hand.splice(i, 1);
       t.discard.push(c);
       s._drew = false;
@@ -189,7 +192,8 @@ module.exports = io => {
       if (!t) return;
       const s = t.seats.find(x => x.token === token && x.id === sock.id);
       if (s) s.id = null;
-      if (t.seats.every(x => !x.id)) tables.delete(t.code);
+      if (t.seats.every(x => !x.id)) t.empty = setTimeout(() => tables.delete(t.code), 60000);
+      else if (t.seats[t.turn] === s) botAct(t);
     });
   });
 

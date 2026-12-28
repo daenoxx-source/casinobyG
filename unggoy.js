@@ -54,7 +54,7 @@ module.exports = io => {
 
   function start(t) {
     const humans = t.seats.filter(s => !s.bot);
-    if (humans.length < 3) {
+    if (t.seats.length < 3) {
       while (t.seats.length < 3) t.seats.push({ name: 'Bot ' + (t.seats.length + 1), av: '🤖', bot: true, hand: [], discards: [], done: false, unggoy: false });
     }
     const deck = shuffle(t.oddMode === 'joker' ? [...Array(52).keys(), 52] : [...Array(52).keys()].slice(0, 51));
@@ -71,6 +71,33 @@ module.exports = io => {
       t.target = nextAlive(t, t.turn);
     }
     send(t);
+    auto(t);
+  }
+
+  function auto(t) { // computer and disconnected players
+    clearTimeout(t.timer);
+    if (t.phase !== 'playing') return;
+    const s = t.seats[t.turn];
+    if (!s.bot && s.id) return;
+    t.timer = setTimeout(() => take(t, t.turn), 900);
+  }
+
+  function take(t, you, cardIdx) {
+    const targetSeat = t.seats[t.target];
+    if (!targetSeat || !targetSeat.hand.length) return;
+    const pick = Number.isInteger(cardIdx) && cardIdx >= 0 && cardIdx < targetSeat.hand.length ? cardIdx : randomInt(targetSeat.hand.length);
+    const [drawn] = targetSeat.hand.splice(pick, 1);
+    t.seats[you].hand.push(drawn);
+    const { pairs, hand } = stripPairs(t.seats[you].hand);
+    t.seats[you].discards.push(...pairs);
+    t.seats[you].hand = shuffle(hand);
+    t.msg = `${t.seats[you].name} drew from ${targetSeat.name}${pairs.length ? ' and discarded a pair!' : '.'}`;
+    if (!checkFinish(t)) {
+      t.turn = nextAlive(t, you);
+      t.target = nextAlive(t, t.turn);
+    }
+    send(t);
+    auto(t);
   }
 
   nsp.on('connection', sock => {
@@ -88,44 +115,31 @@ module.exports = io => {
       token = m.token.slice(0, 40);
       let s = table.seats.find(x => x.token === token);
       if (!s) {
+        if (table.phase === 'playing') return sock.emit('full');
+        table.seats = table.seats.filter(x => !x.bot);
+        if (table.phase === 'results') { table.phase = 'waiting'; for (const x of table.seats) x.hand = []; }
         if (table.seats.length >= 5) return sock.emit('full');
         const av = typeof m.av === 'string' && m.av.length < 9 ? m.av : '😎';
         s = { token, id: sock.id, name: String(m.name || 'Player').slice(0, 12), av, bot: false, hand: [], discards: [], done: false, unggoy: false };
         table.seats.push(s);
       } else s.id = sock.id;
-      t = table; send(t);
+      t = table; clearTimeout(t.empty); send(t);
     });
 
-    sock.on('start', () => {
-      if (!t || t.seats.filter(s => !s.bot).length < 2) return;
-      start(t);
-    });
-
+    const mine = () => t ? t.seats.findIndex(s => s.token === token && s.id === sock.id) : -1;
+    sock.on('start', () => { if (mine() >= 0 && t.phase !== 'playing') start(t); });
     sock.on('draw', cardIdx => {
-      if (!t || t.phase !== 'playing') return;
-      const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
-      if (you !== t.turn) return;
-      const targetSeat = t.seats[t.target];
-      if (!targetSeat || !targetSeat.hand.length) return;
-      const pick = Number.isInteger(cardIdx) && cardIdx >= 0 && cardIdx < targetSeat.hand.length ? cardIdx : randomInt(targetSeat.hand.length);
-      const [drawn] = targetSeat.hand.splice(pick, 1);
-      t.seats[you].hand.push(drawn);
-      const { pairs, hand } = stripPairs(t.seats[you].hand);
-      t.seats[you].discards.push(...pairs);
-      t.seats[you].hand = hand;
-      t.msg = `${t.seats[you].name} drew from ${targetSeat.name}${pairs.length ? ' and discarded a pair!' : '.'}`;
-      if (!checkFinish(t)) {
-        t.turn = nextAlive(t, you);
-        t.target = nextAlive(t, t.turn);
-      }
-      send(t);
+      const you = mine();
+      if (you >= 0 && t.phase === 'playing' && you === t.turn) take(t, you, cardIdx);
     });
 
     sock.on('disconnect', () => {
       if (!t) return;
       const s = t.seats.find(x => x.token === token && x.id === sock.id);
       if (s) s.id = null;
-      if (t.seats.every(x => x.bot || !x.id)) tables.delete(t.code);
+      if (t.seats.every(x => x.bot || !x.id)) t.empty = setTimeout(() => { clearTimeout(t.timer); tables.delete(t.code); }, 60000);
+      else if (t.seats[t.turn] === s) auto(t);
     });
   });
+  return () => [...tables.keys()];
 };

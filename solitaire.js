@@ -1,7 +1,7 @@
 // Competitive Solitaire (race): each player has their own Klondike deal. First to clear wins.
 const { randomInt } = require('crypto');
 const shuffle = d => { for (let i = d.length - 1; i > 0; i--) { const j = randomInt(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; };
-const red = c => ((c / 13) | 0) % 2 === 1;
+const red = c => [1, 2].includes((c / 13) | 0); // suits: spade, heart, diamond, club
 const rank = c => c % 13;
 const suit = c => (c / 13) | 0;
 
@@ -87,12 +87,12 @@ module.exports = io => {
         s = { token, id: sock.id, name: String(m.name || 'Player').slice(0, 12), av, board: dealBoard() };
         table.seats.push(s);
       } else s.id = sock.id;
-      t = table;
+      t = table; clearTimeout(t.empty);
       send(t);
     });
 
     sock.on('start', () => {
-      if (!t || t.phase !== 'waiting' || t.seats.length < 1) return;
+      if (!t || t.phase === 'racing' || t.seats.length < 1) return;
       for (const s of t.seats) s.board = dealBoard();
       t.phase = 'racing'; t.winner = null; t.msg = 'Race! First to clear foundations wins.';
       send(t);
@@ -108,8 +108,9 @@ module.exports = io => {
       checkWin(t, s); send(t);
     });
 
-    sock.on('move', ({ from, to }) => {
-      if (!t || t.phase !== 'racing') return;
+    sock.on('move', d => {
+      const { from, to } = d || {};
+      if (!from || !to || !t || t.phase !== 'racing') return;
       const s = t.seats.find(x => x.token === token && x.id === sock.id);
       if (!s || s.board.done) return;
       const b = s.board;
@@ -121,7 +122,7 @@ module.exports = io => {
         remove = () => b.waste.pop();
       } else if (from.pile === 'tab') {
         const col = b.tab[from.col];
-        if (!col || from.idx == null || from.idx < col.up) return;
+        if (!col || !Number.isInteger(from.idx) || from.idx < col.up) return;
         const stack = col.cards.slice(from.idx);
         if (to.pile === 'found' && stack.length !== 1) return;
         if (to.pile === 'found') {
@@ -169,7 +170,7 @@ module.exports = io => {
       if (!t) return;
       const s = t.seats.find(x => x.token === token && x.id === sock.id);
       if (s) s.id = null;
-      if (t.seats.every(x => !x.id)) tables.delete(t.code);
+      if (t.seats.every(x => !x.id)) t.empty = setTimeout(() => tables.delete(t.code), 60000);
     });
   });
 
