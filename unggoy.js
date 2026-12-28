@@ -2,6 +2,8 @@
 const { randomInt } = require('crypto');
 const shuffle = d => { for (let i = d.length - 1; i > 0; i--) { const j = randomInt(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; };
 
+const { opening, everyone, HOLD, think } = require('./turns');
+
 function stripPairs(cards) {
   const byRank = new Map(), pairs = [], rest = [];
   for (const c of cards) {
@@ -20,7 +22,7 @@ module.exports = io => {
     t.seats.forEach((me, you) => {
       if (!me.id) return;
       nsp.to(me.id).emit('state', {
-        code: t.code, phase: t.phase, turn: t.turn, target: t.target, oddMode: t.oddMode, msg: t.msg, you,
+        code: t.code, opening: t.opening, phase: t.phase, turn: t.turn, target: t.target, oddMode: t.oddMode, msg: t.msg, you,
         seats: t.seats.map((s, i) => ({
           name: s.name, av: s.av, bot: !!s.bot, done: s.done, unggoy: s.unggoy,
           count: s.hand.length, discards: s.discards, drew: i === you ? s.drew : null,
@@ -45,7 +47,7 @@ module.exports = io => {
     for (const s of t.seats) if (s.hand.length === 0) s.done = true;
     const alive = t.seats.map((s, i) => ({ s, i })).filter(x => x.s.hand.length > 0);
     if (alive.length <= 1) {
-      t.phase = 'results';
+      t.phase = 'results'; t.ended = Date.now();
       if (alive.length === 1) {
         alive[0].s.unggoy = true;
         t.msg = `${alive[0].s.name} is the Unggoy!`;
@@ -56,13 +58,13 @@ module.exports = io => {
   }
 
   function start(t) {
-    const humans = t.seats.filter(s => !s.bot);
     if (t.seats.length < 3) {
       while (t.seats.length < 3) t.seats.push({ name: 'Bot ' + (t.seats.length + 1), av: '🤖', bot: true, hand: [], discards: [], done: false, unggoy: false });
     }
     const deck = shuffle(t.oddMode === 'joker' ? [...Array(52).keys(), 52] : [...Array(52).keys()].slice(0, 51));
     for (const s of t.seats) { s.hand = []; s.discards = []; s.done = false; s.unggoy = false; }
-    let idx = 0;
+    t.opening = opening(everyone(t.seats));
+    let idx = t.opening.seat;
     while (deck.length) { t.seats[idx % t.seats.length].hand.push(deck.pop()); idx++; }
     for (const s of t.seats) {
       if (s.bot) { const { pairs, hand } = stripPairs(s.hand); s.discards = pairs; s.hand = hand; }
@@ -70,7 +72,7 @@ module.exports = io => {
     }
     t.phase = 'playing'; t.msg = 'Draw a card face-down from your neighbor.';
     if (!checkFinish(t)) {
-      t.turn = nextAlive(t, -1);
+      t.turn = nextAlive(t, t.opening.seat - 1);
       t.target = nextAlive(t, t.turn);
     }
     send(t);
@@ -82,7 +84,7 @@ module.exports = io => {
     if (t.phase !== 'playing') return;
     const s = t.seats[t.turn];
     if (!s.bot && s.id) return;
-    t.timer = setTimeout(() => take(t, t.turn), 900);
+    t.timer = setTimeout(() => take(t, t.turn), think());
   }
 
   function take(t, you, cardIdx) {
@@ -130,7 +132,7 @@ module.exports = io => {
     });
 
     const mine = () => t ? t.seats.findIndex(s => s.token === token && s.id === sock.id) : -1;
-    sock.on('start', () => { if (mine() >= 0 && t.phase !== 'playing') start(t); });
+    sock.on('start', () => { if (mine() >= 0 && t.phase !== 'playing' && Date.now() - (t.ended || 0) >= HOLD) start(t); });
     sock.on('arrange', order => {
       const s = t?.seats[mine()];
       if (!s || !Array.isArray(order) || order.length !== s.hand.length || new Set(order).size !== order.length || !order.every(c => s.hand.includes(c))) return;

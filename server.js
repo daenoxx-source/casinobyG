@@ -4,6 +4,7 @@ const http=require('http'),fs=require('fs'),path=require('path'),zlib=require('z
 const page=fs.readFileSync(path.join(__dirname,'public','index.html'));
 const packed={br:zlib.brotliCompressSync(page),gzip:zlib.gzipSync(page,{level:9})};
 const tag='"'+createHash('sha1').update(page).digest('base64url')+'"';
+const {opening,everyone,PAUSE,think}=require('./turns');
 let others=[];
 const codes=()=>[tables,...others].map(x=>x===tables?[...x.keys()]:x.codes());
 const web=http.createServer((q,r)=>{
@@ -33,7 +34,7 @@ function draw(t){
 }
 function send(t){
   const open=t.phase==='results';
-  const base={code:t.code,phase:t.phase,turn:t.turn,
+  const base={code:t.code,phase:t.phase,turn:t.turn,opening:t.opening,
     dealer:open?t.dealer:t.dealer.slice(0,1),hidden:!open&&t.dealer.length>1,dealerTotal:open?total(t.dealer):null,
     seats:t.seats.map(s=>({name:s.name,av:s.av,bot:s.bot,chips:s.chips,ins:s.ins,asked:s.asked,hands:s.hands.map(h=>({cards:h.cards,bet:h.bet,total:total(h.cards),result:h.result}))}))};
   t.seats.forEach((s,i)=>{
@@ -53,6 +54,7 @@ function place(s,amount){s.chips-=amount;s.hands=[{cards:[],bet:amount}]}
 function deal(t){
   if(t.phase!=='betting')return;
   if(!t.seats.some(s=>!s.bot&&s.hands.length))return wait(t,20000,()=>deal(t));
+  t.opening=opening(everyone(t.seats));t.first=t.opening.seat;
   t.phase='playing';if(t.deck.length<30)t.deck=[];t.dealer=[];t.seats.forEach(s=>{s.ins=0;s.asked=false});
   t.seats.forEach(s=>{if(s.bot)place(s,BETS[randomInt(s.chips>=50?2:1)])});
   for(const s of t.seats)for(const h of s.hands){h.cards=[draw(t),draw(t)];h.done=total(h.cards)===21}
@@ -66,11 +68,12 @@ function peek(t){
   advance(t);
 }
 function advance(t){
-  for(let s=0;s<t.seats.length;s++){
+  for(let k=0;k<t.seats.length;k++){
+    const s=((t.first||0)+k)%t.seats.length;
     const h=t.seats[s].hands.findIndex(x=>!x.done);
     if(h<0)continue;
     t.turn={s,h};const p=t.seats[s];
-    if(p.bot||p.gone)wait(t,600+randomInt(600),()=>act(t,s,p.bot&&wants(t,p.hands[h].cards)?'hit':'stand'));
+    if(p.bot||p.gone)wait(t,think(),()=>act(t,s,p.bot&&wants(t,p.hands[h].cards)?'hit':'stand'));
     else wait(t,25000,()=>act(t,s,'stand'));
     return send(t);
   }
@@ -106,7 +109,7 @@ function finish(t){
     const m=p>21?0:n&&!dn?2.5:dn&&!n?0:n&&dn?1:d>21||p>d?2:p===d?1:0;
     s.chips+=Math.floor(h.bet*m);h.result=m>1?'Win':m===1?'Draw':'Lose';
   }
-  wait(t,6000,()=>betting(t));send(t);
+  wait(t,PAUSE,()=>betting(t));send(t);
 }
 io.on('connection',sock=>{
   let t,me;

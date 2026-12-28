@@ -1,5 +1,6 @@
 // Lucky 9 (Filipino card game), in memory only.
 const { randomInt } = require('crypto');
+const { opening, PAUSE, think } = require('./turns');
 const START = 1000;
 const pts = c => { const r = (c % 13) + 1; return r >= 10 ? 0 : r; };
 const score = cards => cards.reduce((a, c) => a + pts(c), 0) % 10;
@@ -18,7 +19,7 @@ module.exports = io => {
     t.seats.forEach((me, you) => {
       if (!me.id) return;
       nsp.to(me.id).emit('state', {
-        code: t.code, phase: t.phase, banker: t.banker, turn: t.turn, msg: t.msg, you,
+        code: t.code, opening: t.opening, phase: t.phase, banker: t.banker, turn: t.turn, msg: t.msg, you,
         bankerCards: open ? t.bankerCards : t.bankerCards.map((_, i) => (i === 0 ? t.bankerCards[0] : -1)),
         bankerScore: open ? score(t.bankerCards) : null,
         seats: t.seats.map((s, i) => ({
@@ -40,25 +41,31 @@ module.exports = io => {
       s.stood = score(s.cards) === 9;
       s.result = null;
     });
-    t.turn = t.seats.findIndex((s, i) => i !== t.banker && !s.stood);
+    const players = t.seats.map((s, seat) => ({ seat, name: s.name })).filter(p => p.seat !== t.banker);
+    t.opening = opening(players);
+    const at = players.findIndex(p => p.seat === t.opening.seat);
+    t.order = [...players.slice(at), ...players.slice(0, at)].map(p => p.seat);
+    t.turn = nextPlayer(t);
     if (t.turn < 0) return showdown(t);
     send(t);
     auto(t);
   }
+
+  const nextPlayer = t => t.order.find(i => !t.seats[i].stood) ?? -1;
 
   function auto(t) { // computer and disconnected players
     clearTimeout(t.timer);
     if (t.phase !== 'playing') return;
     const i = t.turn, s = t.seats[i];
     if (!s.bot && s.id) return;
-    t.timer = setTimeout(() => act(t, i, s.bot && score(s.cards) <= 5 ? 'hit' : 'stand'), 800);
+    t.timer = setTimeout(() => act(t, i, s.bot && score(s.cards) <= 5 ? 'hit' : 'stand'), think());
   }
 
   function act(t, you, move) {
     const s = t.seats[you];
     if (move === 'hit' && s.cards.length < 3) s.cards.push(draw(t));
     s.stood = true;
-    t.turn = t.seats.findIndex((x, i) => i > you && i !== t.banker && !x.stood);
+    t.turn = nextPlayer(t);
     if (t.turn < 0) return showdown(t);
     send(t);
     auto(t);
@@ -70,6 +77,7 @@ module.exports = io => {
     const bScore = score(t.bankerCards);
     const banker = t.seats[t.banker];
     let nextBanker = t.banker;
+    const before = banker.chips;
     for (let i = 0; i < t.seats.length; i++) {
       if (i === t.banker) continue;
       const s = t.seats[i];
@@ -88,10 +96,11 @@ module.exports = io => {
         s.result = s.bet === 0 ? 'Lose' : (pScore === 0 ? 'Sebo Loss' : 'Lose');
       }
     }
+    banker.result = banker.chips > before ? 'Banker wins' : banker.chips < before ? 'Banker loses' : 'Banker even';
     t.banker = nextBanker;
     t.msg = `Banker total: ${bScore}${bScore === 0 ? ' (Sebo)' : ''}. Banker rotates to ${t.seats[t.banker].name}.`;
     send(t);
-    t.next = setTimeout(() => { if (t.seats.some(x => !x.bot && x.id)) startRound(t); }, 6000);
+    t.next = setTimeout(() => { t.next = null; if (t.seats.some(x => !x.bot && x.id)) startRound(t); }, PAUSE);
   }
 
   nsp.on('connection', sock => {
@@ -116,7 +125,7 @@ module.exports = io => {
         table.seats.push(s);
       } else s.id = sock.id;
       t = table; clearTimeout(t.empty);
-      if (t.phase === 'results') { clearTimeout(t.next); return startRound(t); }
+      if (t.phase === 'results' && !t.next) return startRound(t); // never cut the pause short
       if (t.phase === 'waiting' && t.seats.length >= 2) startRound(t);
       else send(t);
     });

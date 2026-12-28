@@ -1,6 +1,7 @@
 // Tongits multiplayer (3 seats), in memory only.
 const { randomInt } = require('crypto');
 const shuffle = d => { for (let i = d.length - 1; i > 0; i--) { const j = randomInt(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; };
+const { opening, everyone, HOLD, think } = require('./turns');
 const rank = c => c % 13;
 const suit = c => (c / 13) | 0;
 const pts = c => Math.min(rank(c) + 1, 10);
@@ -27,7 +28,7 @@ module.exports = io => {
       if (!me.id && !me.bot) return;
       if (!me.id) return;
       nsp.to(me.id).emit('state', {
-        code: t.code, phase: t.phase, turn: t.turn, msg: t.msg, you, drew: !!t.seats[you]._drew,
+        code: t.code, opening: t.opening, phase: t.phase, turn: t.turn, msg: t.msg, you, drew: !!t.seats[you]._drew,
         discard: t.discard.at(-1) ?? null, stock: t.stock.length,
         seats: t.seats.map((s, i) => ({
           name: s.name, av: s.av, bot: !!s.bot, count: s.hand.length, melds: s.melds,
@@ -47,14 +48,14 @@ module.exports = io => {
     fillBots(t);
     const deck = shuffle([...Array(52).keys()]);
     for (const s of t.seats) { s.hand = []; s.melds = []; s.result = null; s._drew = false; }
-    t.seats[0].hand = deck.splice(0, 13);
-    t.seats[1].hand = deck.splice(0, 12);
-    t.seats[2].hand = deck.splice(0, 12);
+    t.opening = opening(everyone(t.seats));
+    const first = t.opening.seat;
+    t.seats.forEach((s, i) => { s.hand = deck.splice(0, i === first ? 13 : 12); });
     t.stock = deck;
     t.discard = [];
     t.phase = 'playing';
-    t.turn = 0;
-    t.seats[0]._drew = true; // dealer holds 13 and discards first
+    t.turn = first;
+    t.seats[first]._drew = true; // the starter holds 13 and discards first
     t.msg = 'Draw from stock or discard, meld, then discard.';
     send(t);
     botAct(t);
@@ -72,20 +73,21 @@ module.exports = io => {
     if (!s || (!s.bot && s.id)) return;
     setTimeout(() => {
       if (t.phase !== 'playing' || t.seats[t.turn] !== s) return;
-      if (t.discard.length && randomInt(2)) s.hand.push(t.discard.pop());
+      if (s._drew) s._drew = false; // already holding the extra card
+      else if (t.discard.length && randomInt(2)) s.hand.push(t.discard.pop());
       else if (t.stock.length) s.hand.push(t.stock.pop());
       // dump highest point card
       let best = 0, bi = 0;
       s.hand.forEach((c, i) => { if (pts(c) >= best) { best = pts(c); bi = i; } });
       t.discard.push(s.hand.splice(bi, 1)[0]);
       if (!s.hand.length) {
-        t.phase = 'results';
+        t.phase = 'results'; t.ended = Date.now();
         s.result = 'Tongits!';
         t.msg = s.name + ' wins with Tongits!';
         return send(t);
       }
       nextTurn(t);
-    }, 600 + randomInt(400));
+    }, think());
   }
 
   nsp.on('connection', sock => {
@@ -120,7 +122,7 @@ module.exports = io => {
     });
 
     sock.on('start', () => {
-      if (!t || t.phase === 'playing') return;
+      if (!t || t.phase === 'playing' || Date.now() - (t.ended || 0) < HOLD) return;
       if (t.seats.filter(s => !s.bot).length < 1) return;
       start(t);
     });
@@ -152,7 +154,7 @@ module.exports = io => {
       }
       s.melds.push(set);
       if (!s.hand.length) {
-        t.phase = 'results'; s.result = 'Tongits!'; t.msg = s.name + ' wins with Tongits!';
+        t.phase = 'results'; t.ended = Date.now(); s.result = 'Tongits!'; t.msg = s.name + ' wins with Tongits!';
       }
       send(t);
     });
@@ -169,12 +171,12 @@ module.exports = io => {
       t.discard.push(c);
       s._drew = false;
       if (!s.hand.length) {
-        t.phase = 'results'; s.result = 'Tongits!'; t.msg = s.name + ' wins with Tongits!';
+        t.phase = 'results'; t.ended = Date.now(); s.result = 'Tongits!'; t.msg = s.name + ' wins with Tongits!';
         return send(t);
       }
       // fight / challenge simplified: if stock empty, lowest deadwood wins
       if (!t.stock.length) {
-        t.phase = 'results';
+        t.phase = 'results'; t.ended = Date.now();
         let best = 1e9, win = 0;
         t.seats.forEach((x, i) => {
           const d = deadwood(x.hand, x.melds);

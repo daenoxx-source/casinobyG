@@ -1,5 +1,6 @@
 // Texas Hold'em, in memory only. Server owns the deck, bets and payouts.
 const {randomInt}=require('crypto');
+const {opening,everyone,PAUSE,think:pace}=require('./turns');
 const START=1000,SB=5,BB=10,NAMES=['High Card','One Pair','Two Pair','Three of a Kind','Straight','Flush','Full House','Four of a Kind','Straight Flush'];
 const val=c=>c%13===0?14:c%13+1,suit=c=>c/13|0;
 function score5(h){
@@ -101,7 +102,7 @@ module.exports=io=>{
         if(!p||!p.id)continue;
         const seated=p===me,s=me;
         const owe=Math.min(t.cur-s.bet,s.chips);
-        nsp.to(p.id).emit('state',{code:t.code,you,hint:seated?hint(t,you,pot):null,waiting:!seated,phase:t.phase,board:t.board,pot,log:t.log||[],button:t.button,turn:t.turn,msg:t.msg,
+        nsp.to(p.id).emit('state',{code:t.code,you,opening:t.opening,hint:seated?hint(t,you,pot):null,waiting:!seated,phase:t.phase,board:t.board,pot,log:t.log||[],button:t.button,turn:t.turn,msg:t.msg,
           legal:seated&&t.turn===you?{owe,min:Math.min(t.cur+t.min,s.bet+s.chips),max:s.bet+s.chips,raise:!s.acted&&s.chips>owe&&t.seats.some((x,i)=>i!==you&&can(x))}:null,
           seats:t.seats.map((x,i)=>({name:x.name,av:x.av,bot:x.bot,chips:x.chips,bet:x.bet,status:x.status,
             cards:!x.hole.length?[]:(i===you&&seated)||(t.show&&!x.folded)?x.hole:[-1,-1]}))});
@@ -116,7 +117,9 @@ module.exports=io=>{
     });
     for(const s of t.seats){if(s.chips<=0)s.chips=START;Object.assign(s,{hole:[],bet:0,total:0,folded:false,acted:false,status:'Waiting'})}
     t.deck=shuffle([...Array(52).keys()]);t.board=[];t.show=false;t.log=[...(t.log||[]),'— New hand —'].slice(-30);t.msg='';t.phase='Pre-Flop';
-    t.button=(t.button+1)%4;t.cur=BB;t.min=BB;
+    t.button=(t.button+1)%4;
+    if(!t.opening){t.opening=opening(everyone(t.seats));t.button=(t.opening.seat+1)%4} // first to act sits 3 after the button
+    t.cur=BB;t.min=BB;
     for(const s of t.seats)s.hole=[t.deck.pop(),t.deck.pop()];
     put(t.seats[(t.button+1)%4],SB);put(t.seats[(t.button+2)%4],BB);
     next(t,(t.button+2)%4);
@@ -130,7 +133,7 @@ module.exports=io=>{
       if(!can(s)||(s.acted&&s.bet===t.cur))continue;
       if(able.length===1&&s.bet>=t.cur)break;
       t.turn=i;s.status=s.bot?'Thinking':'Your Turn';
-      if(s.bot)wait(t,250+randomInt(250),()=>think(t,i));
+      if(s.bot)wait(t,pace(),()=>think(t,i));
       else wait(t,s.gone?1000:30000,()=>act(t,i,s.bet<t.cur?'fold':'call'));
       return send(t);
     }
@@ -170,7 +173,13 @@ module.exports=io=>{
       const to=Math.min(s.bet+s.chips,t.cur+Math.max(t.min,pot>>1));
       if(to>t.cur)return act(t,i,'raise',to);
     }
-    act(t,i,!owe||e>owe/(pot+owe)+.05?'call':'fold');
+    act(t,i,stays(e,owe,pot,t.level)?'call':'fold');
+  }
+  // Bots like to see it through: cheap calls are always made, and even a poor hand folds to a big bet only some of the time.
+  function stays(e,owe,pot,level){
+    if(!owe||owe<=BB*5)return true;
+    if(e+.05>owe/(pot+owe))return true;
+    return randomInt(100)>=({Easy:20,Advanced:55}[level]??35); // chance of folding, in percent
   }
   function end(t){
     t.turn=null;const live=t.seats.filter(s=>!s.folded);t.show=live.length>1;
@@ -184,7 +193,7 @@ module.exports=io=>{
     for(const i of won)t.seats[i].status='Winner';
     for(const s of t.seats){s.total=0;s.bet=0}
     t.phase=t.show?'Showdown':'Hand over';send(t);
-    wait(t,+process.env.NEXT||5000,()=>start(t));
+    wait(t,PAUSE,()=>start(t));
   }
   nsp.on('connection',sock=>{
     let t,token;
@@ -198,7 +207,7 @@ module.exports=io=>{
         if(tables.size>=100)return sock.emit('full');
         table={code,seats:[0,1,2,3].map(bot),board:[],phase:'Starting soon',button:randomInt(4),turn:null,cur:0,min:BB,
           level:['Easy','Advanced'].includes(m.level)?m.level:'Normal'};
-        tables.set(code,table);wait(table,+process.env.NEXT||1200,()=>start(table));
+        tables.set(code,table);wait(table,+process.env.NEXT||200,()=>start(table));
       }
       token=m.token.slice(0,40);
       const old=table.seats.map(s=>s.next?.token===token?s.next:s).find(s=>s.token===token);

@@ -1,4 +1,5 @@
 // Shared 1v1 table for Chess and Checkers: rooms, turns, computer opponent, rematch.
+const { opening, HOLD } = require('./turns');
 const BOT = { token: 'bot', id: null, name: 'Computer', av: '🤖', bot: true };
 const DEPTH = { Easy: 1, Normal: 2, Advanced: 3 };
 
@@ -11,7 +12,7 @@ module.exports = (io, path, rules) => {
     t.seats.forEach((me, you) => {
       if (!me.id) return;
       nsp.to(me.id).emit('state', {
-        code: t.code, phase: t.phase, turn: rules.turnValue(g), msg: t.msg, you, winner: t.winner,
+        code: t.code, opening: t.opening, win: t.win || null, phase: t.phase, turn: rules.turnValue(g), msg: t.msg, you, winner: t.winner,
         board: g.board, last: g.last || null,
         legal: me.color === colorOf(g.white) ? legal.map(m => [m.from, m.to]) : [],
         seats: t.seats.map(s => ({ name: s.name, av: s.av, color: s.color, bot: !!s.bot }))
@@ -25,7 +26,7 @@ module.exports = (io, path, rules) => {
       t.msg = (g.white ? 'White' : 'Black') + ' to move.' + (rules.note ? rules.note(g) : '');
       return;
     }
-    t.phase = 'results';
+    t.phase = 'results'; t.ended = Date.now(); t.win = end;
     if (end === 'draw') { t.winner = null; t.msg = 'Draw.'; return; }
     t.winner = t.seats.find(s => s.color === end)?.name;
     t.msg = t.winner + ' wins!';
@@ -43,11 +44,14 @@ module.exports = (io, path, rules) => {
     if (!s?.bot) return;
     t.timer = setTimeout(() => {
       if (tables.get(t.code) === t) apply(t, rules.best(t.game, DEPTH[t.level] || 2));
-    }, 450);
+    }, +process.env.THINK || 800);
   }
 
   function begin(t) {
-    t.phase = 'playing'; t.winner = null; t.msg = 'White to move.';
+    // the drawn player takes White, which moves first
+    t.opening = opening(t.seats.map((s, seat) => ({ seat, name: s.name })));
+    t.seats.forEach((s, i) => { s.color = i === t.opening.seat ? 'w' : 'b'; });
+    t.phase = 'playing'; t.winner = null; t.win = null; t.msg = 'White to move.';
     send(t); think(t);
   }
 
@@ -95,7 +99,7 @@ module.exports = (io, path, rules) => {
     });
 
     sock.on('again', () => {
-      if (!me() || t.phase !== 'results') return;
+      if (!me() || t.phase !== 'results' || Date.now() - t.ended < HOLD) return;
       t.game = rules.fresh(); begin(t);
     });
 

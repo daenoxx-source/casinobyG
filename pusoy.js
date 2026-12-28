@@ -1,6 +1,7 @@
 // 13-card Pusoy, in memory only
 const {randomInt}=require('crypto');
 /* ---------- rules ---------- */
+const {HOLD}=require('./turns');
 const val=c=>(c>>2)===12?2:(c>>2)+3; // 2..14, Ace = 14
 const NAMES=['High card','Pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush'];
 function isRun(cs){
@@ -61,7 +62,7 @@ module.exports=io=>{
     }});
   }
   function deal(t){
-    if(t.phase==='arranging')return;
+    if(t.phase==='arranging'||Date.now()-(t.ended||0)<HOLD)return;
     t.seats=t.seats.map((s,i)=>s.next?{...bot(i),...s.next,bot:false}:s.gone&&Date.now()-s.gone>60000?bot(i):s);
     const d=[...Array(52).keys()];for(let i=51;i>0;i--){const j=randomInt(i+1);[d[i],d[j]]=[d[j],d[i]]}
     t.round++;t.phase='arranging';
@@ -77,7 +78,7 @@ module.exports=io=>{
     if(fouled(r))return s.id&&nsp.to(s.id).emit('foul');
     s.set=r;
     if(t.seats.every(x=>x.set)){
-      clearTimeout(t.timer);t.phase='results';
+      clearTimeout(t.timer);t.phase='results';t.ended=Date.now();
       for(const x of t.seats){x.points=0;x.byRow=[0,0,0]}
       for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){
         const x=t.seats[a],y=t.seats[b],sx=special(x.set),sy=special(y.set);
