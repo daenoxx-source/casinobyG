@@ -90,7 +90,7 @@ module.exports = io => {
     t.seats[you].hand.push(drawn);
     const { pairs, hand } = stripPairs(t.seats[you].hand);
     t.seats[you].discards.push(...pairs);
-    t.seats[you].hand = shuffle(hand);
+    t.seats[you].hand = t.seats[you].bot ? shuffle(hand) : hand;
     t.msg = `${t.seats[you].name} drew from ${targetSeat.name}${pairs.length ? ' and discarded a pair!' : '.'}`;
     if (!checkFinish(t)) {
       t.turn = nextAlive(t, you);
@@ -128,6 +128,11 @@ module.exports = io => {
 
     const mine = () => t ? t.seats.findIndex(s => s.token === token && s.id === sock.id) : -1;
     sock.on('start', () => { if (mine() >= 0 && t.phase !== 'playing') start(t); });
+    sock.on('arrange', order => {
+      const s = t?.seats[mine()];
+      if (!s || !Array.isArray(order) || order.length !== s.hand.length || new Set(order).size !== order.length || !order.every(c => s.hand.includes(c))) return;
+      s.hand = [...order]; send(t);
+    });
     sock.on('draw', cardIdx => {
       const you = mine();
       if (you >= 0 && t.phase === 'playing' && you === t.turn) take(t, you, cardIdx);

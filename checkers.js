@@ -13,7 +13,20 @@ function moves(g) {
     const p = b[r][c];
     if (!p || p.toLowerCase() !== mine) continue;
     if (g.must && (g.must[0] !== r || g.must[1] !== c)) continue;
-    for (const dr of p === 'w' ? [-1] : p === 'b' ? [1] : [-1, 1]) for (const dc of [-1, 1]) {
+    if (p === 'W' || p === 'B') { // king: any distance, captures from afar
+      for (const dr of [-1, 1]) for (const dc of [-1, 1]) {
+        let over = null;
+        for (let y = r + dr, x = c + dc; y >= 0 && y < 8 && x >= 0 && x < 8; y += dr, x += dc) {
+          if (b[y][x]) {
+            if (over || b[y][x].toLowerCase() === mine) break;
+            over = [y, x];
+          } else if (over) jumps.push({ from: [r, c], to: [y, x], over, capture: true });
+          else steps.push({ from: [r, c], to: [y, x] });
+        }
+      }
+      continue;
+    }
+    for (const dr of p === 'w' ? [-1] : [1]) for (const dc of [-1, 1]) {
       const y = r + dr, x = c + dc;
       if (y < 0 || y > 7 || x < 0 || x > 7) continue;
       if (!b[y][x]) { steps.push({ from: [r, c], to: [y, x] }); continue; }

@@ -112,6 +112,7 @@ module.exports = io => {
       token = m.token.slice(0, 40);
       let s = table.seats.find(x => x.token === token);
       if (!s) {
+        if (table.seats.length >= 6) return sock.emit('full');
         const av = typeof m.av === 'string' && m.av.length < 9 ? m.av : '😎';
         s = { token, id: sock.id, name: String(m.name || 'Player').slice(0, 12), av, chips: START, bet: 0 };
         table.seats.push(s);

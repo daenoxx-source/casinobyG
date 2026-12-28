@@ -13,9 +13,28 @@ function score5(h){
   return v;
 }
 const cat=v=>Math.floor(v/15**5),title=v=>cat(v)===8&&Math.floor(v/15**4)%15===14?'Royal Flush':NAMES[cat(v)];
+const pack=(cat,k)=>{let v=cat;for(let i=0;i<5;i++)v=v*15+(k[i]||0);return v};
+const straight=m=>{if(m&1<<14)m|=2;for(let h=14;h>=5;h--)if((m>>(h-4)&31)===31)return h;return 0};
+const run=h=>h===5?[5,4,3,2,1]:[h,h-1,h-2,h-3,h-4];
 function best(c){
   if(c.length===5)return score5(c);
-  let m=0;for(let i=0;i<c.length;i++)m=Math.max(m,best(c.filter((_,j)=>j!==i)));return m;
+  const n=new Array(15).fill(0),suits=[0,0,0,0],masks=[0,0,0,0];let all=0;
+  for(const x of c){const v=val(x),s=suit(x);n[v]++;suits[s]++;masks[s]|=1<<v;all|=1<<v}
+  const f=suits.findIndex(k=>k>=5);
+  if(f>=0){const h=straight(masks[f]);if(h)return pack(8,run(h))}
+  const by=[[],[],[],[],[]],ranks=[];
+  for(let v=14;v>1;v--)if(n[v]){by[n[v]].push(v);ranks.push(v)}
+  const others=(skip,k)=>ranks.filter(v=>!skip.includes(v)).slice(0,k);
+  if(by[4].length){const q=by[4][0];return pack(7,[q,...others([q],1)])}
+  const trip=by[3][0];
+  if(trip){const pair=Math.max(by[3][1]||0,by[2][0]||0);if(pair)return pack(6,[trip,pair])}
+  if(f>=0)return pack(5,ranks.filter(v=>masks[f]&1<<v).slice(0,5));
+  const h=straight(all);if(h)return pack(4,run(h));
+  if(trip)return pack(3,[trip,...others([trip],2)]);
+  const [a,b]=by[2];
+  if(b)return pack(2,[a,b,...others([a,b],1)]);
+  if(a)return pack(1,[a,...others([a],3)]);
+  return pack(0,ranks.slice(0,5));
 }
 function pots(seats){ // returns [{amount, eligible seat numbers}]
   const out=[];let prev=0;
@@ -111,7 +130,7 @@ module.exports=io=>{
       if(!can(s)||(s.acted&&s.bet===t.cur))continue;
       if(able.length===1&&s.bet>=t.cur)break;
       t.turn=i;s.status=s.bot?'Thinking':'Your Turn';
-      if(s.bot)wait(t,600+randomInt(600),()=>think(t,i));
+      if(s.bot)wait(t,250+randomInt(250),()=>think(t,i));
       else wait(t,s.gone?1000:30000,()=>act(t,i,s.bet<t.cur?'fold':'call'));
       return send(t);
     }
@@ -119,7 +138,7 @@ module.exports=io=>{
     t.board.push(...t.deck.splice(0,t.board.length?1:3));
     t.phase={3:'Flop',4:'Turn',5:'River'}[t.board.length];t.cur=0;t.min=BB;t.turn=null;
     for(const s of t.seats){s.bet=0;s.acted=false;if(can(s))s.status='Waiting'}
-    if(t.seats.filter(can).length<2){send(t);return wait(t,900,()=>next(t,t.button))}
+    if(t.seats.filter(can).length<2){send(t);return wait(t,500,()=>next(t,t.button))}
     next(t,t.button);
   }
   function act(t,i,move,to){
@@ -164,7 +183,7 @@ module.exports=io=>{
     for(const i of won)t.seats[i].status='Winner';
     for(const s of t.seats){s.total=0;s.bet=0}
     t.phase=t.show?'Showdown':'Hand over';send(t);
-    wait(t,+process.env.NEXT||7000,()=>start(t));
+    wait(t,+process.env.NEXT||5000,()=>start(t));
   }
   nsp.on('connection',sock=>{
     let t,token;
@@ -178,7 +197,7 @@ module.exports=io=>{
         if(tables.size>=100)return sock.emit('full');
         table={code,seats:[0,1,2,3].map(bot),board:[],phase:'Starting soon',button:randomInt(4),turn:null,cur:0,min:BB,
           level:['Easy','Advanced'].includes(m.level)?m.level:'Normal'};
-        tables.set(code,table);wait(table,+process.env.NEXT||8000,()=>start(table));
+        tables.set(code,table);wait(table,+process.env.NEXT||1200,()=>start(table));
       }
       token=m.token.slice(0,40);
       const old=table.seats.map(s=>s.next?.token===token?s.next:s).find(s=>s.token===token);

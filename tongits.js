@@ -27,7 +27,7 @@ module.exports = io => {
       if (!me.id && !me.bot) return;
       if (!me.id) return;
       nsp.to(me.id).emit('state', {
-        code: t.code, phase: t.phase, turn: t.turn, msg: t.msg, you,
+        code: t.code, phase: t.phase, turn: t.turn, msg: t.msg, you, drew: !!t.seats[you]._drew,
         discard: t.discard.at(-1) ?? null, stock: t.stock.length,
         seats: t.seats.map((s, i) => ({
           name: s.name, av: s.av, bot: !!s.bot, count: s.hand.length, melds: s.melds,

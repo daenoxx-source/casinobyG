@@ -36,7 +36,11 @@ function send(t){
   const base={code:t.code,phase:t.phase,turn:t.turn,
     dealer:open?t.dealer:t.dealer.slice(0,1),hidden:!open&&t.dealer.length>1,dealerTotal:open?total(t.dealer):null,
     seats:t.seats.map(s=>({name:s.name,av:s.av,bot:s.bot,chips:s.chips,ins:s.ins,asked:s.asked,hands:s.hands.map(h=>({cards:h.cards,bet:h.bet,total:total(h.cards),result:h.result}))}))};
-  t.seats.forEach((s,i)=>{if(s.id)io.to(s.id).emit('state',{...base,you:i})});
+  t.seats.forEach((s,i)=>{
+    if(!s.id)return;
+    const seats=open?base.seats:base.seats.map((x,j)=>j===i?x:{...x,hands:x.hands.map(h=>({...h,cards:h.cards.map((c,k)=>k?-1:c),total:null}))});
+    io.to(s.id).emit('state',{...base,seats,you:i});
+  });
 }
 function wait(t,ms,fn){clearTimeout(t.timer);t.timer=setTimeout(fn,ms)}
 function betting(t){

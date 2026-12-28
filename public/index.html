@@ -200,9 +200,9 @@ main{max-width:1500px}
 .sol .col>.back+.back{margin-top:calc(var(--cw)*-1.2)!important}
 
 /* ===== Chess and checkers ===== */
-.wood{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:52px 6px 56px;box-sizing:border-box;color:#f5e6c8;
+.wood{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px 6px 14px;box-sizing:border-box;color:#f5e6c8;
   background:repeating-linear-gradient(92deg,#0000 0 38px,#0002 38px 41px,#ffffff08 41px 90px),linear-gradient(100deg,#4a2c17,#6b4423 30%,#57351c 55%,#70482a 80%,#452814);
-  --size:max(296px,min(calc(100vw - 40px),calc(100dvh - 272px),900px))}
+  --size:max(296px,min(calc(100vw - 40px),calc(100dvh - var(--hh) - 205px),900px))}
 .player{display:flex;align-items:center;gap:10px;width:calc(var(--size) + 24px);box-sizing:border-box;background:#000a;border:1px solid #c9a22788;border-radius:12px;padding:6px 12px}
 .player .av{margin:0;width:38px;height:38px;line-height:38px;font-size:22px}
 .player .turn-pill{margin-left:auto}
@@ -224,6 +224,76 @@ main{max-width:1500px}
 .disc.b{background:radial-gradient(circle at 35% 28%,#6a6a6a,#262626 45%,#050505);color:#777;box-shadow:0 4px 0 #000,0 6px 9px #0008}
 .disc.k:after{content:'♛';color:#e8b830;z-index:1;line-height:1}
 .wood .status{margin:0;font-weight:700;text-align:center}.wood .status button{margin:0 0 0 8px;padding:6px 14px}
+
+/* ===== bigger controls and one fixed header on every game screen ===== */
+.lb .tool,.lb select{font-size:19px;padding:14px 26px}
+.lb .av{width:58px;height:58px;line-height:58px;font-size:32px}
+.lb-player b{font-size:20px}.lb-right{font-size:22px}
+@media(max-width:760px){.lb .tool,.lb select{font-size:16px;padding:12px 16px}.lb .av{width:46px;height:46px;line-height:46px;font-size:26px}}
+:root{--hh:74px}
+body>#back{font-size:19px;padding:13px 24px;top:9px}
+body:not(.lobby) .emo{position:fixed;top:8px;right:8px;margin:0;width:max-content;max-width:calc(100vw - 16px);z-index:19;padding:4px 6px;justify-content:center}
+body:not(.lobby) .emo button{font-size:30px;padding:4px 6px;line-height:1.2}
+body:not(.lobby) .room{position:fixed;top:13px;left:50%;transform:translateX(-50%);z-index:18;white-space:nowrap}
+body:not(.lobby) .badge{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:18;margin:0;line-height:1.2;white-space:nowrap;border-radius:14px}
+.room button{font-size:16px;padding:6px 16px}
+@media(max-width:1150px){:root{--hh:128px}body:not(.lobby) .emo{top:72px;right:50%;transform:translateX(50%)}}
+@media(max-width:480px){body:not(.lobby) .emo button{font-size:24px;padding:3px}body>#back{font-size:15px;padding:12px}body:not(.lobby) .room,body:not(.lobby) .badge{left:auto;right:8px;transform:none;font-size:13px}.room b{font-size:1rem}.room button{display:none}.badge b{font-size:1.1em!important}}
+.fs-actions .bar button,.bar button{font-size:18px;padding:12px 24px}
+@media(max-width:600px){.bar button{font-size:15px;padding:10px 12px;min-width:0}}
+
+/* ===== everything fits one screen ===== */
+body:not(.lobby) main{height:100dvh;min-height:0;display:flex;flex-direction:column;padding-top:var(--hh)!important;box-sizing:border-box;overflow:auto}
+body:not(.lobby) main>.tb{flex:1 0 440px;height:auto;width:calc(100% - 16px);margin:0 auto}
+body:not(.lobby) main>.pkwrap{flex:1 0 440px;min-height:0}
+.pkwrap>div{display:flex;flex-direction:column;min-height:0;height:100%}.pkwrap>div>.tb{flex:1;height:auto;min-height:420px}
+body:not(.lobby) main>.bar,.pkwrap .bar{position:static;width:100%;max-width:none;margin:0;background:none;flex:none}
+body:not(.lobby) main>.loading-screen{min-height:0;flex:1}
+body:not(.lobby) main{--cw:clamp(38px,min(6vw,10vh),96px)}
+.tb .felt{top:48px;bottom:40px}
+.tb.bj .p0{bottom:0}.tb.bj .p4{top:0;left:4%}.tb.bj .p5{top:0;right:4%}.tb.bj .p6{bottom:0;left:2%}
+.tb.bj .p4 .c,.tb.bj .p5 .c,.tb.bj .p6 .c,.tb.many .pl:not(.p0):not(.dealer) .c{width:calc(var(--cw)*.62);height:calc(var(--cw)*.87)}
+@media(max-width:600px){body:not(.lobby) main{--cw:clamp(34px,10vw,52px)}.tb.bj .p4{left:0}.tb.bj .p5{right:0}}
+
+/* ===== pusoy / tongits / unggoy: opponents on the sides, your hand on the bottom edge ===== */
+body:not(.lobby) main>.side{flex:1;min-height:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 45%,#1d7a55,#0c3d2b 80%);--cw:clamp(36px,min(6vw,10vh),100px)}
+.arena{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"left top right" "left mid right";gap:6px;padding:6px}
+.z-left{grid-area:left}.z-top{grid-area:top;flex-direction:row!important}.z-right{grid-area:right}.z-mid{grid-area:mid}
+.zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.zone.z-mid{justify-content:safe center}
+.side .who{min-width:0}
+.side .row{display:flex;flex-wrap:nowrap;justify-content:center;gap:3px;max-width:100%}
+.side .c{width:var(--cw);height:calc(var(--cw)*1.4);margin:0;padding:0;flex:none}
+.side .back{width:calc(var(--cw)*.4);height:calc(var(--cw)*.58);margin:0;flex:none}
+.side .who .c{width:calc(var(--cw)*.5);height:calc(var(--cw)*.7);margin-left:calc(var(--cw)*-.08)}
+.side .stackb{display:flex}.side .stackb .back+.back{margin-left:calc(var(--cw)*-.22)}
+.side .area{border:2px dashed var(--gold);border-radius:10px;padding:2px 8px;background:#0004;cursor:pointer;min-width:calc(var(--cw)*3.9);display:flex;flex-direction:column;align-items:center}
+.side .area .c{width:calc(var(--cw)*.72);height:calc(var(--cw)*1.01)}
+.side .myrows .c{width:calc(var(--cw)*.72);height:calc(var(--cw)*1.01)}
+.dock{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;margin:0}
+.dock .bar{position:static;width:100%;margin:0;padding:4px;background:#0006}
+.dock .myrows{display:flex;flex-direction:column;align-items:center;gap:2px}
+.hand-row{display:flex;justify-content:center;align-items:flex-end;width:100%;max-width:100vw;padding:12px 4px 0;box-sizing:border-box;height:calc(var(--cw)*1.4 + 12px);margin:0}
+.hand-row>.h{flex:0 1 calc(var(--cw) + 3px);min-width:0;touch-action:none;cursor:grab;user-select:none}
+.hand-row>.h:last-child{flex-shrink:0}
+.hand-row .c{display:block;pointer-events:none;border-radius:7px 7px 0 0}
+.hand-row>.h.sel .c{transform:translateY(-12px);box-shadow:0 0 0 3px #ffe27a}
+.ghost{position:fixed;pointer-events:none;z-index:50;opacity:.92;filter:drop-shadow(0 10px 12px #000a)}
+.ghost .c{margin:0;box-sizing:border-box}
+@media(max-width:600px){body:not(.lobby) main>.side{--cw:clamp(34px,11.5vw,56px)}.arena{grid-template-areas:"left top right" "mid mid mid";grid-template-rows:auto minmax(0,1fr);grid-template-columns:1fr 1fr 1fr;padding:3px}.side .who{padding:4px;font-size:11px}.side .who .c{width:calc(var(--cw)*.36);height:calc(var(--cw)*.5);margin-left:-3px}.side .who .back{width:12px;height:18px}.side .area{min-width:0;width:90%}}
+
+/* ===== solitaire: big cards, drag or tap ===== */
+body:not(.lobby) main>.solo{flex:1;min-height:0;overflow:auto;background:radial-gradient(ellipse at 50% 30%,#1d7a55,#0c3d2b 85%);--cw:clamp(40px,min(11vw,15.5vh),124px);text-align:center}
+@media(max-width:700px){body:not(.lobby) main>.solo{--cw:13.1vw}}
+.solo .line{display:flex;justify-content:center;align-items:flex-start;gap:min(1vw,12px)}
+.solo .c,.solo .slot,.solo .back{width:var(--cw);height:calc(var(--cw)*1.4);margin:0;padding:0;flex:none;box-sizing:border-box}
+.solo [data-drag]{touch-action:none;cursor:grab}
+.solo .col{display:flex;flex-direction:column;width:var(--cw);min-width:var(--cw);min-height:calc(var(--cw)*1.4)}
+.solo .col>*+*{margin-top:calc(var(--cw)*-1.02)!important}
+.solo .col>.back+*{margin-top:calc(var(--cw)*-1.18)!important}
+.solo p{margin:6px}
+.solo>.bar{position:static;background:none}
+.three{display:flex;flex-direction:column;align-items:center;gap:3px}.z-top .three{flex-direction:row;gap:14px}@media(max-width:600px){.three,.z-top .three{flex-direction:column;gap:2px}}
 </style>
 </head>
 <body>
@@ -302,7 +372,7 @@ function profile(){
 }
 
 /* ---------- lobby and connection ---------- */
-let sock=null,game='',G=null,rows,round,sel,token='';
+let sock=null,game='',G=null,rows,round,sel=new Set(),token='';
 try{token=sessionStorage.getItem('tk')||''}catch{}
 if(!token){token=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);try{sessionStorage.setItem('tk',token)}catch{}}
 const btn=(t,f)=>`<button onclick="${f}">${t}</button>`,emit=(...a)=>sock.emit(...a);
@@ -319,7 +389,8 @@ const PIECE={p:'<circle cx="22.5" cy="13" r="6"/><path d="M16 22h13l-2 3c0 5 3 8
   b:'<circle cx="22.5" cy="7" r="3"/><path d="M22.5 10c6 5 10 10 8 16l-3 5 3 5H15l3-5-3-5c-2-6 2-11 7.500-16Z"/><path d="M22.500 16v9m-4-5h8" class="line"/><path d="M10 36h25v5H10Z"/>',
   q:'<path d="M10 33 6 13l9 10 2-15 5.500 14L28 8l2 15 9-10-4 20Z"/><circle cx="6" cy="11" r="3"/><circle cx="17" cy="7" r="3"/><circle cx="28" cy="7" r="3"/><circle cx="39" cy="11" r="3"/><path d="M10 33h25l2 8H8Z"/>',
   k:'<path d="M20.500 3h4v4h4v4h-4v5h-4v-5h-4V7h4Z"/><path d="M12 33C3 23 9 14 16 16c4 1 5.500 4 6.500 7 1-3 2.500-6 6.500-7 7-2 13 7 4 17Z"/><path d="M11 33h23l2 8H9Z"/>'};
-const piece=(t,w)=>`<svg viewBox="0 0 45 45" aria-label="${w?'White':'Black'} ${t}"><style>.${w?'pw':'pb'}{fill:${w?'#fff':'#1b1b1b'};stroke:${w?'#111':'#000'};stroke-width:1.6;stroke-linejoin:round}.${w?'pw':'pb'} .line{stroke:${w?'#111':'#eee'};fill:none}.${w?'pw':'pb'} .eye{fill:${w?'#111':'#eee'};stroke:none}</style><g class="${w?'pw':'pb'}">${PIECE[t]}</g></svg>`;
+const piece=(t,w)=>`<svg viewBox="0 0 45 45" aria-label="${w?'White':'Black'} ${t}"><style>.${w?'pw':'pb'}{fill:${w?'#fff':'#1b1b1b'};stroke:${w?'#111':'#000'};stroke-width:1.6;stroke-linejoin:round}.${w?'pw':'pb'} .line{stroke:${w?'#111':'#eee'};fill:none}.${w?'pw':'pb'} .eye{fill:${w?'#111':'#eee'};stroke:none}.three{display:flex;flex-direction:column;align-items:center;gap:3px}.z-top .three{flex-direction:row;gap:14px}@media(max-width:600px){.three,.z-top .three{flex-direction:column;gap:2px}}
+</style><g class="${w?'pw':'pb'}">${PIECE[t]}</g></svg>`;
 
 /* ---------- lobby ---------- */
 const RULES=`<h3>How to play</h3>
@@ -328,7 +399,7 @@ const RULES=`<h3>How to play</h3>
 <p><b>In-Between, Lucky 9, Unggoy-Unggoy, Tongits:</b> wait for friends, or start with bots.</p>
 <p><b>Solitaire:</b> alone or a race with up to 4. Tap a card, then tap where it goes.</p>
 <p><b>Chess:</b> full check and checkmate, castling, en passant; pawns promote to a queen.</p>
-<p><b>Checkers:</b> captures are compulsory and multiple jumps continue.</p>
+<p><b>Checkers:</b> captures are compulsory, multiple jumps continue, and a crowned piece moves any distance diagonally.</p>
 <p>Virtual chips only. No real money.</p>`;
 const mini=(r,s)=>`<span class="mini ${'♥♦'.includes(s)?'r':''}">${r}<br>${s}</span>`;
 const TILES=[['bj','Blackjack',mini('A','♠')+mini('J','♥')],['poker','Poker',mini('Q','♥')+mini('J','♠')],['lucky9','Lucky 9',mini('9','♠')+mini('9','♥')],['inbetween','In-Between',mini('2','♠')+mini('K','♥')],['pusoy','Pusoy',mini('K','♣')+mini('A','♦')],
@@ -370,7 +441,7 @@ function connect(g,code,create,missing){
     return;
   }
   const level=store('level','Normal');
-  sock?.disconnect();game=g;round=0;myCode=code;solSel=null;tgSel=new Set();boardSel=null;document.body.className='';
+  sock?.disconnect();game=g;round=0;myCode=code;solSel=null;order=[];picked=new Set();sel=new Set();rows=[[],[],[]];boardSel=null;document.body.className='';
   app.innerHTML=`<div class="loading-screen"><div class="spin"></div><p>Opening ${esc(TITLE[g])}…</p><p>Room ${esc(code)}</p></div>`;
   const s=sock=io(g==='bj'?'/':'/'+g,{forceNew:true,transports:['websocket','polling'],timeout:8000});
   s.on('connect',()=>s.emit('join',{token,av:me.av,name:me.name,code,level,create}));
@@ -382,10 +453,11 @@ function connect(g,code,create,missing){
   s.on('state',x=>{G=x;myCode=x.code||myCode;render()});
 }
 function render(){
+  if(dragging){pending=true;return}
   const ui={bj,poker,pusoy,inbetween:uiInBetween,lucky9:uiLucky9,unggoy:uiUnggoy,tongits:uiTongits,solitaire:uiSolitaire,chess:uiChess,checkers:uiCheckers}[game];
-  const scroll=document.querySelector('.fs-felt')?.scrollTop;
+  const sc=()=>document.querySelector('.solo,.arena'),scroll=sc()?.scrollTop;
   ui();
-  if(scroll){const f=document.querySelector('.fs-felt');if(f)f.scrollTop=scroll}
+  if(scroll&&sc())sc().scrollTop=scroll;
   app.insertAdjacentHTML('beforeend',`<div class="emo">${EMO.map(e=>btn(e,`emit('react','${e}')`)).join('')}</div>`);
 }
 
@@ -406,7 +478,7 @@ function bj(){
   }
   app.innerHTML=`<p class="badge">Room code: <b style="font-size:1.4em;letter-spacing:3px">${esc(g.code)}</b><br>${g.phase==='results'?'<span class="results-banner">All cards revealed</span>':g.phase}</p>`+table('bj',dealer(`<div class="row">${g.dealer.map(show).join('')}${g.hidden?'<i class="back"></i>':''}</div>`)
   +`<div class="mid"><b>Blackjack pays 3 to 2</b><br><small>Dealer stands on all 17s</small><br>${g.dealerTotal?'<span class="tag">'+g.dealerTotal+'</span>':''}</div>`
-  +g.seats.map((x,i)=>{const h=x.hands;return seat(x,[0,1,3][(i-g.you+3)%3],g.turn&&g.turn.s===i,'🪙 '+x.chips,h.map(y=>hand(y.cards)+(y.cards.length?`<span class="chip">${y.bet}</span> <span class="tag">${y.total}</span>`:`<span class="chip">${y.bet}</span>`)).join(''),h.map(y=>y.result).filter(Boolean).join(' / '))}).join(''))+bar(a);
+  +g.seats.map((x,i)=>{const h=x.hands;return seat(x,[0,1,3][(i-g.you+3)%3],g.turn&&g.turn.s===i,'🪙 '+x.chips,h.map(y=>hand(y.cards)+(y.cards.length?`<span class="chip">${y.bet}</span> ${y.total!=null?`<span class="tag">${y.total}</span>`:''}`:`<span class="chip">${y.bet}</span>`)).join(''),h.map(y=>y.result).filter(Boolean).join(' / '))}).join(''))+bar(a);
 }
 const HANDS=['Royal Flush','Straight Flush','Four of a Kind','Full House','Flush','Straight','Three of a Kind','Two Pair','One Pair','High Card'];
 let hintsOpen=matchMedia('(min-width:901px)').matches;
@@ -433,118 +505,190 @@ const ROWS=['Front','Middle','Back'],SIZE=[3,5,5];
 const tap=(c,f,on)=>`<button class="c ${on?'on':''}" onclick="${f}(${c})" aria-label="${face(c)}">${art(c)}</button>`;
 let past=[],bySuit=false;
 const val=c=>(c>>2)===12?2:(c>>2)+3;
-function toggle(c){sel.has(c)?sel.delete(c):sel.add(c);pusoy()}
-function arrangeTo(next){past.push(rows);rows=next;sel.clear();pusoy()}
+function toggle(c){sel.has(c)?sel.delete(c):sel.add(c);render()}
+function arrangeTo(next){past.push(rows);rows=next;sel.clear();render()}
 function place(i){ // i = 0..2 for a row, -1 returns cards to the hand
   if(!sel.size)return;
   const next=rows.map(r=>r.filter(c=>!sel.has(c)));
   if(i>=0){next[i].push(...sel);if(next[i].length>SIZE[i])return alert(ROWS[i]+' holds '+SIZE[i]+' cards.')}
   arrangeTo(next);
 }
-function undo(){if(past.length){rows=past.pop();sel.clear();pusoy()}}
+function undo(){if(past.length){rows=past.pop();sel.clear();render()}}
 function auto(){sock.emit('auto',r=>arrangeTo(r))}
-function pusoy(){
-  const g=G,done=g.phase==='results';if(g.round!==round){round=g.round;rows=[[],[],[]];past=[];sel=new Set()}
-  const top=done?Math.max(...g.seats.map(x=>x.points)):0,editing=g.phase==='arranging'&&!g.mine&&!g.waiting;
-  const status=s=>done?(top>0&&s.points===top?'Winner':''):g.phase==='waiting'?'Waiting':s.ready?'Done':'Sorting';
-  const me_=g.seats[g.you],shown=g.waiting?null:done?me_.rows:g.mine||rows;
-  const fanned=r=>r.map(h=>`<div class="row stack">${h.map(card).join('')}</div>`).join('');
-  const own=editing?ROWS.map((n,i)=>`<div class="area" onclick="place(${i})"><small>${n} ${rows[i].length}/${SIZE[i]}</small><div class="row">${rows[i].map(c=>`<button class="c ${sel.has(c)?'on':''}" onclick="event.stopPropagation();toggle(${c})" aria-label="${face(c)}">${art(c)}</button>`).join('')}</div></div>`).join('')
-    :shown&&g.phase!=='waiting'?fanned(shown):'';
-  const seats=g.seats.map((s,i)=>{const pos=(i-g.you+4)%4;return seat(s,pos,status(s)==='Winner',`${s.host?'👑 Host / Dealer<br>':''}Wins ${s.wins}, ${s.score} pts`,
-    !pos?`<div class="mine">${own}</div>`:done?fanned(s.rows):g.phase==='arranging'?[3,5,5].map(n=>`<div class="row stack">${'<i class="back"></i>'.repeat(n)}</div>`).join(''):'',
-    done?`${status(s)} ${s.points>0?'+':''}${s.points}${s.special?' Special!':''}`:status(s))}).join('');
-  const left=editing?g.hand.filter(c=>!rows.flat().includes(c)).sort((a,b)=>bySuit?(a&3)-(b&3)||val(a)-val(b):val(a)-val(b)):[];
-  const sign=n=>(n>0?'+':'')+n;
-  const score=done&&me_.byRow?`<div class="score">${ROWS.map((n,i)=>`${n} <b>${sign(me_.byRow[i])}</b>`).join(' &nbsp; ')} &nbsp; Total <b>${sign(me_.points)}</b></div>`:'';
-  app.innerHTML=`<p class="badge">Room code: <b style="font-size:1.4em;letter-spacing:3px">${esc(g.code)}</b><br>Round ${g.round}${g.waiting?'. You join next round.':''}</p>`+table('ps',seats)+score
-  +(editing?`<p>Tap cards, then tap Front, Middle or Back under your name.</p><div class="hand">${left.map(c=>`<button class="c ${sel.has(c)?'on':''}" onclick="toggle(${c})" aria-label="${face(c)}">${art(c)}</button>`).join('')}</div>`
-  +bar(btn('Rearrange','arrangeTo([[],[],[]])')+btn('Sort Suit','bySuit=true;pusoy()')+btn('Sort Value','bySuit=false;pusoy()')+btn('Auto arrange','auto()')+btn('Undo','undo()')+btn('Return','place(-1)')+(rows.flat().length===13?btn('Ready',"emit('submit',rows)"):''))
-  :(done||g.phase==='waiting')&&me_.host?bar(btn(done?'Next round':'Start',"emit('deal')")):'');
+/* ---------- drag and drop (mouse and touch) ---------- */
+let dragging=false,pending=false;
+function drag(e,nodes,onDrop,onTap){
+  if(e.button)return;
+  e.preventDefault();
+  const x0=e.clientX,y0=e.clientY,box=nodes[0].getBoundingClientRect(),dx=x0-box.left,dy=y0-box.top;
+  let ghost=null;dragging=true;
+  const move=ev=>{
+    if(!ghost){
+      if(Math.hypot(ev.clientX-x0,ev.clientY-y0)<7)return;
+      ghost=document.createElement('div');ghost.className='ghost';
+      for(const n of nodes){const b=n.getBoundingClientRect(),c=(n.querySelector('.c')||n).cloneNode(true);
+        Object.assign(c.style,{position:'absolute',left:b.left-box.left+'px',top:b.top-box.top+'px',width:(n.querySelector('.c')||n).offsetWidth+'px',height:(n.querySelector('.c')||n).offsetHeight+'px'});ghost.append(c);n.style.opacity=.25}
+      document.body.append(ghost);
+    }
+    ghost.style.left=ev.clientX-dx+'px';ghost.style.top=ev.clientY-dy+'px';
+  };
+  const end=ev=>{
+    removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+    dragging=false;const moved=!!ghost;ghost?.remove();nodes.forEach(n=>n.style.opacity='');
+    if(ev.type==='pointerup'){
+      if(moved)onDrop(ev.clientX,ev.clientY,document.elementFromPoint(ev.clientX,ev.clientY));
+      else onTap();
+    }
+    if(pending){pending=false;render()}
+  };
+  addEventListener('pointermove',move);addEventListener('pointerup',end);addEventListener('pointercancel',end);
 }
-/* ---------- shared full-screen card table ---------- */
+
+/* ---------- your hand: tap to select, drag to rearrange ---------- */
+let order=[],picked=new Set(),handCfg={};
+function arranged(cards){order=order.filter(c=>cards.includes(c));order.push(...cards.filter(c=>!order.includes(c)));return [...order]}
+function handRow(cards,toArt){
+  return `<div class="hand-row">${cards.map(c=>`<div class="h ${picked.has(c)?'sel':''}" data-c="${c}" tabindex="0" role="button" aria-pressed="${picked.has(c)}" onpointerdown="handDown(event,${c})" onkeydown="if(event.key==='Enter')handTap(${c})"><span class="c">${art(toArt(c))}</span></div>`).join('')}</div>`;
+}
+function handTap(c){picked.has(c)?picked.delete(c):picked.add(c);render()}
+function handDown(e,c){
+  const row=e.currentTarget.parentElement;
+  drag(e,[e.currentTarget],(x,y,target)=>{
+    if(handCfg.drop?.(c,target))return;
+    const others=[...row.children].filter(n=>+n.dataset.c!==c);
+    let i=others.findIndex(n=>{const b=n.getBoundingClientRect();return x<b.left+Math.min(b.width,n.firstChild.offsetWidth)/2});
+    if(i<0)i=others.length;
+    const next=others.map(n=>+n.dataset.c);next.splice(i,0,c);
+    order=[...next,...order.filter(v=>!next.includes(v))];handCfg.arranged?.(next);render();
+  },()=>handTap(c));
+}
+
+/* ---------- layouts ---------- */
 const roomPill=()=>`<div class="room">Room <b>${esc(G.code)}</b><button onclick="copyCode('${esc(G.code)}',this)">Copy</button></div>`;
-const who=(s,i,info,body,self)=>`<div class="who ${i===G.turn?'on':''} ${self?'self':''}"><div>${avatar(clean(s.av))}<b>${esc(s.name)}</b></div><small>${info}</small>${body||''}</div>`;
-function screen(status,mid,info,body,actions){
-  const you=G.you,others=G.seats.map((_,i)=>(you+1+i)%G.seats.length).filter(i=>i!==you);
-  app.innerHTML=`<div class="fs"><div class="fs-head">${roomPill()}<p class="status">${status}</p></div>
-  <div class="fs-felt"><div class="opps">${others.map(i=>who(G.seats[i],i,info(G.seats[i],i),body(G.seats[i],i))).join('')}</div>
-  <div class="fs-mid">${mid}</div>${who(G.seats[you],you,info(G.seats[you],you),body(G.seats[you],you),true)}</div>
-  <div class="fs-actions">${bar(actions)}</div></div>`;
-}
+const status=t=>`<b class="tag">${esc(t)}</b>`;
+const stackB=n=>`<div class="stackb">${'<i class="back"></i>'.repeat(n)}</div>`;
 const row=a=>`<div class="row">${a}</div>`;
-const backs=n=>row('<i class="back"></i>'.repeat(n));
 const withBots=()=>btn('Play with bots',"emit('bots')");
+const off=(label,call,on)=>`<button ${on?'':'disabled'} onclick="${call}">${label}</button>`;
+// opponents go left, top and right of you, in turn order
+function sideScreen(person,mid,dock){
+  const n=G.seats.length,others=G.seats.map((_,i)=>(G.you+1+i)%n).filter(i=>i!==G.you);
+  const zone={left:[],top:[],right:[]};
+  if(others.length<2)zone.top=others;
+  else{zone.left=[others[0]];zone.right=[others.at(-1)];zone.top=others.slice(1,-1)}
+  app.innerHTML=`${roomPill()}<div class="side"><div class="arena">${Object.entries(zone).map(([z,l])=>`<div class="zone z-${z}">${l.map(person).join('')}</div>`).join('')}<div class="zone z-mid">${mid}</div></div><div class="dock">${dock}</div></div>`;
+}
+const who=(i,info,body,on)=>`<div class="who ${on?'on':''}"><div>${avatar(clean(G.seats[i].av))}<b>${esc(G.seats[i].name)}</b></div><small>${info}</small>${body||''}</div>`;
+// the Blackjack look, shared with Lucky 9 and In-Between
+function feltTable(top,mid,info,cards,actions){
+  const n=G.seats.length,others=G.seats.map((_,i)=>(G.you+1+i)%n).filter(i=>i!==G.you),spots=others.length===1?[1]:[1,3,4,5,6];
+  const one=(i,pos)=>{const s=G.seats[i];return seat(s,pos,G.turn===i,info(s,i),cards(s,i),s.result?esc(s.result):'')};
+  app.innerHTML=roomPill()+table('bj'+(n>3?' many':''),top+`<div class="mid">${mid}</div>`+one(G.you,0)+others.map((i,k)=>one(i,spots[k])).join(''))+`<div class="bar">${actions}</div>`;
+}
 
 function uiInBetween(){
-  const g=G,mine=g.turn===g.you;
-  let a='';
+  const g=G,p=g.seats[g.you],mine=g.turn===g.you;
+  let a;
   if(g.phase==='waiting')a=withBots();
-  if(g.phase==='wager'&&mine){const p=g.seats[g.you];a=[10,20,50,100].filter(n=>n<=p.chips&&n<=Math.max(10,g.pot)).map(n=>btn('Bet '+n,`emit('wager',{amount:${n}})`)).join('')+btn('Pass',"emit('wager',{amount:0})")}
-  if(g.phase==='choice'&&mine)a=btn('Above',"emit('wager',{amount:20,choice:'above'})")+btn('Below',"emit('wager',{amount:20,choice:'below'})");
+  else if(g.phase==='choice'&&mine)a=btn('Above',"emit('wager',{amount:20,choice:'above'})")+btn('Below',"emit('wager',{amount:20,choice:'below'})");
+  else{const can=g.phase==='wager'&&mine;a=[10,20,50,100].map(n=>off('Bet '+n,`emit('wager',{amount:${n}})`,can&&n<=p.chips&&n<=Math.max(10,g.pot))).join('')+off('Pass',"emit('wager',{amount:0})",can)}
   const [x,y]=g.posts||[];
-  screen(esc(g.msg||g.phase),`<span class="chip">Pot ${g.pot||0}</span>${row(x==null?backs(3):show(x)+(g.middle!=null&&g.phase==='resolved'?show(g.middle):'<i class="back"></i>')+show(y))}`,
-    s=>`🪙 ${s.chips}${s.bet?` · bet ${s.bet}`:''}`,()=>'',a);
+  const cards=x==null?'<i class="back"></i><i class="back"></i>':show(x)+(g.middle!=null&&g.phase==='resolved'?show(g.middle):'<i class="back"></i>')+show(y);
+  feltTable(dealer(`<div class="row">${cards}</div>`),`<span class="chip">Pot ${g.pot||0}</span><br><b>${esc(g.msg||g.phase)}</b>`,
+    s=>`🪙 ${s.chips}`,s=>s.bet?`<span class="chip">${s.bet}</span>`:'',a);
 }
 function uiLucky9(){
-  const g=G,p=g.seats[g.you];
-  let a='';
+  const g=G,p=g.seats[g.you],mine=g.phase==='playing'&&g.turn===g.you;
+  let a;
   if(g.phase==='waiting')a=withBots();
-  if(g.phase==='playing'&&g.turn===g.you)a=btn('Hit',"emit('action','hit')")+btn('Stand',"emit('action','stand')");
-  if(g.phase==='results')a=[10,20,50,100].filter(n=>n<=p.chips).map(n=>btn((n===p.bet?'✓ ':'')+'Next bet '+n,`emit('bet',${n})`)).join('');
-  screen(esc(g.msg||g.phase),`<b>Banker cards${g.bankerScore!=null?` · ${g.bankerScore}`:''}</b>${row((g.bankerCards||[]).map(show).join(''))}`,
-    (s,i)=>`${i===g.banker?'Banker · ':''}🪙 ${s.chips}${s.score!=null?` · score ${s.score}`:''} ${esc(s.result||'')}`,
-    s=>row((s.cards||[]).map(show).join('')),a);
+  else if(g.phase==='results')a=[10,20,50,100].map(n=>off((n===p.bet?'✓ ':'')+'Next bet '+n,`emit('bet',${n})`,n<=p.chips)).join('');
+  else a=off('Hit',"emit('action','hit')",mine)+off('Stand',"emit('action','stand')",mine);
+  const bank=(g.bankerCards||[]).map(show).join('');
+  feltTable(`<div class="pl dealer"><div class="plate"><b>Banker cards${g.bankerScore!=null?' · '+g.bankerScore:''}</b></div><div class="row">${bank}</div></div>`,
+    `<b>${esc(g.msg||g.phase)}</b>`,(s,i)=>`${i===g.banker?'Banker · ':''}🪙 ${s.chips}`,
+    s=>`<div class="row">${(s.cards||[]).map(show).join('')}</div>${s.score!=null?`<span class="tag">${s.score}</span>`:''}`,a);
 }
 function uiUnggoy(){
-  const g=G,playing=g.phase==='playing',mine=playing&&g.turn===g.you,t=playing?g.seats[g.target]:null;
-  const a=playing?'':btn(g.phase==='results'?'Play again':'Start (bots fill empty seats)',"emit('start')");
-  const mid=mine?`<b>Tap one of ${esc(t.name)}’s cards</b>${row(Array.from({length:t.count},(_,i)=>`<button class="c" aria-label="Draw card ${i+1}" onclick="emit('draw',${i})"><i class="back" style="width:100%;height:100%;display:block;border:0"></i></button>`).join(''))}`:`<b>${playing?esc(g.seats[g.turn].name)+' is drawing':''}</b>`;
-  screen(esc(g.msg||g.phase),mid,s=>`${s.count} cards${s.unggoy?' · UNGGOY!':s.done?' · safe':''}`,
-    (s,i)=>s.hand&&s.hand.length?row(s.hand.map(show).join('')):i===g.you?'':backs(Math.min(s.count,8)),a);
+  const g=G,p=g.seats[g.you],playing=g.phase==='playing',mine=playing&&g.turn===g.you,t=playing?g.seats[g.target]:null;
+  const hand=p.hand||[];order=[...hand];
+  handCfg={arranged:next=>{p.hand=next;emit('arrange',next)}};picked.clear();
+  const mid=status(g.msg||g.phase)+(mine?`<b>Tap one of ${esc(t.name)}’s cards</b>${row(Array.from({length:t.count},(_,i)=>`<button class="c" aria-label="Draw card ${i+1}" onclick="emit('draw',${i})"><i class="back" style="width:100%;height:100%;display:block;border:0"></i></button>`).join(''))}`:playing?`<b>${esc(g.seats[g.turn].name)} is drawing…</b>`:'');
+  sideScreen(i=>{const s=g.seats[i];return who(i,`${s.count} cards${s.unggoy?' · UNGGOY!':s.done?' · safe':''}`,g.phase==='results'&&s.hand.length?row(s.hand.map(show).join('')):stackB(Math.min(s.count,9)),g.turn===i)},mid,
+    bar(playing?'':btn(g.phase==='results'?'Play again':'Start (bots fill empty seats)',"emit('start')"))+`<small>${hand.length?'Drag your cards to rearrange them.':''}</small>`+handRow(hand,conv));
 }
-let tgSel=new Set();
-function tgTap(c){tgSel.has(c)?tgSel.delete(c):tgSel.add(c);uiTongits()}
+const meld=cs=>{if(cs.length<3)return false;const r=cs.map(c=>c%13).sort((a,b)=>a-b);return r.every(v=>v===r[0])||(cs.every(c=>(c/13|0)===(cs[0]/13|0))&&r.every((v,i)=>!i||v===r[i-1]+1))};
+function tgMeld(){const set=[...picked];if(!meld(set))return alert('Pick 3 or more cards of one rank, or a run in one suit.');picked.clear();emit('meld',set)}
+function tgDiscard(){if(picked.size!==1)return alert('Select one card to discard.');emit('discard',[...picked][0]);picked.clear()}
+function tgSort(){order.sort((x,y)=>(x/13|0)-(y/13|0)||x%13-y%13);render()}
 function uiTongits(){
-  const g=G,p=g.seats[g.you],mine=g.phase==='playing'&&g.turn===g.you,hand=[...(p.hand||[])].sort((x,y)=>(x/13|0)-(y/13|0)||x%13-y%13);
-  for(const c of tgSel)if(!hand.includes(c))tgSel.delete(c);
-  let a='';
-  if(g.phase!=='playing')a=btn(g.phase==='results'?'Play again':'Start',"emit('start')");
-  else if(mine)a=btn('Draw stock',"emit('draw',false)")+(g.discard!=null?btn('Take discard',"emit('draw',true)"):'')+btn('Meld selected',"emit('meld',[...tgSel])")+btn('Discard selected',"tgSel.size===1?emit('discard',[...tgSel][0]):alert('Select one card to discard.')");
-  const cards=row(hand.map(c=>`<button class="c ${tgSel.has(c)?'sel':''}" onclick="tgTap(${c})">${art(conv(c))}</button>`).join(''));
-  screen(esc(g.msg||g.phase),`<b>Stock ${g.stock}</b>${row('<i class="back"></i>'+(g.discard!=null?show(g.discard):''))}`,
-    s=>`${s.count} cards${s.dead!=null?` · deadwood ${s.dead}`:''} ${esc(s.result||'')}`,
-    (s,i)=>(s.melds||[]).map(m=>row(m.map(show).join(''))).join('')+(i===g.you?cards:g.phase==='results'&&s.hand?row(s.hand.map(show).join('')):backs(Math.min(s.count,6))),a);
+  const g=G,p=g.seats[g.you],playing=g.phase==='playing',mine=playing&&g.turn===g.you;
+  const hand=arranged(p.hand||[]);handCfg={};for(const c of picked)if(!hand.includes(c))picked.delete(c);
+  const a=!playing?btn(g.phase==='results'?'Play again':'Start',"emit('start')")
+    :off('Draw stock',"emit('draw',false)",mine&&!g.drew)+off('Take discard',"emit('draw',true)",mine&&!g.drew&&g.discard!=null)+off('Meld',"tgMeld()",mine)+off('Discard',"tgDiscard()",mine&&g.drew)+btn('Sort','tgSort()');
+  const melds=s=>(s.melds||[]).map(m=>row(m.map(show).join(''))).join('');
+  sideScreen(i=>{const s=g.seats[i];return who(i,`${s.count} cards${s.dead!=null?' · deadwood '+s.dead:''} ${esc(s.result||'')}`,(g.phase==='results'&&s.hand.length?row(s.hand.map(show).join('')):stackB(Math.min(s.count,9)))+melds(s),g.turn===i)},
+    status(g.msg||g.phase)+`<b>Stock ${g.stock}${g.discard!=null?' · Discard pile':''}</b>${row('<i class="back" style="width:var(--cw);height:calc(var(--cw)*1.4)"></i>'+(g.discard!=null?show(g.discard):''))}`
+    +(p.melds?.length?`<small>Your melds</small>${melds(p)}`:'')+`<small>Your deadwood ${p.dead??'–'} ${esc(p.result||'')}</small>`,
+    bar(a)+handRow(hand,conv));
 }
 
-/* ---------- solitaire: tap a card, then tap where it goes ---------- */
+/* ---------- pusoy ---------- */
+function pusoy(){
+  const g=G,done=g.phase==='results';if(g.round!==round){round=g.round;rows=[[],[],[]];past=[];sel=new Set();order=[];picked.clear()}
+  const top=done?Math.max(...g.seats.map(x=>x.points)):0,editing=g.phase==='arranging'&&!g.mine&&!g.waiting;
+  const state=s=>done?(top>0&&s.points===top?'Winner':''):g.phase==='waiting'?'Waiting':s.ready?'Done':'Sorting';
+  const me_=g.seats[g.you],shown=g.waiting?null:done?me_.rows:g.mine||rows,sign=n=>(n>0?'+':'')+n;
+  const left=editing?arranged(g.hand.filter(c=>!rows.flat().includes(c))):[];
+  picked=sel;
+  handCfg={drop:(c,target)=>{const area=target?.closest('[data-row]');if(!area)return false;sel.clear();sel.add(c);place(+area.dataset.row);return true}};
+  const person=i=>{const s=g.seats[i];return who(i,`${s.host?'👑 ':''}Wins ${s.wins}, ${s.score} pts · <b>${state(s)}${done?' '+sign(s.points)+(s.special?' Special!':''):''}</b>`,
+    `<div class="three">${done?s.rows.map(h=>row(h.map(card).join(''))).join(''):g.phase==='arranging'?[3,5,5].map(stackB).join(''):''}</div>`,state(s)==='Winner')};
+  let mid=status(`Round ${g.round}${g.waiting?' · you join next round':''}`);
+  if(editing)mid+=ROWS.map((n,i)=>`<div class="area" data-row="${i}" onclick="place(${i})"><small>${n} ${rows[i].length}/${SIZE[i]}</small><div class="row">${rows[i].map(c=>`<button class="c ${sel.has(c)?'on':''}" onclick="event.stopPropagation();toggle(${c})" aria-label="${face(c)}">${art(c)}</button>`).join('')}</div></div>`).join('');
+  if(done&&me_.byRow)mid+=`<div class="score">${ROWS.map((n,i)=>`${n} <b>${sign(me_.byRow[i])}</b>`).join(' · ')} · Total <b>${sign(me_.points)}</b></div>`;
+  mid+=`<small>${esc(me_.name)} · Wins ${me_.wins}, ${me_.score} pts</small>`;
+  const a=editing?btn('Sort suit','sortHand(1)')+btn('Sort value','sortHand(0)')+btn('Auto','auto()')+btn('Undo','undo()')+btn('Return','place(-1)')+btn('Clear','arrangeTo([[],[],[]])')+(rows.flat().length===13?btn('Ready',"emit('submit',rows)"):'')
+    :(done||g.phase==='waiting')&&me_.host?btn(done?'Next round':'Start',"emit('deal')"):'';
+  const bottom=editing?(left.length?handRow(left,c=>c):''):shown&&g.phase!=='waiting'?`<div class="myrows">${shown.map(h=>row(h.map(card).join(''))).join('')}</div>`:'';
+  sideScreen(person,mid,bar(a)+bottom);
+}
+function sortHand(suit){order.sort((a,b)=>suit?(a&3)-(b&3)||val(a)-val(b):val(a)-val(b));render()}
+
+/* ---------- solitaire: drag a card, or tap it and then tap where it goes ---------- */
 let solSel=null;
 function solPick(col,idx){
   if(solSel&&col>=0&&solSel.col!==col){emit('move',{from:solSel,to:{pile:'tab',col}});solSel=null}
   else if(idx<0)solSel=null;
   else{const next=col<0?{pile:'waste'}:{pile:'tab',col,idx};solSel=JSON.stringify(next)===JSON.stringify(solSel)?null:next}
-  uiSolitaire();
+  render();
 }
-function solFound(i){
-  const b=G.seats[G.you].board,top=b.found[i];
-  if(solSel){emit('move',{from:solSel,to:{pile:'found',col:i}});solSel=null;uiSolitaire()}
-  else if(top==null)uiSolitaire();
+function solFound(i){if(solSel){emit('move',{from:solSel,to:{pile:'found',col:i}});solSel=null}render()}
+function solDown(e,col,idx){
+  const el=e.currentTarget,nodes=[el];
+  if(col>=0)for(let n=el.nextElementSibling;n;n=n.nextElementSibling)nodes.push(n);
+  drag(e,nodes,(x,y,target)=>{
+    const found=target?.closest('[data-found]'),column=target?.closest('[data-col]');
+    const from=col<0?{pile:'waste'}:{pile:'tab',col,idx};
+    solSel=null;
+    if(found)emit('move',{from,to:{pile:'found',col:+found.dataset.found}});
+    else if(column)emit('move',{from,to:{pile:'tab',col:+column.dataset.col}});
+    render();
+  },()=>solPick(col,idx));
 }
 function uiSolitaire(){
   const g=G,p=g.seats[g.you],b=p.board,racing=g.phase==='racing';
-  let mid='<b>Tap Start to deal.</b>';
+  let mid='<p><b>Tap Start to deal.</b></p>';
   if(g.phase!=='waiting'){
     const sel=(col,idx)=>solSel&&(col<0?solSel.pile==='waste':solSel.col===col&&solSel.idx===idx)?'sel':'';
+    const cardBtn=(c,col,idx)=>`<button class="c ${sel(col,idx)}" data-drag onpointerdown="solDown(event,${col},${idx})" onkeydown="if(event.key==='Enter')solPick(${col},${idx})">${art(conv(c))}</button>`;
     const stock=`<button class="slot" onclick="solSel=null;emit('draw')" aria-label="Draw or recycle">${b.stock?'▼':'↻'}</button>`;
-    const waste=b.waste!=null?`<button class="c ${sel(-1)}" onclick="solPick(-1,0)">${art(conv(b.waste))}</button>`:'<span class="slot"></span>';
-    const found=b.found.map((f,i)=>f!=null?`<button class="c" onclick="solFound(${i})">${art(conv(f))}</button>`:`<button class="slot" onclick="solFound(${i})">${'♠♥♦♣'[i]}</button>`).join('');
-    const cols=b.tab.map((col,ci)=>`<div class="col">${col.cards.map((c,j)=>c<0||j<col.up?'<i class="back"></i>':`<button class="c ${sel(ci,j)}" onclick="solPick(${ci},${j})">${art(conv(c))}</button>`).join('')||`<button class="slot" onclick="solPick(${ci},-1)"></button>`}</div>`).join('');
-    mid=`<div class="sol">${row(stock+waste+'<span style="width:20px"></span>'+found)}<div class="row" style="align-items:flex-start;flex-wrap:nowrap">${cols}</div></div>`;
+    const found=b.found.map((f,i)=>`<button class="${f!=null?'c':'slot'}" data-found="${i}" onclick="solFound(${i})">${f!=null?art(conv(f)):'♠♥♦♣'[i]}</button>`).join('');
+    const cols=b.tab.map((col,ci)=>`<div class="col" data-col="${ci}">${col.cards.map((c,j)=>c<0||j<col.up?'<i class="back"></i>':cardBtn(c,ci,j)).join('')||`<button class="slot" aria-label="Empty column" onclick="solPick(${ci},-1)"></button>`}</div>`).join('');
+    mid=`<div class="line">${stock}${b.waste!=null?cardBtn(b.waste,-1,0):'<span class="slot"></span>'}<span class="slot" style="visibility:hidden"></span>${found}</div><p></p><div class="line">${cols}</div>`;
   }
-  screen(esc(g.winner?g.winner+' finished first!':g.msg||g.phase),mid,s=>`${s.moves||0} moves${s.done?' · done':''}`,()=>'',racing?'':btn(g.phase==='results'?'Play again':'Start',"emit('start')"));
+  const rivals=g.seats.map((s,i)=>`${esc(s.name)} ${s.moves||0} moves${s.done?' ✓':''}`).join(' · ');
+  app.innerHTML=`${roomPill()}<div class="solo"><p><b>${esc(g.winner?g.winner+' finished first!':g.msg||g.phase)}</b><br><small>${rivals}</small></p>${mid}${bar(racing?'':btn(g.phase==='results'?'Play again':'Start',"emit('start')"))}</div>`;
 }
-// Solitaire needs the whole width for seven columns on a phone.
-document.head.insertAdjacentHTML('beforeend','<style>@media(max-width:600px){.col{min-width:0}.fs .sol{--cw:10.5vw;gap:8px}.sol .row{gap:2px}}</style>');
 
 /* ---------- chess and checkers ---------- */
 let boardSel=null;
