@@ -29,9 +29,8 @@ const web = http.createServer((q, r) => {
     r.end(JSON.stringify(o));
   };
   if (url === '/healthz') return json({ ok: true });
-  if (url === '/rooms') return json({ n: new Set(codes().flat()).size }); // a count only, never the codes
+  if (url === '/rooms') return json({ n: new Set(codes().flat()).size });
   if (url === '/find') {
-    // which game is this room code playing?
     const code = (new URLSearchParams(query).get('code') || '').toUpperCase();
     const i = codes().findIndex((list) => list.includes(code));
     return json({ game: i < 0 ? null : i === 0 ? 'bj' : others[i - 1].name });
@@ -61,7 +60,7 @@ const io = new Server(web, { maxHttpBufferSize: 5e4 });
 const START = 1000;
 const BETS = [10, 50, 100];
 const bot = (i) => ({ name: 'Bot ' + (i + 1), av: '🤖', bot: true, chips: START, hands: [] });
-const points = (c) => (c % 13 === 0 ? 11 : Math.min((c % 13) + 1, 10)); // c%13: 0 is Ace
+const points = (c) => (c % 13 === 0 ? 11 : Math.min((c % 13) + 1, 10));
 function total(c) {
   let t = 0, a = 0;
   for (const x of c) {
@@ -227,7 +226,7 @@ function act(t, i, move) {
 }
 
 function finish(t) {
-  if (t.phase !== 'playing') return; // guarantees one payout per round
+  if (t.phase !== 'playing') return;
   t.phase = 'results';
   t.turn = null;
   t.ended = Date.now();
@@ -336,10 +335,19 @@ io.on('connection', (sock) => {
   });
 });
 
-others = ['poker', 'pusoy', 'inbetween', 'lucky9', 'unggoy', 'tongits', 'solitaire', 'chess', 'checkers'].map((name) => ({
-  name,
-  codes: require('./' + name)(io),
-}));
+const GAME_MODULES = ['poker', 'pusoy', 'inbetween', 'lucky9', 'unggoy', 'tongits', 'solitaire', 'chess', 'checkers'];
+
+others = GAME_MODULES.map((name) => {
+  const mod = require('./' + name);
+  if (typeof mod === 'function') {
+    return { name, codes: mod(io) };
+  }
+  if (mod && typeof mod.codes === 'function') {
+    return { name, codes: mod.codes };
+  }
+  console.warn(`[server] ${name}.js does not export a function; using empty room codes fallback`);
+  return { name, codes: () => [] };
+});
 
 for (const n of ['/', '/poker', '/pusoy', '/inbetween', '/lucky9', '/unggoy', '/tongits', '/solitaire', '/chess', '/checkers']) {
   const nsp = io.of(n);

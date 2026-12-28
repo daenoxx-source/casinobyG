@@ -3,15 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Casino Lobby — Table Client</title>
+  <title>Casino ni G — Table Client</title>
   <style>
     :root, [data-felt="green"] { --felt: #17694a; --edge: #0a2a1e; --rail: #4a2a14; }
     [data-felt="burgundy"] { --felt: #6d1430; --edge: #24040e; --rail: #5e3d1e; }
     [data-felt="midnight"] { --felt: #1d3d6e; --edge: #0a162b; --rail: #324a6e; }
-    body {
-      margin: 0; min-height: 100vh; color: #fbf6e9; font-family: system-ui, sans-serif;
-      background: radial-gradient(ellipse at 50% 35%, var(--felt), var(--edge));
-    }
+    body { margin: 0; min-height: 100vh; color: #fbf6e9; font-family: system-ui, sans-serif; background: radial-gradient(ellipse at 50% 35%, var(--felt), var(--edge)); }
     .topbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px; border-bottom: 1px solid rgba(216,183,106,.35); }
     .table { margin: 16px auto; max-width: 980px; border: 8px solid var(--rail); border-radius: 24px; padding: 18px; background: rgba(0,0,0,.22); }
     .card { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 90px; border-radius: 10px; background: #fbf6e9; color: #14110f; font-weight: 700; transform: translate3d(0,0,0) rotate(var(--rot, 0deg)); transition: transform 180ms ease; will-change: transform; }
@@ -41,7 +38,6 @@
     <span id="pusoyClock">05:00</span>
     <button id="nextBtn" data-next disabled>Start / Next Round</button>
   </header>
-
   <main class="table" id="table">
     <div class="tongits-grid">
       <div class="seat" id="seatLeft">Player 2<div class="melds"></div></div>
@@ -53,89 +49,51 @@
     </div>
     <div id="dragGhost" style="position:fixed;left:0;top:0;pointer-events:none;display:none;transform:translate3d(0,0,0);will-change:transform;"></div>
   </main>
-
+  <script src="/socket.io/socket.io.js"></script>
   <script>
     const HOLD_MS = 3000;
-    let overAt = 0;
-    let gameKind = "tongits"; // 'chess' | 'solitaire' skip waterfall shuffle
-    let pusoyDeadline = Date.now() + 300000;
-    let pusoyAutoSubmitted = false;
-    let tongitsLeft = 30;
-
-    document.getElementById("feltSelect").addEventListener("change", e => {
-      document.documentElement.dataset.felt = e.target.value;
-    });
-
+    let overAt = 0, gameKind = "tongits", pusoyDeadline = Date.now() + 300000, pusoyAutoSubmitted = false, tongitsLeft = 30;
+    const socket = typeof io === "function" ? io() : null;
+    document.getElementById("feltSelect").addEventListener("change", e => { document.documentElement.dataset.felt = e.target.value; });
     function triggerWaterfall(count = 10) {
-      const stage = document.getElementById("shuffleStage");
-      stage.innerHTML = "";
+      const stage = document.getElementById("shuffleStage"); stage.innerHTML = "";
       if (gameKind === "chess" || gameKind === "solitaire") return;
       for (let i = 0; i < count; i++) {
-        const el = document.createElement("span");
-        el.className = "card waterfall";
-        el.style.setProperty("--i", i);
-        el.style.setProperty("--rot", `${((i % 5) - 2) * 1.5}deg`);
-        el.textContent = "🂠";
+        const el = document.createElement("span"); el.className = "card waterfall";
+        el.style.setProperty("--i", i); el.style.setProperty("--rot", `${((i % 5) - 2) * 1.5}deg`); el.textContent = "🂠";
         stage.appendChild(el);
       }
       setTimeout(() => { stage.innerHTML = ""; }, 700);
     }
-
     function setDiscardCard(label, seed = 1) {
       const rot = ((seed * 37) % 5) - 2;
-      document.getElementById("discardStage").innerHTML =
-        `<span class="card" style="--rot:${rot}deg">${label}</span>`;
+      document.getElementById("discardStage").innerHTML = `<span class="card" style="--rot:${rot}deg">${label}</span>`;
     }
-
-    // rAF GPU drag helper for Solitaire
     const ghost = document.getElementById("dragGhost");
     let rafId = 0, pendingX = 0, pendingY = 0;
     window.addEventListener("pointermove", e => {
       if (ghost.style.display === "none") return;
       pendingX = e.clientX; pendingY = e.clientY;
-      if (!rafId) {
-        rafId = requestAnimationFrame(() => {
-          ghost.style.transform = `translate3d(${pendingX - 32}px, ${pendingY - 45}px, 0)`;
-          rafId = 0;
-        });
-      }
+      if (!rafId) rafId = requestAnimationFrame(() => { ghost.style.transform = `translate3d(${pendingX - 32}px, ${pendingY - 45}px, 0)`; rafId = 0; });
     });
-    window.addEventListener("pointerup", () => {
-      ghost.style.display = "none";
-      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-    });
-
+    window.addEventListener("pointerup", () => { ghost.style.display = "none"; if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } });
     const nextBtn = document.getElementById("nextBtn");
-    function markRoundOver(pulse = false) {
-      overAt = Date.now();
-      nextBtn.disabled = true;
-      const tbl = document.getElementById("table");
-      tbl.classList.toggle("win-pulse", pulse);
-    }
     nextBtn.addEventListener("click", () => {
       if (Date.now() - overAt < HOLD_MS) return;
-      pusoyDeadline = Date.now() + 300000;
-      pusoyAutoSubmitted = false;
-      nextBtn.disabled = true;
+      pusoyDeadline = Date.now() + 300000; pusoyAutoSubmitted = false; nextBtn.disabled = true;
+      if (socket) socket.emit("nextRound");
       triggerWaterfall();
     });
-
     setInterval(() => {
       if (overAt && Date.now() - overAt >= HOLD_MS) nextBtn.disabled = false;
       const rem = Math.max(0, Math.floor((pusoyDeadline - Date.now()) / 1000));
-      const mm = String(Math.floor(rem / 60)).padStart(2, "0");
-      const ss = String(rem % 60).padStart(2, "0");
-      document.getElementById("pusoyClock").textContent = `${mm}:${ss}`;
-      if (rem === 0 && !pusoyAutoSubmitted) {
-        pusoyAutoSubmitted = true;
-        window.dispatchEvent(new CustomEvent("pusoy:autosubmit"));
-      }
+      document.getElementById("pusoyClock").textContent = `${String(Math.floor(rem / 60)).padStart(2, "0")}:${String(rem % 60).padStart(2, "0")}`;
+      if (rem === 0 && !pusoyAutoSubmitted) { pusoyAutoSubmitted = true; window.dispatchEvent(new CustomEvent("pusoy:autosubmit")); }
       tongitsLeft = Math.max(0, tongitsLeft - 1);
       const selSec = Number(document.getElementById("tongitsTimer").value) || 30;
       if (tongitsLeft === 0) tongitsLeft = selSec;
       document.getElementById("tongitsClock").textContent = `${tongitsLeft}s`;
     }, 1000);
-
     setDiscardCard("A♠", 3);
     triggerWaterfall(8);
   </script>
