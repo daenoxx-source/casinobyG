@@ -148,8 +148,8 @@ io.on('connection',sock=>{
     if(t.phase==='playing'&&t.turn.s===t.seats.indexOf(me))advance(t);
   });
 });
-others=['poker','pusoy','inbetween','lucky9','unggoy','tongits','solitaire','chess','checkers'].map(name=>({name,codes:require('./'+name)(io)}));
-for(const n of ['/','/poker','/pusoy','/inbetween','/lucky9','/unggoy','/tongits','/solitaire','/chess','/checkers']){const nsp=io.of(n);nsp.on('connection',sock=>{
+others=['poker','pusoy','inbetween','lucky9','unggoy','tongits','solitaire','chess','checkers','unonomercy'].map(name=>({name,codes:require('./'+name)(io)}));
+for(const n of ['/','/poker','/pusoy','/inbetween','/lucky9','/unggoy','/tongits','/solitaire','/chess','/checkers','/unonomercy']){const nsp=io.of(n);nsp.on('connection',sock=>{
   let room,name,last=0,lastSay=0;
   sock.on('join',m=>{if(room||!m)return;room=String(m.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);name=String(m.name||'Player').slice(0,12);sock.join(room)});
   sock.on('react',e=>{if(room&&['😀','😂','😍','😯','😎','👍','👏','🎉','🔥','🤔','😮','🤝'].includes(e)&&Date.now()-last>800){last=Date.now();nsp.to(room).emit('react',e,name)}});
