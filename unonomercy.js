@@ -167,6 +167,7 @@ module.exports = io => {
     t.winner = winIdx;
     t.winReason = reason;
     const w = t.seats[winIdx];
+    w.wins = (w.wins || 0) + 1;
     const msg = reason === 'mercy'
       ? `${w.name} is the LAST PLAYER STANDING!`
       : `${w.name} emptied their hand and wins!`;
@@ -238,6 +239,7 @@ module.exports = io => {
           count: s.hand.length,
           eliminated: !!s.eliminated,
           koCards: s.koCards || 0,
+          wins: s.wins || 0,
           saidUno: !!s.saidUno,
           connected: !!s.id || !!s.bot
         }))
@@ -305,6 +307,9 @@ module.exports = io => {
     const legal = s.hand.filter(c => canPlay(c, top, t.activeColor, t.stack, t.stackTopValue));
 
     if (t.stack > 0) {
+      if (isTimeout) {
+        return takePenaltyStack(t, seatIdx, true);
+      }
       if (legal.length) {
         // Stack lowest qualifying draw card to save huge wilds when possible
         legal.sort((a, b) => a.drawValue - b.drawValue);
@@ -313,8 +318,20 @@ module.exports = io => {
         if (s.hand.length === 2 && (s.bot ? randomInt(100) < 88 : false)) s.saidUno = true;
         return executePlay(t, seatIdx, chosen.id, color, null);
       }
-      if (isTimeout) addLog(t, `${s.name} timed out — forced to draw +${t.stack}!`, 'warn');
-      return takePenaltyStack(t, seatIdx);
+      return takePenaltyStack(t, seatIdx, false);
+    }
+
+    if (isTimeout) {
+      const c = drawOne(t);
+      if (c) s.hand.push(c);
+      if (s.hand.length > 1) s.saidUno = false;
+      addLog(t, `TIME'S UP! ${s.name} didn't discard in time (+1 card).`, 'warn');
+      const ko = checkMercy(t, seatIdx);
+      if (!ko) {
+        pushBanner(t, 'timeout', `TIME'S UP! ${s.name.toUpperCase()}`, `No card discarded — +1 penalty card`, seatIdx);
+      }
+      if (checkVictory(t)) return;
+      return advanceTurn(t, 1);
     }
 
     if (legal.length) {
@@ -335,15 +352,15 @@ module.exports = io => {
       return executePlay(t, seatIdx, chosen.id, color, swapTarget);
     }
 
-    if (isTimeout) addLog(t, `${s.name} timed out — drawing until playable.`, 'warn');
     drawUntilPlayable(t, seatIdx, true);
   }
 
-  function takePenaltyStack(t, seatIdx) {
+  function takePenaltyStack(t, seatIdx, isTimeout = false) {
     const s = t.seats[seatIdx];
-    const amount = t.stack;
+    const stackAmt = t.stack;
+    const total = stackAmt + (isTimeout ? 1 : 0);
     let drawn = 0;
-    for (let i = 0; i < amount; i++) {
+    for (let i = 0; i < total; i++) {
       const c = drawOne(t);
       if (!c) break;
       s.hand.push(c);
@@ -353,11 +370,16 @@ module.exports = io => {
     if (s.hand.length > 1) s.saidUno = false;
     t.stack = 0;
     t.stackTopValue = 0;
-    addLog(t, `${s.name} drew ${drawn} penalty cards (now ${s.hand.length}/${MERCY_LIMIT}).`, 'warn');
-    if (checkMercy(t, seatIdx)) {
-      if (checkVictory(t)) return;
-      return advanceTurn(t, 1);
+    if (isTimeout) {
+      addLog(t, `TIME'S UP! ${s.name} drew ${drawn} cards (+${stackAmt} stack, +1 timeout) — now ${s.hand.length}/${MERCY_LIMIT}.`, 'warn');
+    } else {
+      addLog(t, `${s.name} drew ${drawn} penalty cards (now ${s.hand.length}/${MERCY_LIMIT}).`, 'warn');
     }
+    const ko = checkMercy(t, seatIdx);
+    if (!ko && isTimeout) {
+      pushBanner(t, 'timeout', `TIME'S UP! ${s.name.toUpperCase()}`, `No card discarded — drew +${drawn} (+${stackAmt} stack, +1 timeout)`, seatIdx);
+    }
+    if (ko && checkVictory(t)) return;
     advanceTurn(t, 1);
   }
 
@@ -570,6 +592,7 @@ module.exports = io => {
       hand: [],
       eliminated: false,
       koCards: 0,
+      wins: 0,
       saidUno: false
     };
   }
@@ -691,6 +714,7 @@ module.exports = io => {
           hand: [],
           eliminated: false,
           koCards: 0,
+          wins: 0,
           saidUno: false
         };
         const botIdx = table.seats.findIndex(x => x.bot);
