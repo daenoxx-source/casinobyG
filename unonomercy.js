@@ -202,9 +202,6 @@ module.exports = io => {
         ? me.hand.filter(c => canPlay(c, top, t.activeColor, t.stack, t.stackTopValue)).map(c => c.id)
         : [];
       const pendingForMe = myTurn && t.pending ? t.pending : null;
-      const catchable = t.phase === 'playing'
-        ? t.seats.map((s, idx) => (!s.eliminated && idx !== you && s.hand.length === 1 && !s.saidUno ? idx : -1)).filter(x => x >= 0)
-        : [];
       nsp.to(me.id).emit('state', {
         code: t.code,
         round: t.round,
@@ -231,7 +228,6 @@ module.exports = io => {
         log: t.log.slice(-24),
         playableIds,
         pending: pendingForMe,
-        catchable,
         hand: me.hand,
         seats: t.seats.map((s, i) => ({
           seatNum: i + 1,
@@ -281,7 +277,7 @@ module.exports = io => {
     t.turnDeadline = Date.now() + secs * 1000;
     t.turnTimer = setTimeout(() => autoResolveTurn(t, t.turn, true), secs * 1000);
     if (s.bot || !s.id) {
-      t.botTimer = setTimeout(() => autoResolveTurn(t, t.turn, false), 650 + randomInt(650));
+      t.botTimer = setTimeout(() => autoResolveTurn(t, t.turn, false), 1100 + randomInt(700));
     }
   }
 
@@ -781,26 +777,64 @@ module.exports = io => {
       if (!t || t.phase !== 'playing' || idx < 0) return;
       const s = t.seats[idx];
       if (s.eliminated) return;
-      if (s.hand.length <= 2) {
-        s.saidUno = true;
-        addLog(t, `${s.name} called UNO!`, 'uno');
-        pushBanner(t, 'uno', 'UNO!', `${s.name} is down to ${s.hand.length} card${s.hand.length === 1 ? '' : 's'}!`, idx);
-        send(t);
+      if (s.hand.length === 1) {
+        if (!s.saidUno) {
+          s.saidUno = true;
+          addLog(t, `${s.name} called UNO ✓`, 'uno');
+          send(t);
+        }
+        return;
+      }
+      // Anti-UNO / False UNO spam penalty when holding 2 or more cards
+      if (s.hand.length >= 2) {
+        const held = s.hand.length;
+        for (let i = 0; i < 2; i++) {
+          const c = drawOne(t);
+          if (c) s.hand.push(c);
+        }
+        s.saidUno = false;
+        addLog(t, `FALSE UNO! ${s.name} pressed UNO with ${held} cards (+2 cards).`, 'warn');
+        const ko = checkMercy(t, idx);
+        if (!ko) {
+          pushBanner(t, 'ko', `FALSE UNO! ${s.name.toUpperCase()}`, `Had ${held} cards — +2 penalty cards!`, idx);
+        }
+        if (!checkVictory(t)) send(t);
       }
     });
 
     sock.on('catchUno', targetIdx => {
       const idx = myIdx();
-      const target = t?.seats[Number(targetIdx)];
-      if (!t || t.phase !== 'playing' || idx < 0 || !target || target.eliminated) return;
-      if (Number(targetIdx) === idx || target.hand.length !== 1 || target.saidUno) return;
-      for (let i = 0; i < 2; i++) {
-        const c = drawOne(t);
-        if (c) target.hand.push(c);
+      const targetNum = Number(targetIdx);
+      const caller = t?.seats[idx];
+      const target = t?.seats[targetNum];
+      if (!t || t.phase !== 'playing' || idx < 0 || !caller || caller.eliminated || !target || target.eliminated) return;
+      if (targetNum === idx) return;
+
+      // Valid silent catch: opponent holds 1 card and hasn't pressed UNO!
+      if (!target.eliminated && target.hand.length === 1 && !target.saidUno) {
+        for (let i = 0; i < 2; i++) {
+          const c = drawOne(t);
+          if (c) target.hand.push(c);
+        }
+        target.saidUno = false;
+        addLog(t, `CAUGHT! ${target.name} didn't call UNO (+2 cards) — caught by ${caller.name}.`, 'warn');
+        const ko = checkMercy(t, targetNum);
+        if (!ko) {
+          pushBanner(t, 'ko', `CAUGHT! ${target.name.toUpperCase()} DIDN'T CALL UNO`, `(+2 CARDS) — Caught by ${caller.name}`, targetNum);
+        }
+        if (!checkVictory(t)) send(t);
+        return;
       }
-      target.saidUno = false;
-      addLog(t, `${t.seats[idx].name} caught ${target.name} without UNO! (+2 cards)`, 'warn');
-      checkMercy(t, Number(targetIdx));
+
+      // False callout protection: target is safe (already called UNO, 2+ cards, or out) -> caller draws 1 card
+      const c = drawOne(t);
+      if (c) caller.hand.push(c);
+      if (caller.hand.length > 1) caller.saidUno = false;
+      addLog(t, `FALSE CALLOUT! ${caller.name} clicked ${target.name} (+1 card).`, 'warn');
+      const ko = checkMercy(t, idx);
+      if (!ko) {
+        pushBanner(t, 'ko', `FALSE CALLOUT! ${caller.name.toUpperCase()}`, `${target.name} is safe — +1 penalty card!`, idx);
+      }
       if (!checkVictory(t)) send(t);
     });
 

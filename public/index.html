@@ -121,7 +121,10 @@ body.lobby main{max-width:none;width:100%;margin:0;padding:0;border:0;outline:0;
 .join input{flex:1;min-width:0;margin:0;border-radius:14px;border:3px solid #c9a227;background:#0007;font:800 1.7rem Nunito,system-ui,sans-serif;letter-spacing:.2em;padding:14px 16px;text-transform:uppercase}
 .join input::placeholder{letter-spacing:.02em;text-transform:none;font-weight:600;font-size:1.15rem}
 .join button{border-radius:14px;font-size:1.3rem;padding:0 34px}
-.games{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.8vw,26px);width:min(100%,1400px)}
+.games{display:flex;flex-direction:column;align-items:center;gap:clamp(12px,1.6vw,22px);width:min(100%,1440px)}
+.games-row{display:grid;gap:clamp(10px,1.4vw,20px);width:100%}
+.games-row.top{grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,1240px)}
+.games-row.bot{grid-template-columns:repeat(6,minmax(0,1fr));width:100%}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:clamp(170px,30dvh,290px);padding:16px 8px;border-radius:22px;border:5px solid #c9a227;outline:1px solid #f3dc9a88;outline-offset:-12px;background:radial-gradient(circle at 50% 28%,#5a4030,#21150e 75%);color:#f5e6c8;box-shadow:0 12px 28px #000a;transition:transform .18s,box-shadow .18s,border-color .18s,background-color .18s}
 .tile:hover,.tile:focus-visible{transform:translateY(-12px) scale(1.06);border-color:#ffe58f;box-shadow:0 0 0 4px #ffd96666,0 0 38px 8px #e8b83099,0 22px 36px #000c;filter:brightness(1.18);z-index:2}
 .tile:active{transform:scale(.98)}
@@ -130,7 +133,8 @@ body.lobby main{max-width:none;width:100%;margin:0;padding:0;border:0;outline:0;
 .tile .mini.r{color:#c4122f}
 .tile .art svg{width:.95em;height:.95em}.tile .disc{width:clamp(36px,3.8vw,56px);height:clamp(36px,3.8vw,56px)}
 .tile b{font:700 clamp(14px,1.7vw,21px) 'Playfair Display',Georgia,serif;background:linear-gradient(#7a222c,#4a1018);border:2px solid #c9a227;border-radius:9px;padding:6px 8px;width:88%;box-sizing:border-box}
-@media(max-width:760px){.lb-hud{grid-template-columns:1fr 1fr}.lb-mid{grid-column:1/-1;order:3}.games{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{min-height:150px}.lb-meta{display:none}.join input{font-size:1.3rem}.join button{padding:0 20px}}
+@media(max-width:980px){.games-row.top,.games-row.bot{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}}
+@media(max-width:760px){.lb-hud{grid-template-columns:1fr 1fr}.lb-mid{grid-column:1/-1;order:3}.games-row.top,.games-row.bot{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.tile{min-height:150px}.lb-meta{display:none}.join input{font-size:1.3rem}.join button{padding:0 20px}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
 
 /* ===== Full-screen card tables ===== */
@@ -400,7 +404,7 @@ body:not(.lobby) main>.side.unggoy .arena{padding:12px 16px}
 .join{width:min(100%,560px)}
 .join input{font-size:1.35rem;padding:11px 16px;border-width:2px;border-radius:12px}
 .join button{font-size:1.1rem;padding:0 26px;border-radius:12px}
-.games{gap:clamp(12px,1.6vw,22px);width:min(100%,1360px)}
+.games{gap:clamp(12px,1.6vw,22px);width:min(100%,1440px)}
 .games .tile{
   position:relative;overflow:hidden;
   min-height:clamp(168px,26dvh,242px);padding:18px 12px 16px;gap:14px;
@@ -582,202 +586,199 @@ button[data-next]:disabled{box-shadow:none}
 .sq-board button{transition:background-color .14s ease,box-shadow .14s ease}
 .sq-board svg,.disc{transition:transform .16s cubic-bezier(.16,1,.3,1)}
 
-/* ===== UNO No Mercy by G (6-14 player stadium HUD) ===== */
+/* ===== UNO No Mercy by G (6-14 player HUD prototype integrated) ===== */
 .tile[data-game="unonomercy"]{--t-hi:#2a1638;--t-lo:#0b0f19;border-color:#f59e0b}
 .tile[data-game="unonomercy"] .art .nmc{display:inline-flex;align-items:center;justify-content:center;width:clamp(34px,3.8vw,48px);height:clamp(50px,5.4vw,68px);border-radius:8px;border:2px solid #fff;font:900 clamp(12px,1.25vw,16px) Nunito,sans-serif;color:#fff;box-shadow:0 6px 14px #000b;margin:0 -8px;transform:rotate(var(--r,0deg))}
-.tile[data-game="unonomercy"] .art .nmc.r{background:linear-gradient(155deg,#ef4444,#991b1b)}
-.tile[data-game="unonomercy"] .art .nmc.w{background:conic-gradient(#ef4444 0 90deg,#3b82f6 90deg 180deg,#22c55e 180deg 270deg,#eab308 270deg);color:#fff;text-shadow:0 2px 6px #000}
-.tile[data-game="unonomercy"] .art .nmc.b{background:linear-gradient(155deg,#3b82f6,#1e3a8a)}
+.tile[data-game="unonomercy"] .art .nmc.r{background:linear-gradient(145deg,#ff4b6b,#c81e3a)}
+.tile[data-game="unonomercy"] .art .nmc.w{background:conic-gradient(from 45deg,#ff3b5c 0deg 90deg,#0096ff 90deg 180deg,#ffd166 180deg 270deg,#2ee59d 270deg 360deg);color:#fff;text-shadow:0 2px 6px #000}
+.tile[data-game="unonomercy"] .art .nmc.b{background:linear-gradient(145deg,#2596ff,#0353a4)}
 
-body.uno-mode{margin:0;width:100vw;height:100dvh;overflow:hidden;background:#0b0f19!important}
+body.uno-mode{margin:0;width:100vw;height:100dvh;overflow:hidden;background:#080b12!important}
 body.uno-mode>#back,body.uno-mode .emo,body.uno-mode .quick-chat{display:none!important}
 body.uno-mode main{max-width:none!important;width:100vw!important;height:100dvh!important;padding:0!important;margin:0!important;overflow:hidden!important;display:block!important}
 
-.uno-root{position:relative;width:100vw;height:100dvh;overflow:hidden;background:radial-gradient(ellipse 80% 70% at 50% 48%,#141c2e 0%,#0b0f19 72%,#06080f 100%);color:#f1f5f9;font-family:Nunito,system-ui,sans-serif;user-select:none}
-.uno-root.theme-emerald{background:radial-gradient(ellipse 80% 70% at 50% 48%,#0f362c 0%,#071b16 72%,#040e0b 100%)}
+.uno-root{--uno-bg:#080b12;--uno-table:radial-gradient(ellipse at center,#18233a 0%,#0d1322 72%,#080c16 100%);--uno-rail:#283655;--neon-blue:#00d2ff;--neon-red:#ff3b5c;--neon-green:#2ee59d;--neon-yellow:#ffd166;--uno-gold:#f59e0b;--uno-panel:rgba(13,19,34,.9);position:relative;width:100vw;height:100dvh;overflow:hidden;background:var(--uno-bg);color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Nunito,sans-serif;user-select:none;display:flex;flex-direction:column}
+.uno-root.theme-emerald{--uno-table:radial-gradient(ellipse at center,#134b3c 0%,#0b2f26 72%,#061a15 100%);--uno-rail:#442b19}
 
-/* Layer 2: Top Utility Bar (48px) */
-.uno-topbar{position:absolute;top:0;left:0;right:0;height:48px;z-index:25;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 12px;background:linear-gradient(180deg,rgba(15,23,42,.95),rgba(11,15,25,.82));border-bottom:1px solid rgba(148,163,184,.25);box-shadow:0 4px 20px rgba(0,0,0,.5)}
-.uno-top-left{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.06em;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.uno-room-tag{color:#f8fafc;background:rgba(30,41,59,.9);border:1px solid rgba(148,163,184,.35);padding:3px 10px;border-radius:6px}
-.uno-mode-tag{color:#fbbf24;font-size:11px;letter-spacing:.08em}
-.uno-top-mid{display:flex;align-items:center;gap:8px;justify-content:center}
-.uno-clock{background:rgba(15,23,42,.95);border:1px solid rgba(148,163,184,.35);border-radius:8px;padding:4px 14px;font-weight:900;font-size:14px;letter-spacing:.08em;color:#f8fafc;font-variant-numeric:tabular-nums}
-.uno-turn-pill{background:linear-gradient(90deg,#f59e0b,#d97706);color:#0f172a;font-size:11px;font-weight:900;letter-spacing:.06em;padding:4px 11px;border-radius:999px;white-space:nowrap;text-transform:uppercase;box-shadow:0 0 12px rgba(245,158,11,.45)}
-.uno-top-right{display:flex;align-items:center;gap:6px;justify-content:flex-end}
-.uno-icon-btn{width:34px;height:34px;padding:0!important;margin:0!important;border-radius:8px!important;border:1px solid rgba(148,163,184,.35)!important;background:rgba(30,41,59,.88)!important;color:#e2e8f0!important;font-size:15px!important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s,border-color .12s,background .12s}
-.uno-icon-btn:hover{border-color:#fbbf24!important;background:rgba(51,65,85,.95)!important;transform:translateY(-1px)}
+/* Top Utility Bar (48px) */
+.uno-topbar{flex:none;height:48px;z-index:30;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 18px;background:rgba(10,14,24,.95);border-bottom:1px solid #1e293b}
+.uno-top-left{display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden}
+.uno-badge{background:#1e293b;border:1px solid #334155;padding:4px 10px;border-radius:6px;font-size:12px;font-weight:700;letter-spacing:.5px;color:#f1f5f9}
+.uno-badge.danger{background:rgba(255,59,92,.15);border-color:var(--neon-red);color:#ff8095}
+.uno-turn-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(245,158,11,.18);border:1px solid var(--uno-gold);color:#fcd34d;padding:5px 14px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.uno-top-right{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.uno-btn-sm{background:#1e293b!important;color:#e2e8f0!important;border:1px solid #475569!important;padding:5px 10px!important;margin:0!important;border-radius:6px!important;font-size:12px!important;font-weight:700!important;cursor:pointer;transition:background .15s,border-color .15s}
+.uno-btn-sm:hover{background:#334155!important;border-color:var(--uno-gold)!important}
 
-/* Layer 0 & 1: Table Stadium Rail & Animated SVG Flow Track */
-.uno-arena{position:absolute;top:48px;left:0;right:0;bottom:0;overflow:hidden}
-.uno-rail{position:absolute;inset:clamp(54px,8.5vh,78px) clamp(86px,11.5vw,152px) clamp(118px,19vh,164px);border-radius:999px;background:radial-gradient(ellipse at 50% 42%,#192338 0%,#0f1626 65%,#0a0e18 100%);border:clamp(7px,1vw,12px) solid #273144;box-shadow:inset 0 0 0 2px rgba(148,163,184,.2),inset 0 18px 60px rgba(0,0,0,.78),0 20px 55px rgba(0,0,0,.85)}
-.theme-emerald .uno-rail{background:radial-gradient(ellipse at 50% 42%,#134b3c 0%,#0b2f26 65%,#061a15 100%);border-color:#442b19}
-.uno-flow-svg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none;overflow:visible}
-.uno-flow-path{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:14 14;animation:unoFlowDash 1.4s linear infinite;filter:drop-shadow(0 0 7px rgba(56,189,248,.65))}
-.uno-flow-path.rev{animation-direction:reverse;filter:drop-shadow(0 0 7px rgba(244,63,94,.75))}
-@keyframes unoFlowDash{to{stroke-dashoffset:-28}}
-.uno-dir-arrow{position:absolute;font-size:16px;font-weight:900;color:#38bdf8;text-shadow:0 0 10px currentColor;pointer-events:none;transition:transform .25s ease}
-.uno-dir-arrow.rev{color:#fb7185}
-.uno-dir-top{top:-12px;left:50%;transform:translateX(-50%)}
-.uno-dir-bot{bottom:-12px;left:50%;transform:translateX(-50%)}
-.uno-dir-left{left:-12px;top:50%;transform:translateY(-50%)}
-.uno-dir-right{right:-12px;top:50%;transform:translateY(-50%)}
+/* Arena & Oval Table */
+.uno-arena{position:relative;flex:1;width:100%;height:calc(100dvh - 48px);overflow:hidden}
+.uno-rail{position:absolute;top:11%;left:6%;width:88%;height:68%;background:var(--uno-table);border:6px solid var(--uno-rail);border-radius:999px;box-shadow:inset 0 0 80px rgba(0,0,0,.85),0 0 40px rgba(0,210,255,.08)}
+.uno-flow-svg{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);pointer-events:none}
+.uno-flow-path{fill:none;stroke:rgba(0,210,255,.38);stroke-width:3.5;stroke-dasharray:16 14;animation:unoFlowCW 18s linear infinite}
+.uno-flow-path.rev{stroke:rgba(255,59,92,.48);animation:unoFlowCCW 18s linear infinite}
+@keyframes unoFlowCW{to{stroke-dashoffset:-640}}
+@keyframes unoFlowCCW{to{stroke-dashoffset:640}}
+/* Smaller active turn direction arrows along the oval rail */
+.uno-rail-arrow{position:absolute;width:16px;height:16px;color:#00d2ff;filter:drop-shadow(0 0 6px rgba(0,210,255,.75));pointer-events:none;transition:transform .25s ease,color .25s ease;opacity:.92}
+.uno-rail-arrow svg{width:100%;height:100%;display:block}
+.uno-rail-arrow.rev{color:#ff3b5c;filter:drop-shadow(0 0 6px rgba(255,59,92,.8))}
+.uno-rail-arrow.top{top:-10px;left:50%;transform:translateX(-50%)}
+.uno-rail-arrow.top.rev{transform:translateX(-50%) rotate(180deg)}
+.uno-rail-arrow.bot{bottom:-10px;left:50%;transform:translateX(-50%) rotate(180deg)}
+.uno-rail-arrow.bot.rev{transform:translateX(-50%) rotate(0deg)}
+.uno-rail-arrow.left{left:-10px;top:50%;transform:translateY(-50%) rotate(-90deg)}
+.uno-rail-arrow.left.rev{transform:translateY(-50%) rotate(90deg)}
+.uno-rail-arrow.right{right:-10px;top:50%;transform:translateY(-50%) rotate(90deg)}
+.uno-rail-arrow.right.rev{transform:translateY(-50%) rotate(-90deg)}
 
-/* Layer 3: Perimeter Opponent Pods (zero overlap, card pill in dedicated flex column) */
-.uno-pod{position:absolute;transform:translate(-50%,-50%);z-index:8;display:flex;align-items:center;gap:6px;width:clamp(124px,11.8vw,166px);padding:5px 7px;border-radius:11px;background:linear-gradient(180deg,rgba(30,41,59,.95),rgba(15,23,42,.95));border:1.5px solid rgba(148,163,184,.36);box-shadow:0 8px 18px rgba(0,0,0,.62);box-sizing:border-box;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
-.uno-pod.is-active{border-color:#f59e0b;box-shadow:0 0 0 2px #f59e0b,0 0 24px rgba(245,158,11,.68);z-index:12;transform:translate(-50%,-50%) scale(1.04)}
-.uno-pod.is-danger:not(.is-eliminated){border-color:#ef4444;animation:unoDanger 1s ease-in-out infinite}
-@keyframes unoDanger{0%,100%{box-shadow:0 0 0 1px #ef4444,0 0 12px rgba(239,68,68,.5)}50%{box-shadow:0 0 0 2.5px #ff6b6b,0 0 26px rgba(239,68,68,.95)}}
-.uno-pod.is-eliminated{opacity:.42;filter:grayscale(.92)}
-.uno-pod-av{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid rgba(251,191,36,.65);background:#0f172a;display:flex;align-items:center;justify-content:center;font-size:17px;overflow:hidden}
-.uno-pod-av img{width:100%;height:100%;object-fit:cover}
-.uno-pod-meta{flex:1;min-width:0;text-align:left;line-height:1.15}
-.uno-pod-name{font-size:11px;font-weight:800;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.uno-pod-seat{font-size:9px;color:#94a3b8;font-weight:700;letter-spacing:.04em}
-.uno-pod-bar{height:4px;margin-top:3px;border-radius:99px;background:rgba(15,23,42,.9);overflow:hidden}
-.uno-pod-bar>i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#eab308);transition:width .22s linear}
-.uno-pod.is-active .uno-pod-bar>i{background:linear-gradient(90deg,#f59e0b,#fbbf24)}
-.uno-pod.is-danger .uno-pod-bar>i{background:#ef4444}
-.uno-count-pill{flex:none;min-width:30px;padding:3px 5px;border-radius:7px;font:900 12px/1.05 Nunito,sans-serif;text-align:center;color:#fff;border:1.5px solid rgba(255,255,255,.45);box-shadow:0 3px 8px rgba(0,0,0,.45)}
-.uno-count-pill small{display:block;font-size:8px;opacity:.85;font-weight:700}
-.uno-count-pill.low{background:linear-gradient(180deg,#22c55e,#15803d)}
-.uno-count-pill.mid{background:linear-gradient(180deg,#eab308,#b45309);color:#0f172a}
-.uno-count-pill.high{background:linear-gradient(180deg,#ef4444,#991b1b)}
-.uno-active-tag{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);background:#f59e0b;color:#0f172a;font:900 9px Nunito,sans-serif;letter-spacing:.08em;padding:2px 7px;border-radius:999px;white-space:nowrap;box-shadow:0 3px 10px rgba(245,158,11,.6)}
-.uno-ko-stamp{position:absolute;inset:2px;border:2px solid #ef4444;border-radius:8px;background:rgba(15,23,42,.82);color:#ff6b6b;font:900 10px/1.1 Nunito,sans-serif;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-5deg);pointer-events:none}
-.uno-catch-btn{position:absolute;top:-11px;right:4px;padding:2px 7px!important;margin:0!important;font:900 9px Nunito,sans-serif!important;border-radius:999px!important;border:1.5px solid #fef08a!important;background:#dc2626!important;color:#fff!important;box-shadow:0 0 12px rgba(239,68,68,.9);animation:urgentPulse .65s infinite;cursor:pointer;z-index:2}
-.uno-said-badge{position:absolute;top:-9px;right:6px;background:#facc15;color:#1e293b;font:900 8px Nunito,sans-serif;padding:1px 6px;border-radius:999px;letter-spacing:.05em}
-
-/* Layer 4: Center Playfield */
-.uno-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-52%);z-index:10;display:flex;flex-direction:column;align-items:center;gap:10px}
-.uno-piles{display:flex;align-items:center;justify-content:center;gap:clamp(28px,4vw,56px)}
+/* Center Playfield */
+.uno-center{position:absolute;top:45%;left:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:15}
+.uno-piles{display:flex;align-items:center;gap:36px}
 .uno-pile-col{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
-.uno-pile-label{font-size:11px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:#e2e8f0;background:rgba(10,14,24,.78);border:1px solid rgba(148,163,184,.28);padding:3px 10px;border-radius:999px;white-space:nowrap}
-.uno-pile-label b.c-R{color:#f87171}.uno-pile-label b.c-B{color:#60a5fa}.uno-pile-label b.c-G{color:#4ade80}.uno-pile-label b.c-Y{color:#facc15}
-.uno-deck-btn{position:relative;width:clamp(74px,7.2vw,96px);height:clamp(108px,10.5vw,138px);border-radius:12px!important;border:3px solid #f8fafc!important;padding:0!important;margin:0!important;background:radial-gradient(circle at 50% 45%,#2d3748,#0f172a 75%)!important;box-shadow:3px 3px 0 #cbd5e1,6px 6px 0 #64748b,0 14px 26px rgba(0,0,0,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.uno-pile-label{font-size:11px;font-weight:800;letter-spacing:.8px;color:#94a3b8;background:rgba(8,11,18,.82);border:1px solid #1e293b;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.uno-pile-label b.c-R{color:#ff6b85}.uno-pile-label b.c-B{color:#38bdf8}.uno-pile-label b.c-G{color:#4ade80}.uno-pile-label b.c-Y{color:#ffea28}
+
+/* Authentic Black/Red/Yellow UNO Card Back */
+.uno-deck-btn{position:relative;width:86px;height:126px;border-radius:11px!important;background:#0b0d12!important;border:3px solid #fff!important;padding:0!important;margin:0!important;box-shadow:-4px 4px 0 #1f2430,-8px 8px 0 #0a0c10,0 10px 24px rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;transition:transform .15s,box-shadow .15s}
 .uno-deck-btn:disabled{opacity:.88;cursor:default}
-.uno-deck-btn.pulse{box-shadow:3px 3px 0 #cbd5e1,6px 6px 0 #64748b,0 0 0 3px #f59e0b,0 0 28px rgba(245,158,11,.85);animation:urgentPulse .9s infinite}
-.uno-deck-btn:not(:disabled):hover{transform:translateY(-5px) scale(1.03)}
-.uno-deck-oval{width:82%;height:68%;border-radius:50%;transform:rotate(-16deg);background:linear-gradient(155deg,#dc2626,#991b1b);border:2.5px solid #facc15;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.5)}
-.uno-deck-oval strong{font:900 clamp(14px,1.5vw,20px) 'Playfair Display',Georgia,serif;color:#fef08a;text-shadow:0 2px 0 #000}
-.uno-deck-oval span{font:900 8px Nunito,sans-serif;letter-spacing:.08em;color:#fff;background:#0f172a;padding:1px 5px;border-radius:4px;margin-top:2px}
+.uno-deck-btn.pulse{box-shadow:-4px 4px 0 #1f2430,-8px 8px 0 #0a0c10,0 0 0 3px var(--neon-blue),0 0 22px rgba(0,210,255,.72)!important;animation:unoPulseBadge .9s infinite alternate}
+.uno-deck-btn:not(:disabled):hover{transform:translateY(-4px);box-shadow:-4px 8px 0 #1f2430,-8px 12px 0 #0a0c10,0 0 20px rgba(0,210,255,.55)}
+.uno-deck-oval{width:68px;height:102px;border-radius:50%;background:linear-gradient(155deg,#ed281f,#b5140d);transform:rotate(-24deg);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.15),0 2px 10px rgba(0,0,0,.65)}
+.uno-deck-oval span{font:900 26px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-style:italic;letter-spacing:-1px;color:#ffdf00;transform:rotate(24deg) skewX(-8deg);text-shadow:2px 2px 0 #000,-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,0 4px 6px rgba(0,0,0,.85)}
 
-.uno-discard-ring{position:relative;padding:8px;border-radius:18px;transition:box-shadow .22s ease}
-.uno-discard-ring.ring-R{box-shadow:0 0 0 3px #ef4444,0 0 32px rgba(239,68,68,.8)}
-.uno-discard-ring.ring-B{box-shadow:0 0 0 3px #3b82f6,0 0 32px rgba(59,130,246,.8)}
-.uno-discard-ring.ring-G{box-shadow:0 0 0 3px #22c55e,0 0 32px rgba(34,197,94,.8)}
-.uno-discard-ring.ring-Y{box-shadow:0 0 0 3px #eab308,0 0 32px rgba(234,179,8,.8)}
-.uno-stack-badge{position:absolute;top:-22px;right:-36px;z-index:5;background:linear-gradient(180deg,#f97316,#b91c1c);border:2px solid #fef08a;border-radius:12px;padding:4px 10px;color:#fff;font:900 15px/1.05 Nunito,sans-serif;text-align:center;box-shadow:0 0 22px rgba(249,115,22,.9);animation:urgentPulse .7s infinite;pointer-events:none}
-.uno-stack-badge small{display:block;font-size:9px;letter-spacing:.08em;color:#fef08a}
-.uno-mode-strip{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#cbd5e1;background:rgba(10,14,24,.78);border:1px solid rgba(148,163,184,.28);border-radius:999px;padding:3px 14px;white-space:nowrap}
+.uno-discard-ring{padding:8px;border-radius:18px;transition:box-shadow .25s,border-color .25s;position:relative;border:2px solid transparent}
+.uno-discard-ring.ring-R{box-shadow:0 0 28px rgba(215,38,0,.9);border-color:#ff4526}
+.uno-discard-ring.ring-B{box-shadow:0 0 28px rgba(9,86,191,.9);border-color:#3b82f6}
+.uno-discard-ring.ring-G{box-shadow:0 0 28px rgba(55,151,17,.9);border-color:#4ade80}
+.uno-discard-ring.ring-Y{box-shadow:0 0 28px rgba(236,212,7,.9);border-color:#ffea28}
+.uno-stack-badge{position:absolute;top:-22px;right:-32px;background:linear-gradient(135deg,#ff1e42,#b91c1c);color:#fff;font-weight:900;font-size:13px;padding:4px 10px;border-radius:10px;border:2px solid var(--neon-yellow);box-shadow:0 0 18px rgba(255,30,66,.9);animation:unoPulseBadge .8s infinite alternate;z-index:20;white-space:nowrap}
+@keyframes unoPulseBadge{from{transform:scale(1)}to{transform:scale(1.08)}}
+.uno-dir-chip{font-size:10px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#cbd5e1;background:rgba(8,11,18,.78);border:1px solid #334155;border-radius:999px;padding:3px 11px;white-space:nowrap}
 
-/* No Mercy Cards (crisp high-contrast vector look) */
-.ucard{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(60px,6vw,82px);height:clamp(88px,8.8vw,118px);border-radius:10px;border:3px solid #f8fafc;box-sizing:border-box;color:#fff;font-family:Nunito,sans-serif;font-weight:900;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.62)}
-.ucard::before{content:'';position:absolute;inset:7% 10%;border-radius:50%;background:rgba(255,255,255,.16);transform:rotate(-22deg)}
-.ucard.big{width:clamp(74px,7.2vw,96px);height:clamp(108px,10.5vw,138px);border-radius:12px}
-.ucard.c-R{background:linear-gradient(155deg,#ef4444,#b91c1c)}
-.ucard.c-B{background:linear-gradient(155deg,#3b82f6,#1d4ed8)}
-.ucard.c-G{background:linear-gradient(155deg,#22c55e,#15803d)}
-.ucard.c-Y{background:linear-gradient(155deg,#facc15,#ca8a04);color:#111827}
-.ucard.c-W{background:linear-gradient(155deg,#1e293b,#090d16)}
-.ucard.c-W::before{background:conic-gradient(#ef4444 0 90deg,#3b82f6 90deg 180deg,#22c55e 180deg 270deg,#eab308 270deg);opacity:.92;inset:12% 8%}
-.ucard-corner{position:absolute;font-size:clamp(10px,1vw,13px);line-height:1;z-index:2;text-shadow:0 1px 3px rgba(0,0,0,.55)}
-.ucard-corner.tl{top:4px;left:5px}.ucard-corner.br{bottom:4px;right:5px;transform:rotate(180deg)}
-.ucard-mid{position:relative;z-index:2;font-size:clamp(18px,2vw,28px);line-height:1;text-align:center;text-shadow:0 2px 6px rgba(0,0,0,.65);background:rgba(0,0,0,.22);padding:2px 6px;border-radius:8px}
-.ucard.big .ucard-mid{font-size:clamp(22px,2.4vw,32px)}
-.ucard.c-Y .ucard-corner,.ucard.c-Y .ucard-mid{text-shadow:none;background:none}
-.ucard-sub{position:relative;z-index:2;font-size:8px;letter-spacing:.05em;text-transform:uppercase;margin-top:2px;background:rgba(0,0,0,.55);color:#fff;padding:1px 4px;border-radius:4px}
+/* Authentic High-Contrast Classic UNO Cards (Tilted White Oval + Black Wild + 6/9 Underlines + SVG Icons) */
+.ucard{width:82px;height:120px;border-radius:10px;border:3px solid #fff;position:relative;box-sizing:border-box;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.62),inset 0 0 0 1px rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-weight:900;transition:transform .16s,box-shadow .16s,opacity .16s}
+.ucard.big{width:86px;height:126px}
+.ucard.c-R{background:radial-gradient(circle at 30% 25%,#f03d1f,#d72600 68%,#a81c00);color:#d72600}
+.ucard.c-B{background:radial-gradient(circle at 30% 25%,#2575e8,#0956bf 68%,#063c87);color:#0956bf}
+.ucard.c-G{background:radial-gradient(circle at 30% 25%,#4fb821,#379711 68%,#266b09);color:#379711}
+.ucard.c-Y{background:radial-gradient(circle at 30% 25%,#ffec2e,#ecd407 68%,#c9b200);color:#c9a400}
+.ucard.c-W{background:radial-gradient(circle at 30% 25%,#222630,#0f1116 70%,#06070a);color:#fff}
 
-/* Layer 5: Bottom Local Player Dock (Seat 1) */
-.uno-dock{position:absolute;left:0;right:0;bottom:0;height:clamp(124px,19vh,160px);z-index:20;display:grid;grid-template-columns:270px minmax(0,1fr) 170px;align-items:end;padding:0 14px 8px;gap:10px;pointer-events:none;box-sizing:border-box}
+.ucard-oval{position:relative;width:62px;height:98px;border-radius:50%;background:#fff;transform:rotate(-26deg);display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35),inset 0 0 0 1px rgba(0,0,0,.06)}
+.ucard.big .ucard-oval{width:66px;height:104px}
+.ucard.c-W .ucard-oval{background:conic-gradient(from 0deg,#d72600 0 90deg,#0956bf 90deg 180deg,#ecd407 180deg 270deg,#379711 270deg 360deg);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35),0 2px 8px rgba(0,0,0,.6)}
+.ucard-mid{position:relative;z-index:2;transform:rotate(26deg);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ucard-num{font-size:42px;font-weight:900;letter-spacing:-2px;font-style:italic;text-shadow:2px 2px 0 rgba(0,0,0,.18)}
+.ucard.c-Y .ucard-num{color:#e0be00;text-shadow:1.5px 1.5px 0 #1f1a00,-0.5px -0.5px 0 #1f1a00}
+.ucard.big .ucard-num{font-size:45px}
+.u69{text-decoration:underline;text-decoration-thickness:3.5px;text-underline-offset:2px}
+.ucard-corner .u69{text-decoration-thickness:2px;text-underline-offset:1px}
+.ucard-corner{position:absolute;z-index:3;font-size:13px;font-weight:900;font-style:italic;line-height:1;color:#fff;text-shadow:1px 1.5px 0 rgba(0,0,0,.72);display:inline-flex;align-items:center;justify-content:center}
+.ucard.c-Y .ucard-corner{color:#1e293b;text-shadow:0 1px 0 rgba(255,255,255,.55)}
+.ucard-corner svg{width:14px;height:14px;display:block;filter:drop-shadow(1px 1px 0 rgba(0,0,0,.65))}
+.ucard.c-Y .ucard-corner svg{filter:none}
+.ucard-corner.tl{top:4px;left:5px}
+.ucard-corner.br{bottom:4px;right:5px;transform:rotate(180deg)}
+.ucard-icon svg{width:44px;height:44px;display:block}
+.ucard-wild-tag{position:relative;z-index:3;margin-top:1px;background:#0b0d12;color:#fff;font-size:11px;font-weight:900;padding:1px 5px;border-radius:5px;border:1.5px solid #fff;letter-spacing:.3px;box-shadow:0 2px 6px rgba(0,0,0,.75)}
+.ucard-micro{font-size:8px;font-weight:900;letter-spacing:.4px;margin-top:-2px;color:#0f172a;opacity:.75;font-style:normal}
+
+/* Opponent Pods — Silent Full-Pod Click Target (zero overlap perimeter positions) */
+.uno-pod{position:absolute;transform:translate(-50%,-50%);background:var(--uno-panel);border:2px solid #334155;border-radius:12px;padding:6px 9px;margin:0!important;display:flex;align-items:center;gap:7px;width:clamp(124px,11.6vw,158px);z-index:18;transition:transform .16s,border-color .16s,box-shadow .16s;box-sizing:border-box;cursor:pointer;color:#f1f5f9;font-family:inherit;text-align:left}
+.uno-pod:hover{border-color:#64748b;box-shadow:0 6px 18px rgba(0,0,0,.55)}
+.uno-pod.is-active{border-color:var(--uno-gold);box-shadow:0 0 18px rgba(245,158,11,.72);transform:translate(-50%,-50%) scale(1.05);z-index:20}
+.uno-pod.is-danger:not(.is-eliminated){border-color:var(--neon-red);box-shadow:0 0 14px rgba(255,59,92,.5)}
+.uno-pod.is-eliminated{opacity:.38;filter:grayscale(1);border-color:#475569;cursor:default}
+.uno-pod-av{width:30px;height:30px;border-radius:50%;background:#1e293b;border:2px solid #64748b;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;overflow:hidden}
+.uno-pod-av img{width:100%;height:100%;object-fit:cover}
+.uno-pod-meta{display:flex;flex-direction:column;flex:1;min-width:0;text-align:left}
+.uno-pod-name{font-size:11.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f1f5f9}
+.uno-pod-seat{font-size:9.5px;color:#94a3b8;white-space:nowrap}
+.uno-count-pill{flex:none;font-size:11.5px;font-weight:900;padding:3px 6px;border-radius:6px;background:#15803d;color:#fff;white-space:nowrap}
+.uno-count-pill.mid{background:#b45309}
+.uno-count-pill.high{background:#dc2626}
+.uno-pod-bar{position:absolute;bottom:0;left:6px;right:6px;height:3px;background:#1e293b;border-radius:2px;overflow:hidden}
+.uno-pod-bar>i{display:block;height:100%;background:var(--uno-gold);transition:width .25s linear}
+.uno-said-badge{position:absolute;top:-9px;right:6px;background:#10b981;color:#fff;border:1px solid #a7f3d0;font:900 8.5px Nunito,sans-serif;padding:1px 6px;border-radius:999px;box-shadow:0 2px 8px rgba(16,185,129,.65);letter-spacing:.3px}
+
+/* Bottom Local Player Dock (compact width, zero pod overlap) */
+.uno-dock{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:600px;max-width:92vw;display:flex;flex-direction:column;align-items:center;z-index:25;pointer-events:none}
 .uno-dock>*{pointer-events:auto}
-.uno-gauge-box{display:flex;flex-direction:column;align-items:flex-end;justify-content:flex-end;padding-bottom:6px;pointer-events:none;margin-bottom:108px}
-.uno-gauge-wrap{position:relative;width:190px;height:66px;display:flex;flex-direction:column;align-items:center}
-.uno-gauge-text{font-size:12px;font-weight:900;letter-spacing:.05em;color:#f8fafc;margin-top:-14px;text-shadow:0 2px 6px #000}
-.uno-gauge-text.danger{color:#ff6b6b}
-.uno-gauge-sub{font-size:9px;font-weight:800;letter-spacing:.1em;color:#f87171}
-
-.uno-hand-zone{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0;height:100%}
-.uno-hand{display:flex;align-items:flex-end;justify-content:center;width:100%;max-width:100%;padding:22px 12px 2px;box-sizing:border-box;overflow-x:auto;overflow-y:visible;scrollbar-width:none}
-.uno-hand::-webkit-scrollbar{display:none}
-.uno-hcard{flex:0 0 auto;border:0!important;background:none!important;padding:0!important;margin:0 var(--ov,-16px)!important;border-radius:10px!important;cursor:pointer;transform-origin:50% 100%;transform:rotate(var(--rot,0deg)) translateY(var(--ty,0px));transition:transform .16s cubic-bezier(.16,1,.3,1),filter .16s ease,opacity .16s ease;position:relative;z-index:var(--z,1)}
-.uno-hcard.playable .ucard{box-shadow:0 0 0 2.5px #fbbf24,0 10px 22px rgba(245,158,11,.48),0 8px 18px rgba(0,0,0,.7)}
-.uno-hcard.dim{opacity:.5;filter:brightness(.72)}
-.uno-hcard.playable:hover{transform:translateY(-22px) rotate(0deg) scale(1.12)!important;z-index:40!important}
-.uno-my-plate{display:inline-flex;align-items:center;gap:8px;margin-top:2px;background:rgba(10,14,24,.9);border:1.5px solid rgba(148,163,184,.4);border-radius:999px;padding:3px 14px;font-size:11px;font-weight:900;letter-spacing:.06em}
-.uno-my-plate.is-active{border-color:#f59e0b;box-shadow:0 0 14px rgba(245,158,11,.55);color:#fde68a}
-
-.uno-right-dock{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;padding-bottom:6px}
-.uno-btn{width:136px;height:56px;border-radius:14px!important;border:2.5px solid #fecaca!important;background:linear-gradient(180deg,#ef4444,#991b1b)!important;color:#fef08a!important;font:900 24px/1 'Playfair Display',Georgia,serif!important;letter-spacing:.06em;margin:0!important;box-shadow:0 0 18px rgba(239,68,68,.65),inset 0 2px 0 rgba(255,255,255,.35);cursor:pointer;transition:transform .14s ease,box-shadow .14s ease}
+.uno-dock-hud{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;padding:0 10px;box-sizing:border-box}
+.uno-mercy-meter{background:var(--uno-panel);border:1px solid #334155;padding:4px 10px;border-radius:8px;display:flex;flex-direction:column;gap:3px;width:168px}
+.uno-mercy-text{font-size:10px;font-weight:800;display:flex;justify-content:space-between;color:#f1f5f9;gap:6px;white-space:nowrap}
+.uno-mercy-text .danger{color:#ff6b85}
+.uno-mercy-track{width:100%;height:6px;background:#1e293b;border-radius:999px;overflow:hidden}
+.uno-mercy-fill{height:100%;background:var(--neon-green);transition:width .25s,background .25s}
+.uno-dock-actions{display:flex;align-items:center;gap:8px}
+.uno-take-btn{background:linear-gradient(135deg,#ff6b35,#b91c1c)!important;color:#fff!important;border:2px solid var(--neon-yellow)!important;border-radius:999px!important;padding:6px 14px!important;margin:0!important;font-size:12px!important;font-weight:900!important;cursor:pointer;box-shadow:0 0 12px rgba(255,59,92,.55)}
+.uno-btn{background:linear-gradient(135deg,#ff3b5c,#b91c1c)!important;color:#fff!important;border:2.5px solid var(--neon-yellow)!important;border-radius:999px!important;padding:6px 20px!important;margin:0!important;font-size:15px!important;font-weight:900!important;font-style:italic;cursor:pointer;box-shadow:0 0 14px rgba(255,59,92,.45);transition:transform .15s}
 .uno-btn:hover:not(:disabled){transform:scale(1.06)}
-.uno-btn.pulse{animation:unoPulseBtn .65s ease-in-out infinite}
-.uno-btn.called{background:linear-gradient(180deg,#16a34a,#14532d)!important;border-color:#86efac!important;color:#fff!important;box-shadow:0 0 14px rgba(34,197,94,.55)}
-@keyframes unoPulseBtn{0%,100%{transform:scale(1);box-shadow:0 0 16px rgba(239,68,68,.7)}50%{transform:scale(1.08);box-shadow:0 0 34px rgba(239,68,68,1)}}
-.uno-take-btn{width:136px;padding:6px 8px!important;margin:0!important;border-radius:10px!important;border:2px solid #fef08a!important;background:linear-gradient(180deg,#f97316,#b91c1c)!important;color:#fff!important;font:900 11px Nunito,sans-serif!important;letter-spacing:.06em}
-.uno-local-timer{width:136px;height:8px;border-radius:99px;background:rgba(15,23,42,.95);border:1px solid rgba(148,163,184,.35);overflow:hidden}
-.uno-local-timer>i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#eab308);transition:width .25s linear}
-.uno-local-timer.urgent>i{background:#ef4444}
-.uno-local-sec{font-size:10px;font-weight:900;color:#cbd5e1;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.uno-btn:disabled{opacity:.65;cursor:default}
+.uno-btn.called{background:linear-gradient(135deg,#10b981,#047857)!important;border-color:#a7f3d0!important;box-shadow:0 0 18px rgba(16,185,129,.8)!important;opacity:1}
 
-/* Layer 6: Bottom-Left Live Action Log (260x110) */
-.uno-log{position:absolute;left:12px;bottom:8px;width:258px;height:104px;z-index:22;background:rgba(10,14,24,.82);backdrop-filter:blur(6px);border:1px solid rgba(148,163,184,.28);border-radius:10px;padding:6px 8px;box-sizing:border-box;overflow-y:auto;text-align:left;font-size:10.5px;line-height:1.38;color:#cbd5e1;scrollbar-width:thin}
-.uno-log-line{margin:1px 0;word-break:break-word}
-.uno-log-line .tm{color:#64748b;font-weight:700;margin-right:4px}
-.uno-log-line.ko{color:#f87171;font-weight:800}
-.uno-log-line.stack{color:#fb923c;font-weight:800}
+.uno-hand{display:flex;justify-content:center;align-items:flex-end;min-height:132px;padding:18px 12px 4px;overflow-x:auto;overflow-y:visible;max-width:100%;box-sizing:border-box;scrollbar-width:thin}
+.uno-hcard{flex:0 0 auto;border:0!important;background:none!important;padding:0!important;margin:0!important;margin-left:var(--ov,-24px)!important;border-radius:10px!important;cursor:pointer;transition:transform .16s,opacity .16s}
+.uno-hcard:first-child{margin-left:0!important}
+.uno-hcard.playable{transform:translateY(-10px)}
+.uno-hcard.playable .ucard{box-shadow:0 0 16px rgba(255,255,255,.72),0 6px 16px rgba(0,0,0,.55)}
+.uno-hcard.playable:hover{transform:translateY(-22px) scale(1.06);z-index:40;position:relative}
+.uno-hcard.dim{opacity:.48;cursor:not-allowed}
+
+/* Live Action Log (bottom-left) */
+.uno-log{position:absolute;bottom:12px;left:14px;width:265px;height:118px;background:rgba(8,12,22,.86);border:1px solid #1e293b;border-radius:10px;padding:8px 10px;font-size:11px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;z-index:22;text-align:left;box-sizing:border-box}
+.uno-log-line{color:#cbd5e1;line-height:1.3;word-break:break-word}
+.uno-log-line.ko,.uno-log-line.stack,.uno-log-line.warn{color:#fb7185;font-weight:700}
+.uno-log-line.win,.uno-log-line.uno{color:#34d399;font-weight:800}
 .uno-log-line.special{color:#38bdf8;font-weight:700}
-.uno-log-line.win{color:#facc15;font-weight:900}
-.uno-log-line.uno{color:#fde047;font-weight:900}
-.uno-log-line.warn{color:#fca5a5}
 
-/* Layer 7: Overlays & Modals */
-.uno-modal-bg{position:absolute;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;background:rgba(4,7,14,.82);backdrop-filter:blur(6px);padding:16px;box-sizing:border-box}
-.uno-modal{width:min(100%,760px);max-height:calc(100dvh - 44px);overflow-y:auto;background:linear-gradient(180deg,#151e33,#0b1120);border:2px solid #f59e0b;border-radius:18px;padding:20px 22px;box-shadow:0 24px 60px rgba(0,0,0,.9),0 0 36px rgba(245,158,11,.2);text-align:left;color:#e2e8f0}
-.uno-modal h2{margin:0 0 6px;font-family:'Playfair Display',Georgia,serif;color:#fbbf24;font-size:1.75rem;text-align:center}
-.uno-modal h3{margin:12px 0 4px;font-size:.98rem;color:#38bdf8;font-family:Nunito,sans-serif;text-transform:uppercase;letter-spacing:.08em}
-.uno-modal p,.uno-modal li{font-size:13px;line-height:1.45;margin:4px 0}
-.uno-modal ul,.uno-modal ol{margin:4px 0 6px;padding-left:20px}
-.uno-tut-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0}
-.uno-tut-card{background:rgba(30,41,59,.7);border:1px solid rgba(148,163,184,.28);border-radius:12px;padding:10px 12px}
-.uno-modal-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.uno-primary-btn{padding:11px 24px!important;margin:0!important;border-radius:12px!important;border:2px solid #fef08a!important;background:linear-gradient(180deg,#f59e0b,#b45309)!important;color:#0f172a!important;font:900 14px Nunito,sans-serif!important;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
-.uno-sec-btn{padding:10px 18px!important;margin:0!important;border-radius:12px!important;border:1.5px solid rgba(148,163,184,.45)!important;background:rgba(30,41,59,.9)!important;color:#f1f5f9!important;font:800 13px Nunito,sans-serif!important;cursor:pointer}
+/* Global Broadcast Banner */
+.uno-banner{position:fixed;top:14%;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,rgba(185,28,28,.96),rgba(15,23,42,.96));border:3px solid var(--neon-yellow);border-radius:16px;padding:14px 30px;text-align:center;box-shadow:0 0 40px rgba(255,59,92,.85);z-index:90;pointer-events:none;animation:unoBannerPop 2.6s ease both}
+.uno-banner.win{background:linear-gradient(135deg,rgba(4,120,87,.96),rgba(15,23,42,.96));box-shadow:0 0 40px rgba(46,229,157,.9)}
+.uno-banner b{display:block;font-size:21px;font-weight:900;color:var(--neon-yellow);letter-spacing:.7px}
+.uno-banner span{display:block;font-size:13px;color:#f8fafc;margin-top:3px;font-weight:600}
+@keyframes unoBannerPop{0%{opacity:0;transform:translateX(-50%) scale(.9)}12%,80%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(1.03)}}
 
-.uno-lobby-seats{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:8px;margin:12px 0}
-.uno-lseat{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:10px;background:rgba(30,41,59,.78);border:1.5px solid rgba(148,163,184,.3);font-size:12px}
-.uno-lseat.ready{border-color:#22c55e}
-.uno-lseat.empty{border-style:dashed;opacity:.55}
-.uno-picker-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0;font-size:12px;font-weight:800}
-.uno-pill-opt{padding:5px 10px!important;margin:0!important;border-radius:8px!important;border:1.5px solid rgba(148,163,184,.4)!important;background:#1e293b!important;color:#e2e8f0!important;font:800 12px Nunito,sans-serif!important;cursor:pointer}
-.uno-pill-opt.on{background:#f59e0b!important;color:#0f172a!important;border-color:#fef08a!important}
-
-/* Wild 4-Quadrant Color Picker */
-.uno-color-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:300px;margin:14px auto}
-.uno-qbtn{height:84px;border-radius:16px!important;border:3px solid #fff!important;margin:0!important;font:900 18px Nunito,sans-serif!important;color:#fff!important;letter-spacing:.08em;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.55)}
-.uno-qbtn.R{background:linear-gradient(155deg,#ef4444,#991b1b)!important}
-.uno-qbtn.B{background:linear-gradient(155deg,#3b82f6,#1e3a8a)!important}
-.uno-qbtn.G{background:linear-gradient(155deg,#22c55e,#14532d)!important}
-.uno-qbtn.Y{background:linear-gradient(155deg,#facc15,#ca8a04)!important;color:#0f172a!important}
-
-/* 7 Swap Target Grid */
-.uno-swap-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px;margin:12px 0}
-.uno-swap-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px!important;margin:0!important;border-radius:12px!important;border:1.5px solid #38bdf8!important;background:#17253d!important;color:#f8fafc!important;font:800 12px Nunito,sans-serif!important;cursor:pointer}
-.uno-swap-btn:hover{background:#1e3a5f!important;border-color:#fbbf24!important;transform:translateY(-2px)}
-
-/* Full-Table Broadcast Banner (KO / Swap / Pass / Skip All / Win) */
-.uno-banner{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:48;pointer-events:none;padding:16px 12px;text-align:center;background:linear-gradient(90deg,transparent,rgba(15,23,42,.95) 20%,rgba(15,23,42,.95) 80%,transparent);border-top:2px solid #f59e0b;border-bottom:2px solid #f59e0b;animation:unoBannerAnim 2.6s ease both}
-.uno-banner.ko{border-color:#ef4444;background:linear-gradient(90deg,transparent,rgba(69,10,10,.96) 20%,rgba(69,10,10,.96) 80%,transparent)}
-.uno-banner.win{border-color:#facc15;background:linear-gradient(90deg,transparent,rgba(20,40,18,.96) 20%,rgba(20,40,18,.96) 80%,transparent)}
-.uno-banner b{display:block;font:900 clamp(22px,3.6vw,40px) 'Playfair Display',Georgia,serif;color:#fef08a;text-shadow:0 4px 18px rgba(0,0,0,.9)}
-.uno-banner span{font-size:14px;font-weight:800;color:#e2e8f0;letter-spacing:.04em}
-@keyframes unoBannerAnim{0%{opacity:0;transform:translateY(-50%) scale(.92)}12%,78%{opacity:1;transform:translateY(-50%) scale(1)}100%{opacity:0;transform:translateY(-50%) scale(1.03)}}
+/* Modals */
+.uno-modal-bg{position:fixed;inset:0;background:rgba(5,8,15,.84);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;z-index:100;padding:14px;box-sizing:border-box}
+.uno-modal{background:#0f172a;border:2px solid #334155;border-radius:16px;padding:22px;width:min(520px,94vw);max-height:calc(100dvh - 36px);overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.85);text-align:left;color:#f1f5f9}
+.uno-modal.wide{width:min(560px,94vw)}
+.uno-modal h2{font-size:19px;margin:0 0 8px;color:#f8fafc;text-align:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Nunito,sans-serif}
+.uno-modal p{font-size:13px;color:#94a3b8;margin:4px 0 12px}
+.uno-rules-sec{background:#152036;border:1px solid #283655;border-radius:12px;padding:10px 14px;margin:8px 0}
+.uno-rules-sec h3{font-size:13px;color:#ffd166;margin:0 0 4px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Nunito,sans-serif}
+.uno-rules-sec ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.48;color:#e2e8f0}
+.uno-rules-sec li{margin:2px 0}
+.uno-picker-row{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0;font-size:12.5px;font-weight:700;color:#cbd5e1}
+.uno-pill-opt{padding:5px 10px!important;margin:0!important;border-radius:7px!important;border:1px solid #475569!important;background:#1e293b!important;color:#e2e8f0!important;font-size:12px!important;font-weight:700!important;cursor:pointer}
+.uno-pill-opt.on{background:#00d2ff!important;color:#08101e!important;border-color:#7dd3fc!important}
+.uno-lobby-seats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:220px;overflow-y:auto;margin:12px 0 16px}
+.uno-lseat{background:#1e293b;border:1px solid #334155;padding:7px 10px;border-radius:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.uno-lseat.ready{border-color:#15803d}
+.uno-lseat .rtag{color:var(--neon-green);font-weight:800;font-size:11px;white-space:nowrap}
+.uno-lseat .wtag{color:var(--uno-gold);font-weight:700;font-size:11px;white-space:nowrap}
+.uno-modal-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.uno-primary-btn{background:linear-gradient(135deg,#00d2ff,#0284c7)!important;color:#08101e!important;border:none!important;border-radius:10px!important;padding:11px 20px!important;margin:0!important;font-size:13.5px!important;font-weight:900!important;cursor:pointer;flex:1;min-width:160px;transition:transform .15s}
+.uno-primary-btn:hover{transform:scale(1.02)}
+.uno-sec-btn{background:#1e293b!important;color:#f1f5f9!important;border:1px solid #475569!important;border-radius:10px!important;padding:10px 14px!important;margin:0!important;font-size:12.5px!important;font-weight:700!important;cursor:pointer}
+.uno-color-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
+.uno-qbtn{padding:16px!important;margin:0!important;border-radius:12px!important;border:2px solid #fff!important;font-weight:900!important;font-size:15px!important;cursor:pointer;color:#fff!important}
+.uno-qbtn.R{background:#e11d48!important}.uno-qbtn.B{background:#0284c7!important}.uno-qbtn.G{background:#059669!important}.uno-qbtn.Y{background:#eab308!important;color:#0f172a!important}
+.uno-swap-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:250px;overflow-y:auto;margin-top:10px}
+.uno-swap-btn{background:#1e293b!important;border:1px solid #475569!important;color:#f8fafc!important;padding:10px 12px!important;margin:0!important;border-radius:10px!important;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:12px!important;font-weight:700!important}
+.uno-swap-btn:hover{border-color:var(--uno-gold)!important;background:#273549!important}
 
 @media(max-width:980px){
-  .uno-dock{grid-template-columns:1fr 130px;padding:0 8px 6px}
-  .uno-gauge-box,.uno-log{display:none}
-  .uno-rail{inset:58px 46px 132px}
-  .uno-pod{width:108px;padding:3px 5px}
-  .uno-pod-av{width:26px;height:26px;font-size:14px}
+  .uno-log{display:none}
+  .uno-mercy-meter{width:170px}
+  .uno-pod{width:112px;padding:4px 6px}
+  .uno-pod-av{width:24px;height:24px;font-size:12px}
+}
+@media(max-width:680px){
+  .uno-badge.danger{display:none}
+  .uno-piles{gap:18px}
+  .uno-deck-btn{width:68px;height:100px}
+  .ucard{width:66px;height:98px}
 }
 </style>
 </head>
@@ -1009,7 +1010,10 @@ function home(){
   <div class="lb-main">
     ${myCode?`<div class="room">Your room <b>${esc(myCode)}</b><button onclick="copyCode('${esc(myCode)}',this)">Copy</button></div>`:''}
     <div class="join"><input id="t" placeholder="Enter room code" maxlength="8" autocomplete="off" onkeydown="if(event.key==='Enter')joinCode()"><button onclick="joinCode()">Join</button></div>
-    <div class="games">${TILES.map(([id,name,art])=>`<button class="tile" data-game="${id}" onclick="openGame('${id}')"><span class="art">${art}</span><b>${name}</b></button>`).join('')}</div>
+    <div class="games">
+      <div class="games-row top">${TILES.slice(0,5).map(([id,name,art])=>`<button class="tile" data-game="${id}" onclick="openGame('${id}')"><span class="art">${art}</span><b>${name}</b></button>`).join('')}</div>
+      <div class="games-row bot">${TILES.slice(5).map(([id,name,art])=>`<button class="tile" data-game="${id}" onclick="openGame('${id}')"><span class="art">${art}</span><b>${name}</b></button>`).join('')}</div>
+    </div>
   </div>
   <dialog id="rules">${RULES}<form method="dialog"><button>Close</button></form></dialog>
   </div>`;
@@ -1607,74 +1611,92 @@ function unoPickWild(col){
   emit('pickColor',col);
 }
 function unoCancelWild(){unoPendingWildCard=null;render()}
+function unoNumFmt(v){
+  const s=String(v);
+  return (s==='6'||s==='9')?`<u class="u69">${s}</u>`:s;
+}
+function unoActionSVG(kind,colorHex,drawValue){
+  if(kind==='skip')return `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="16" stroke="${colorHex}" stroke-width="6.5"/><line x1="12.5" y1="35.5" x2="35.5" y2="12.5" stroke="${colorHex}" stroke-width="6.5" stroke-linecap="round"/></svg>`;
+  if(kind==='skipall')return `<svg viewBox="0 0 48 48" fill="none"><circle cx="21" cy="26" r="12.5" stroke="${colorHex}" stroke-width="5"/><line x1="12" y1="35" x2="30" y2="17" stroke="${colorHex}" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="18" r="10.5" stroke="${colorHex}" stroke-width="4.5" opacity=".72"/><line x1="22.5" y1="25.5" x2="37.5" y2="10.5" stroke="${colorHex}" stroke-width="4.5" stroke-linecap="round" opacity=".72"/></svg>`;
+  if(kind==='rev')return `<svg viewBox="0 0 48 48" fill="none"><path d="M12 19h21l-5-6" stroke="${colorHex}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 29H15l5 6" stroke="${colorHex}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  if(kind==='discardall')return `<svg viewBox="0 0 48 48" fill="none"><rect x="9" y="12" width="16" height="22" rx="3" fill="${colorHex}" stroke="#fff" stroke-width="2" transform="rotate(-12 17 23)"/><rect x="17" y="10" width="16" height="22" rx="3" fill="${colorHex}" stroke="#fff" stroke-width="2"/><rect x="24" y="13" width="16" height="22" rx="3" fill="${colorHex}" stroke="#fff" stroke-width="2" transform="rotate(12 32 24)"/><path d="M24 27v11m0 0-5-5m5 5 5-5" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  if(kind==='draw'){
+    const n=drawValue===4?4:2;
+    if(n===2)return `<svg viewBox="0 0 48 48" fill="none"><rect x="10" y="16" width="18" height="25" rx="3.5" fill="${colorHex}" stroke="#fff" stroke-width="2.5"/><rect x="20" y="7" width="18" height="25" rx="3.5" fill="${colorHex}" stroke="#fff" stroke-width="2.5"/></svg>`;
+    return `<svg viewBox="0 0 48 48" fill="none"><rect x="6" y="19" width="14" height="20" rx="3" fill="${colorHex}" stroke="#fff" stroke-width="2"/><rect x="14" y="13" width="14" height="20" rx="3" fill="${colorHex}" stroke="#fff" stroke-width="2"/><rect x="22" y="19" width="14" height="20" rx="3" fill="${colorHex}" stroke="#fff" stroke-width="2"/><rect x="28" y="8" width="14" height="20" rx="3" fill="${colorHex}" stroke="#fff" stroke-width="2"/></svg>`;
+  }
+  if(kind==='wild_draw')return `<svg viewBox="0 0 48 48" fill="none"><rect x="6" y="16" width="14" height="21" rx="3" fill="#d72600" stroke="#fff" stroke-width="2" transform="rotate(-14 13 26)"/><rect x="13" y="11" width="14" height="21" rx="3" fill="#0956bf" stroke="#fff" stroke-width="2" transform="rotate(-4 20 21)"/><rect x="21" y="10" width="14" height="21" rx="3" fill="#379711" stroke="#fff" stroke-width="2" transform="rotate(6 28 20)"/><rect x="28" y="15" width="14" height="21" rx="3" fill="#ecd407" stroke="#fff" stroke-width="2" transform="rotate(16 35 25)"/></svg>`;
+  if(kind==='wild_rev_draw')return `<svg viewBox="0 0 48 48" fill="none"><rect x="7" y="15" width="12" height="18" rx="2.5" fill="#d72600" stroke="#fff" stroke-width="2" transform="rotate(-12 13 24)"/><rect x="17" y="10" width="12" height="18" rx="2.5" fill="#0956bf" stroke="#fff" stroke-width="2"/><rect x="27" y="14" width="12" height="18" rx="2.5" fill="#379711" stroke="#fff" stroke-width="2" transform="rotate(12 33 23)"/><path d="M12 35h22l-4-4" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 41H14l4 4" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return '';
+}
 function unoCardHTML(c,big=false){
   if(!c)return '';
-  const sym=c.kind==='num'?String(c.value)
-    :c.kind==='skip'?'⊘'
-    :c.kind==='rev'?'⇄'
-    :c.kind==='skipall'?'⊘★'
-    :c.kind==='discardall'?'⌧'
-    :c.kind==='wild_rev_draw'?'⇄+4'
-    :c.kind==='wild_draw'?('+'+c.drawValue)
-    :c.value;
-  const sub=c.kind==='skipall'?'ALL'
-    :c.kind==='discardall'?'DROP'
-    :c.kind==='wild_rev_draw'?'WILD'
-    :c.kind==='wild_draw'?'WILD'
-    :c.kind==='num'&&c.value===0?'PASS'
-    :c.kind==='num'&&c.value===7?'SWAP'
-    :'';
-  const corner=c.kind==='skip'?'⊘':c.kind==='rev'?'⇄':c.kind==='skipall'?'★':c.kind==='discardall'?'⌧':c.drawValue?'+'+c.drawValue:c.value;
-  return `<div class="ucard c-${c.color}${big?' big':''}"><span class="ucard-corner tl">${corner}</span><span class="ucard-mid">${sym}</span>${sub?`<span class="ucard-sub">${sub}</span>`:''}<span class="ucard-corner br">${corner}</span></div>`;
-}
-function unoGaugeSVG(count){
-  const total=25,filled=Math.min(total,count);
-  const segs=[];
-  for(let i=0;i<total;i++){
-    const a1=180+(i/total)*180+1.1,a2=180+((i+1)/total)*180-1.1;
-    const rad=a=>a*Math.PI/180;
-    const rO=78,rI=58,cx=95,cy=78;
-    const x1=cx+rO*Math.cos(rad(a1)),y1=cy+rO*Math.sin(rad(a1));
-    const x2=cx+rO*Math.cos(rad(a2)),y2=cy+rO*Math.sin(rad(a2));
-    const x3=cx+rI*Math.cos(rad(a2)),y3=cy+rI*Math.sin(rad(a2));
-    const x4=cx+rI*Math.cos(rad(a1)),y4=cy+rI*Math.sin(rad(a1));
-    const col=i<filled?(i<12?'#22c55e':i<19?'#f59e0b':'#ef4444'):'rgba(148,163,184,0.18)';
-    segs.push(`<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A${rO},${rO} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} L${x3.toFixed(1)},${y3.toFixed(1)} A${rI},${rI} 0 0,0 ${x4.toFixed(1)},${y4.toFixed(1)} Z" fill="${col}"/>`);
+  const pal={R:'#d72600',B:'#0956bf',G:'#379711',Y:'#d4b000',W:'#111318'}[c.color]||'#111318';
+  let corner='',mid='';
+  if(c.kind==='num'){
+    corner=unoNumFmt(c.value);
+    const sub=c.value===0?'<span class="ucard-micro">↻ PASS</span>':c.value===7?'<span class="ucard-micro">⇄ SWAP</span>':'';
+    mid=`<span class="ucard-num">${unoNumFmt(c.value)}</span>${sub}`;
+  }else if(c.kind==='skip'){
+    corner=`<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8" stroke="currentColor" stroke-width="3.2"/><line x1="6.5" y1="17.5" x2="17.5" y2="6.5" stroke="currentColor" stroke-width="3.2"/></svg>`;
+    mid=`<span class="ucard-icon">${unoActionSVG('skip',pal)}</span>`;
+  }else if(c.kind==='skipall'){
+    corner=`<svg viewBox="0 0 24 24" fill="none"><circle cx="10" cy="13" r="6" stroke="currentColor" stroke-width="2.6"/><line x1="6" y1="17" x2="14" y2="9" stroke="currentColor" stroke-width="2.6"/><circle cx="15" cy="9" r="5" stroke="currentColor" stroke-width="2.2"/></svg>`;
+    mid=`<span class="ucard-icon">${unoActionSVG('skipall',pal)}</span>`;
+  }else if(c.kind==='rev'){
+    corner=`<svg viewBox="0 0 24 24" fill="none"><path d="M5 9h12l-3-3M19 15H7l3 3" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    mid=`<span class="ucard-icon">${unoActionSVG('rev',pal)}</span>`;
+  }else if(c.kind==='discardall'){
+    corner=`×`;
+    mid=`<span class="ucard-icon">${unoActionSVG('discardall',pal)}</span>`;
+  }else if(c.kind==='draw'){
+    corner=`+${c.drawValue}`;
+    mid=`<span class="ucard-icon">${unoActionSVG('draw',pal,c.drawValue)}</span>`;
+  }else if(c.kind==='wild_draw'){
+    corner=`+${c.drawValue}`;
+    mid=`<span class="ucard-icon">${unoActionSVG('wild_draw',pal,c.drawValue)}</span><span class="ucard-wild-tag">+${c.drawValue}</span>`;
+  }else if(c.kind==='wild_rev_draw'){
+    corner=`⇄+4`;
+    mid=`<span class="ucard-icon">${unoActionSVG('wild_rev_draw',pal,4)}</span><span class="ucard-wild-tag">REV +4</span>`;
+  }else{
+    corner=String(c.value);
+    mid=`<span class="ucard-num">${esc(c.value)}</span>`;
   }
-  return `<svg viewBox="0 0 190 86" width="190" height="68" aria-hidden="true">${segs.join('')}</svg>`;
+  return `<div class="ucard c-${c.color}${big?' big':''}"><span class="ucard-corner tl">${corner}</span><div class="ucard-oval"><div class="ucard-mid">${mid}</div></div><span class="ucard-corner br">${corner}</span></div>`;
 }
 // Parametric non-overlapping opponent coordinates around left, top, and right perimeter.
 function unoOppCoords(n){
   const pts=[];
   if(!n)return pts;
   const leftN=Math.floor(n/3),rightN=Math.floor(n/3),topN=n-leftN-rightN;
-  // Left column going upward (bottom-left well above log & gauge -> upper-left)
   for(let i=0;i<leftN;i++){
     const f=leftN===1?0.5:i/(leftN-1);
-    const y=60-f*36; // 60% down to 24%
-    const x=leftN>2?8.5-Math.sin(f*Math.PI)*2.2:7.8;
+    const y=54-f*32; // 54% down to 22% (well clear of dock, UNO button, and action log)
+    const x=leftN>2?8.8-Math.sin(f*Math.PI)*1.5:8.2;
     pts.push({x,y});
   }
-  // Top arc left -> right
   for(let i=0;i<topN;i++){
     const f=topN===1?0.5:i/(topN-1);
     const x=22+f*56;
-    const y=11.0-Math.sin(f*Math.PI)*1.5;
+    const y=10.5-Math.sin(f*Math.PI)*1.5;
     pts.push({x,y});
   }
-  // Right column going downward (upper-right -> bottom-right well above UNO button)
   for(let i=0;i<rightN;i++){
     const f=rightN===1?0.5:i/(rightN-1);
-    const y=24+f*36;
-    const x=rightN>2?91.5+Math.sin(f*Math.PI)*2.2:92.2;
+    const y=22+f*32; // 22% down to 54% (well clear of UNO button)
+    const x=rightN>2?91.2+Math.sin(f*Math.PI)*1.5:91.8;
     pts.push({x,y});
   }
   return pts;
 }
+function unoPressCall(){
+  if(!G||G.phase!=='playing')return;
+  emit('uno');
+}
 function uiUnoNoMercy(){
   const g=G,me_=g.seats[g.you],playing=g.phase==='playing',myTurn=playing&&g.turn===g.you&&!me_.eliminated;
   if(!myTurn||g.pending)unoPendingWildCard=null;
-  const playable=new Set(g.playableIds||[]),catchable=new Set(g.catchable||[]);
+  const playable=new Set(g.playableIds||[]);
   const others=g.seats.map((_,i)=>(g.you+1+i)%g.seats.length).filter(i=>i!==g.you);
   const coords=unoOppCoords(others.length);
   if(g.banner&&g.banner.id!==unoLastBannerId){
@@ -1685,97 +1707,116 @@ function uiUnoNoMercy(){
     else if(g.banner.kind==='win')SOUND.win();
   }
   const dirRev=g.direction===-1;
+  // Silent full-pod click targets: no flashing hints at 1 card; green UNO ✓ only after earned!
   const pods=others.map((si,idx)=>{
     const s=g.seats[si],pt=coords[idx]||{x:50,y:10};
     const isAct=playing&&g.turn===si&&!s.eliminated;
     const isDanger=!s.eliminated&&s.count>=20;
-    const pillCls=s.count>=20?'high':s.count>=10?'mid':'low';
-    const pct=isAct?100:Math.min(100,s.count/25*100);
-    return `<div class="uno-pod${isAct?' is-active':''}${isDanger?' is-danger':''}${s.eliminated?' is-eliminated':''}" style="left:${pt.x}%;top:${pt.y}%">
-      ${catchable.has(si)?`<button class="uno-catch-btn" onclick="emit('catchUno',${si})">CALL!</button>`:s.saidUno&&!s.eliminated&&s.count===1?`<span class="uno-said-badge">UNO!</span>`:''}
-      <div class="uno-pod-av">${clean(s.av).startsWith('data:')?`<img src="${clean(s.av)}" alt="">`:clean(s.av)}</div>
+    const pillCls=s.count>=20?'high':s.count>=10?'mid':'';
+    const countText=s.eliminated?'OUT':(s.count>=20?`${s.count}/25`:s.count);
+    const subText=s.eliminated?'KNOCKED OUT':(isAct?'ACTIVE TURN':`Seat ${s.seatNum}`);
+    const av=clean(s.av);
+    return `<button type="button" class="uno-pod${isAct?' is-active':''}${isDanger?' is-danger':''}${s.eliminated?' is-eliminated':''}" style="left:${pt.x}%;top:${pt.y}%" ${playing&&!me_.eliminated&&!s.eliminated?`onclick="emit('catchUno',${si})"`:'disabled'} aria-label="${esc(s.name)} (${s.count} cards)">
+      ${s.saidUno&&!s.eliminated&&s.count===1?`<span class="uno-said-badge">UNO ✓</span>`:''}
+      <div class="uno-pod-av">${av.startsWith('data:')?`<img src="${av}" alt="">`:av}</div>
       <div class="uno-pod-meta">
         <div class="uno-pod-name">${esc(s.name)}</div>
-        <div class="uno-pod-seat">Player ${s.seatNum}</div>
-        <div class="uno-pod-bar"><i ${isAct?'id="uno-active-bar"':''} style="width:${pct}%"></i></div>
+        <div class="uno-pod-seat">${subText}</div>
       </div>
-      <div class="uno-count-pill ${pillCls}">${s.count}<small>/25</small></div>
-      ${s.eliminated?`<div class="uno-ko-stamp">KNOCKED OUT<br>${s.koCards}/25</div>`:isAct?`<div class="uno-active-tag">ACTIVE TURN</div>`:''}
-    </div>`;
+      <div class="uno-count-pill ${pillCls}">${countText}</div>
+      ${isAct?`<div class="uno-pod-bar"><i id="uno-active-bar" style="width:100%"></i></div>`:''}
+    </button>`;
   }).join('');
 
-  // Dynamic fanned hand for local player
-  const h=g.hand||[],nH=h.length,maxSpread=Math.min(28,nH*3.2);
-  const ov=nH>16?-38:nH>12?-30:nH>8?-22:-14;
+  // Overlapping hand tray with smooth hover lift & dimming
+  const h=g.hand||[],nH=h.length;
+  const ov=nH>16?-44:nH>12?-36:nH>9?-28:-22;
   const handHTML=h.map((c,i)=>{
-    const mid=(nH-1)/2||0,t=nH<=1?0:(i-mid)/(mid||1);
-    const rot=(t*maxSpread*0.55).toFixed(1),ty=(Math.abs(t)*Math.abs(t)*14).toFixed(1);
     const ok=myTurn&&!g.pending&&playable.has(c.id);
     const dim=myTurn&&!g.pending&&!playable.has(c.id);
-    return `<button class="uno-hcard${ok?' playable':''}${dim?' dim':''}" style="--ov:${ov}px;--rot:${rot}deg;--ty:${ty}px;--z:${i}" onclick="unoPlayCard(${c.id},${c.color==='W'})" aria-label="${esc(c.color)} ${esc(c.value)}">${unoCardHTML(c,false)}</button>`;
+    return `<button class="uno-hcard${ok?' playable':''}${dim?' dim':''}" style="--ov:${ov}px" onclick="unoPlayCard(${c.id},${c.color==='W'})" aria-label="${esc(c.color)} ${esc(c.value)}">${unoCardHTML(c,false)}</button>`;
   }).join('');
 
   // Action log
-  const logHTML=(g.log||[]).slice(-18).map(l=>`<div class="uno-log-line ${l.kind||''}"><span class="tm">[${esc(l.time)}]</span>${esc(l.text)}</div>`).join('');
+  const logHTML=(g.log||[]).slice(-20).map(l=>`<div class="uno-log-line ${l.kind||''}">• ${esc(l.text)}</div>`).join('');
 
-  // Modals (Tutorial -> Pre-game Ready Lobby -> Wild Picker -> 7 Swap -> Results)
+  // Modals (Quick Rules -> Pre-game Lobby -> Wild Picker -> 7 Swap -> Results)
   let modal='';
   if(unoTutorialOpen){
-    modal=`<div class="uno-modal-bg"><div class="uno-modal">
-      <h2>UNO No Mercy by G — Quick Tutorial</h2>
-      <p style="text-align:center;color:#94a3b8;margin-bottom:8px">6–14 Players • 3 Shuffled 168-Card Decks (504 Cards) • 25-Card Instant Knockout</p>
-      <div class="uno-tut-grid">
-        <div class="uno-tut-card"><h3>1. Setup &amp; Mercy Rule</h3><p>Each player starts with <b>7 cards</b>. If you ever hold <b>25+ cards</b>—even mid-turn—you are <b>KNOCKED OUT</b> immediately and your cards shuffle back into the deck.</p></div>
-        <div class="uno-tut-card"><h3>2. Penalty Stacking</h3><p>Facing a <b>+2, +4, +6, +10, or Wild Reverse +4</b>? Stack a draw card of <b>equal or higher value</b>, or draw the entire accumulated stack and lose your turn.</p></div>
-        <div class="uno-tut-card"><h3>3. Special Cards</h3><ul><li><b>0 (Pass All):</b> Everyone passes their hand in turn order.</li><li><b>7 (Swap):</b> Must swap hands with any surviving player.</li><li><b>Discard All:</b> Drop every card of that color at once.</li><li><b>Skip Everyone:</b> Take another turn immediately!</li></ul></div>
-        <div class="uno-tut-card"><h3>4. Draw &amp; Win Paths</h3><p>No playable card? Draw 1-by-1 until playable (or KO at 25). Hit <b>UNO!</b> at 1–2 cards or draw +2 if caught. Win by hitting <b>0 cards</b> or being the <b>Last Player Standing</b>.</p></div>
+    modal=`<div class="uno-modal-bg"><div class="uno-modal wide">
+      <h2>⚡ UNO No Mercy — Quick Rules (6–14 Players)</h2>
+      <div class="uno-rules-sec">
+        <h3>🎯 How to Win</h3>
+        <ul><li>Empty your hand first OR be the last player standing.</li></ul>
       </div>
-      <h3>Example 14-Player Chain</h3>
-      <p style="color:#cbd5e1">P1 drops <b>Red +2</b> → P2 stacks <b>Wild +6</b> (+8) → P3 stacks <b>Wild +6</b> (+14) → P4 holds 12, draws 14 = <b>26/25 KNOCKED OUT!</b> → P5 plays <b>Green 7</b> and steals a 2-card hand → P6 drops <b>Green Discard All</b> down to 1 and calls <b>UNO!</b> → P7 hits <b>Wild Reverse +4</b> flipping play back into P6!</p>
-      <div class="uno-modal-actions"><button class="uno-primary-btn" onclick="unoToggleTutorial(false)">Got It — Enter Table</button></div>
+      <div class="uno-rules-sec">
+        <h3>💀 The 25-Card Knockout</h3>
+        <ul><li>Hit <b>25+ cards</b> at any time = <b>Instant Elimination</b>.</li></ul>
+      </div>
+      <div class="uno-rules-sec">
+        <h3>⏱️ Your Turn (${g.turnSeconds||30}s Limit)</h3>
+        <ul>
+          <li>Match the top card's color, number, or symbol (or play a Wild).</li>
+          <li>No match? Click the <b>Draw Pile</b>—you automatically draw until you get a playable card.</li>
+          <li>1 card left? Hit <b>UNO!</b> before someone catches you (+2 penalty).</li>
+        </ul>
+      </div>
+      <div class="uno-rules-sec">
+        <h3>🔥 Special Power Cards</h3>
+        <ul>
+          <li><b>Draw Stack (+2, +4, +6, +10):</b> Pass the penalty forward by playing an equal or higher draw card—or take the whole stack.</li>
+          <li><b>7 (Swap):</b> Trade hands with any player you choose.</li>
+          <li><b>0 (Rotate):</b> Everyone passes their entire hand in the direction of play.</li>
+          <li><b>Discard All:</b> Dump every card of that color at once.</li>
+          <li><b>Skip Everyone:</b> Skip the whole table and take another turn immediately.</li>
+        </ul>
+      </div>
+      <div class="uno-modal-actions"><button class="uno-primary-btn" onclick="unoToggleTutorial(false)">Got It — Enter Lobby</button></div>
     </div></div>`;
   }else if(g.phase==='waiting'){
     const seatGrid=Array.from({length:g.targetPlayers},(_,i)=>{
       const s=g.seats[i];
-      if(!s)return `<div class="uno-lseat empty"><span>🪑</span><span>Seat ${i+1} · Open</span></div>`;
-      return `<div class="uno-lseat${s.ready?' ready':''}"><span>${clean(s.av).startsWith('data:')?'😎':clean(s.av)}</span><div style="min-width:0;overflow:hidden"><div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.name)}</div><div style="font-size:10px;color:${s.ready?'#4ade80':'#fbbf24'}">P${i+1} · ${s.ready?'READY':'NOT READY'}</div></div></div>`;
+      if(!s)return `<div class="uno-lseat"><span>Seat ${i+1} · Open</span><span class="wtag">BOT FILL</span></div>`;
+      return `<div class="uno-lseat${s.ready?' ready':''}"><span>${esc(s.name)} (P${i+1})</span><span class="${s.ready?'rtag':'wtag'}">${s.ready?'READY ✓':'WAITING'}</span></div>`;
     }).join('');
     modal=`<div class="uno-modal-bg"><div class="uno-modal">
-      <h2>Pre-Game Lobby • Room ${esc(g.code)}</h2>
-      <div class="uno-picker-row"><span>Total Players (6–14):</span>${[6,8,10,12,14].map(n=>`<button class="uno-pill-opt${g.targetPlayers===n?' on':''}" onclick="emit('setTarget',${n})">${n}P</button>`).join('')}<input type="number" min="6" max="14" value="${g.targetPlayers}" style="width:58px;padding:4px 6px;border-radius:8px;margin:0" onchange="emit('setTarget',+this.value)"></div>
-      <div class="uno-picker-row"><span>Turn Timer (locked once started):</span>${[15,30,45].map(sec=>`<button class="uno-pill-opt${g.turnSeconds===sec?' on':''}" onclick="emit('setTimer',${sec})">${sec}s</button>`).join('')}</div>
+      <h2>UNO No Mercy — Multiplayer Lobby</h2>
+      <p style="text-align:center">Room <b>#${esc(g.code)}</b> • Supports <b>6 to 14 players</b> (3× 168-card decks = 504 cards).</p>
+      <div class="uno-picker-row"><span>Table Size:</span>${[6,8,10,12,14].map(n=>`<button class="uno-pill-opt${g.targetPlayers===n?' on':''}" onclick="emit('setTarget',${n})">${n}P</button>`).join('')}<input type="number" min="6" max="14" value="${g.targetPlayers}" style="width:58px;padding:4px 6px;border-radius:6px;margin:0;background:#1e293b;border:1px solid #475569;color:#f1f5f9" onchange="emit('setTarget',+this.value)"></div>
+      <div class="uno-picker-row"><span>Turn Timer (locked mid-round):</span>${[15,30,45].map(sec=>`<button class="uno-pill-opt${g.turnSeconds===sec?' on':''}" onclick="emit('setTimer',${sec})">${sec}s</button>`).join('')}</div>
       <div class="uno-lobby-seats">${seatGrid}</div>
       <div class="uno-modal-actions">
-        <button class="uno-sec-btn" onclick="unoToggleTutorial(true)">Tutorial</button>
+        <button class="uno-sec-btn" onclick="unoToggleTutorial(true)">Rules</button>
         <button class="uno-sec-btn" onclick="emit('fillBots')">Fill Bots (${g.seats.length}/${g.targetPlayers})</button>
-        <button class="uno-sec-btn" onclick="emit('toggleReady')">${me_.ready?'Set Not Ready':'Ready Up'}</button>
-        <button class="uno-primary-btn" onclick="emit('start')">Start Match (${Math.max(g.seats.length,g.targetPlayers)}P)</button>
+        <button class="uno-sec-btn" onclick="emit('toggleReady')">${me_.ready?'Not Ready':'Ready'}</button>
+        <button class="uno-primary-btn" onclick="emit('start')">READY &amp; START MATCH</button>
       </div>
     </div></div>`;
   }else if(g.phase==='playing'&&(unoPendingWildCard!=null||g.pending?.type==='color')){
-    modal=`<div class="uno-modal-bg"><div class="uno-modal" style="max-width:360px;text-align:center">
-      <h2>Pick Active Color</h2>
+    modal=`<div class="uno-modal-bg"><div class="uno-modal" style="max-width:400px;text-align:center">
+      <h2>Choose Active Color</h2>
+      <p>Select the color for the next player in turn order.</p>
       <div class="uno-color-grid">
         <button class="uno-qbtn R" onclick="unoPickWild('R')">RED</button>
         <button class="uno-qbtn B" onclick="unoPickWild('B')">BLUE</button>
         <button class="uno-qbtn G" onclick="unoPickWild('G')">GREEN</button>
         <button class="uno-qbtn Y" onclick="unoPickWild('Y')">YELLOW</button>
       </div>
-      ${unoPendingWildCard!=null?`<button class="uno-sec-btn" onclick="unoCancelWild()">Cancel</button>`:''}
+      ${unoPendingWildCard!=null?`<div class="uno-modal-actions"><button class="uno-sec-btn" onclick="unoCancelWild()">Cancel</button></div>`:''}
     </div></div>`;
   }else if(g.phase==='playing'&&g.pending?.type==='swap'){
     const targets=g.seats.map((s,i)=>({s,i})).filter(x=>x.i!==g.you&&!x.s.eliminated);
-    modal=`<div class="uno-modal-bg"><div class="uno-modal" style="max-width:560px">
-      <h2>7 — Swap Hands!</h2>
-      <p style="text-align:center;color:#94a3b8">You must swap your <b>${me_.count}</b> cards with one surviving player:</p>
-      <div class="uno-swap-grid">${targets.map(({s,i})=>`<button class="uno-swap-btn" onclick="emit('pickSwap',${i})"><span>${clean(s.av).startsWith('data:')?'😎':clean(s.av)} ${esc(s.name)} <small>(P${s.seatNum})</small></span><span class="uno-count-pill ${s.count>=20?'high':s.count>=10?'mid':'low'}">${s.count}</span></button>`).join('')}</div>
+    modal=`<div class="uno-modal-bg"><div class="uno-modal" style="max-width:480px;text-align:center">
+      <h2>7 Played — Swap Hands!</h2>
+      <p>Pick an active player to trade your entire <b>${me_.count}-card</b> hand with.</p>
+      <div class="uno-swap-grid">${targets.map(({s,i})=>`<button class="uno-swap-btn" onclick="emit('pickSwap',${i})"><span>${esc(s.name)} (P${s.seatNum})</span><span>${s.count} cards</span></button>`).join('')}</div>
     </div></div>`;
   }else if(g.phase==='results'){
     const w=g.seats[g.winner];
-    modal=`<div class="uno-modal-bg"><div class="uno-modal" style="max-width:480px;text-align:center">
+    modal=`<div class="uno-modal-bg"><div class="uno-modal" style="max-width:440px;text-align:center">
       <h2>🏆 ${esc(w?.name||'Winner')} Wins!</h2>
-      <p style="font-size:15px;color:#fde68a">${g.winReason==='mercy'?'Last Player Standing (Mercy Elimination Victory)':'Shedding Victory — Emptied Hand!'}</p>
-      <p style="color:#94a3b8">${g.aliveCount}/${g.seats.length} players survived • Round ${g.round}</p>
+      <p style="font-size:14px;color:#ffd166">${g.winReason==='mercy'?'Last Player Standing (Mercy Victory)':'Emptied their hand first!'}</p>
+      <p>${g.aliveCount}/${g.seats.length} players survived • Round ${g.round}</p>
       <div class="uno-modal-actions">
         <button class="uno-sec-btn" onclick="home()">Back to Lobby</button>
         <button class="uno-primary-btn" data-next onclick="emit('start')">Next Round</button>
@@ -1786,65 +1827,68 @@ function uiUnoNoMercy(){
   const banner=unoActiveBanner?`<div class="uno-banner ${unoActiveBanner.kind}"><b>${esc(unoActiveBanner.title)}</b><span>${esc(unoActiveBanner.subtitle)}</span></div>`:'';
   const curName=g.seats[g.turn]?.name||'Waiting';
   const deckNeedsAction=myTurn&&!g.pending&&(g.stack>0||!playable.size);
+  const mercyPct=Math.min(100,(me_.count/25)*100);
+  const mercyCol=me_.count>=20?'#ff3b5c':(me_.count>=12?'#ffd166':'#2ee59d');
 
   app.innerHTML=`<div class="uno-root${unoThemeAlt?' theme-emerald':''}">
     <header class="uno-topbar">
-      <div class="uno-top-left"><span class="uno-room-tag">ROOM #${esc(g.code)}</span><span class="uno-mode-tag">NO MERCY • ${g.seats.length||g.targetPlayers}P • ${g.turnSeconds}S TURN</span></div>
-      <div class="uno-top-mid"><span id="uno-clock" class="uno-clock">ROUND ${g.round||1} - 00:00</span>${playing?`<span class="uno-turn-pill">${esc(curName)}'S TURN • <span id="uno-turn-sec">${g.turnSeconds}s</span></span>`:''}</div>
+      <div class="uno-top-left">
+        <span class="uno-badge">ROOM #${esc(g.code)}</span>
+        <span class="uno-badge danger">NO MERCY • ${g.seats.length||g.targetPlayers}P • 25-CARD KO</span>
+      </div>
+      <div class="uno-turn-pill">
+        <span>${playing?`${esc(curName.toUpperCase())}'S TURN`:'WAITING IN LOBBY'}</span>
+        <span id="uno-turn-sec">${g.turnSeconds}s</span>
+      </div>
       <div class="uno-top-right">
-        <button class="uno-icon-btn" title="Tutorial / Rules" aria-label="Tutorial" onclick="unoToggleTutorial(true)">?</button>
-        <button class="uno-icon-btn" title="Toggle Table Theme" aria-label="Theme" onclick="unoToggleTheme()">◐</button>
-        <button class="uno-icon-btn" title="Sound" aria-label="Sound" onclick="toggleSound()">${muted?'🔇':'🔊'}</button>
-        <button class="uno-icon-btn" title="Back to Lobby" aria-label="Exit to Lobby" onclick="home()">⏻</button>
+        <button class="uno-btn-sm" onclick="unoToggleTutorial(true)">? Rules</button>
+        <button class="uno-btn-sm" onclick="unoToggleTheme()" aria-label="Toggle table theme">◐</button>
+        <button class="uno-btn-sm" onclick="toggleSound()">${muted?'🔇':'🔊'}</button>
+        <button class="uno-btn-sm" onclick="home()">← Lobby</button>
       </div>
     </header>
     <div class="uno-arena">
       <div class="uno-rail">
         <svg class="uno-flow-svg" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
-          <defs><linearGradient id="unoTrackGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#f59e0b"/><stop offset="35%" stop-color="#ef4444"/><stop offset="70%" stop-color="#a855f7"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>
-          <rect class="uno-flow-path${dirRev?' rev':''}" x="6" y="6" width="988" height="488" rx="244" ry="244" stroke="url(#unoTrackGrad)"/>
+          <rect class="uno-flow-path${dirRev?' rev':''}" x="12" y="12" width="976" height="476" rx="238" ry="238"/>
         </svg>
-        <span class="uno-dir-arrow uno-dir-top${dirRev?' rev':''}">${dirRev?'◀':'▶'}</span>
-        <span class="uno-dir-arrow uno-dir-right${dirRev?' rev':''}">${dirRev?'▲':'▼'}</span>
-        <span class="uno-dir-arrow uno-dir-bot${dirRev?' rev':''}">${dirRev?'▶':'◀'}</span>
-        <span class="uno-dir-arrow uno-dir-left${dirRev?' rev':''}">${dirRev?'▼':'▲'}</span>
+        <span class="uno-rail-arrow top${dirRev?' rev':''}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5l8 7-8 7" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="uno-rail-arrow right${dirRev?' rev':''}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5l8 7-8 7" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="uno-rail-arrow bot${dirRev?' rev':''}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5l8 7-8 7" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="uno-rail-arrow left${dirRev?' rev':''}" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M8 5l8 7-8 7" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </div>
-      ${pods}
       <div class="uno-center">
         <div class="uno-piles">
           <div class="uno-pile-col">
-            <button class="uno-deck-btn${deckNeedsAction?' pulse':''}" ${myTurn&&!g.pending?'':'disabled'} onclick="emit('draw')" aria-label="Draw card"><div class="uno-deck-oval"><strong>UNO</strong><span>NO MERCY</span></div></button>
+            <button class="uno-deck-btn${deckNeedsAction?' pulse':''}" ${myTurn&&!g.pending?'':'disabled'} onclick="emit('draw')" aria-label="Draw pile">
+              <div class="uno-deck-oval"><span>UNO</span></div>
+            </button>
             <div class="uno-pile-label">DRAW PILE (${g.drawCount})</div>
           </div>
           <div class="uno-pile-col">
             <div class="uno-discard-ring ring-${g.activeColor||'R'}">
-              ${g.stack>0?`<div class="uno-stack-badge">+${g.stack}<small>STACK!</small></div>`:''}
+              ${g.stack>0?`<div class="uno-stack-badge">+${g.stack} STACK!</div>`:''}
               ${unoCardHTML(g.topCard,true)}
             </div>
-            <div class="uno-pile-label">CURRENT COLOR: <b class="c-${g.activeColor||'R'}">${UNO_COLOR_NAMES[g.activeColor]||'RED'}</b></div>
+            <div class="uno-pile-label">COLOR: <b class="c-${g.activeColor||'R'}">${UNO_COLOR_NAMES[g.activeColor]||'RED'}</b></div>
           </div>
         </div>
-        <div class="uno-mode-strip">${g.seats.length||g.targetPlayers} PLAYERS • ${g.aliveCount} ALIVE • 25-CARD ELIMINATION</div>
+        <div class="uno-dir-chip">${dirRev?'↺ COUNTERCLOCKWISE':'↻ CLOCKWISE'} • ${g.aliveCount}/${g.seats.length||g.targetPlayers} ALIVE</div>
       </div>
-      <div class="uno-log" aria-label="Live action log">${logHTML||'<div class="uno-log-line">Waiting for match to start…</div>'}</div>
+      ${pods}
+      <div class="uno-log" aria-label="Live action log">${logHTML||'<div class="uno-log-line">• Waiting for match to start…</div>'}</div>
       <div class="uno-dock">
-        <div class="uno-gauge-box">
-          <div class="uno-gauge-wrap">
-            ${unoGaugeSVG(me_.count)}
-            <div class="uno-gauge-text${me_.count>=20?' danger':''}">${me_.count}/25 CARDS</div>
-            <div class="uno-gauge-sub">MERCY LIMIT: 25</div>
+        <div class="uno-dock-hud">
+          <div class="uno-mercy-meter">
+            <div class="uno-mercy-text"><span>MERCY DANGER</span><span class="${me_.count>=20?'danger':''}">${me_.count}/25</span></div>
+            <div class="uno-mercy-track"><div class="uno-mercy-fill" style="width:${mercyPct}%;background:${mercyCol}"></div></div>
+          </div>
+          <div class="uno-dock-actions">
+            ${myTurn&&g.stack>0?`<button class="uno-take-btn" onclick="emit('draw')">TAKE +${g.stack}</button>`:''}
+            <button class="uno-btn${me_.saidUno&&me_.count===1?' called':''}" ${playing&&!me_.eliminated?'':'disabled'} onclick="unoPressCall()">${me_.saidUno&&me_.count===1?'UNO ✓':'UNO!'}</button>
           </div>
         </div>
-        <div class="uno-hand-zone">
-          <div class="uno-hand">${handHTML}</div>
-          <div class="uno-my-plate${myTurn?' is-active':''}">${esc(me_.name)} · P${me_.seatNum}${me_.eliminated?' · KNOCKED OUT':myTurn?(g.stack>0?` · STACK +${g.stackTopValue}+ OR DRAW +${g.stack}`:' · YOUR TURN'):''}</div>
-        </div>
-        <div class="uno-right-dock">
-          ${myTurn&&g.stack>0?`<button class="uno-take-btn" onclick="emit('draw')">TAKE +${g.stack}</button>`:''}
-          <button class="uno-btn${me_.saidUno&&me_.count<=2?' called':me_.count<=2&&playing&&!me_.eliminated?' pulse':''}" ${playing&&!me_.eliminated&&me_.count<=2?'':'disabled'} onclick="emit('uno')">${me_.saidUno&&me_.count<=2?'UNO! ✓':'UNO!'}</button>
-          <div class="uno-local-timer"><i id="uno-local-bar" style="width:100%"></i></div>
-          <div id="uno-local-sec" class="uno-local-sec">${g.turnSeconds}s TURN</div>
-        </div>
+        <div class="uno-hand">${handHTML}</div>
       </div>
       ${banner}
       ${modal}
