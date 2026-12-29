@@ -378,6 +378,8 @@ module.exports = io => {
     const ko = checkMercy(t, seatIdx);
     if (!ko && isTimeout) {
       pushBanner(t, 'timeout', `TIME'S UP! ${s.name.toUpperCase()}`, `No card discarded — drew +${drawn} (+${stackAmt} stack, +1 timeout)`, seatIdx);
+    } else if (!ko) {
+      pushBanner(t, 'stack', `DREW +${drawn} PENALTY`, `${s.name} took the stack (${s.hand.length}/${MERCY_LIMIT})`, seatIdx);
     }
     if (ko && checkVictory(t)) return;
     advanceTurn(t, 1);
@@ -407,9 +409,13 @@ module.exports = io => {
     }
     if (!found) {
       addLog(t, `${s.name} drew ${drawn} cards (deck empty). Turn passed.`, 'info');
+      pushBanner(t, 'draw', 'DRAW EMPTY', `${s.name} drew +${drawn} — turn passed`, seatIdx);
       return advanceTurn(t, 1);
     }
     addLog(t, `${s.name} drew ${drawn} card${drawn === 1 ? '' : 's'} and immediately played ${cardLabel(found)}!`, 'info');
+    if (drawn > 0) {
+      pushBanner(t, 'draw', `AUTO-DREW +${drawn}`, `${s.name} played ${cardLabel(found)}`, seatIdx);
+    }
     if (isWild(found)) {
       if (isAuto || s.bot || !s.id) {
         return executePlay(t, seatIdx, found.id, dominantColor(s.hand), null);
@@ -506,14 +512,19 @@ module.exports = io => {
         t.discardPile.push(...dropped, card);
       }
       addLog(t, `${s.name} played ${cardLabel(card)} — dropped ${dropped.length + 1} ${COLOR_NAMES[card.color]} cards!`, 'special');
+      pushBanner(t, 'discardall', 'DISCARD ALL!', `${s.name} dumped ${dropped.length + 1} ${COLOR_NAMES[card.color]} cards`, seatIdx);
     } else if (isDrawCard(card)) {
       t.stack += card.drawValue;
       t.stackTopValue = card.drawValue;
+      const nextP = nextAliveFrom(t, seatIdx, 1);
       if (card.kind === 'wild_rev_draw') {
         t.direction *= -1;
+        const revNext = nextAliveFrom(t, seatIdx, 1);
         addLog(t, `${s.name} played Wild Reverse +4 (${COLOR_NAMES[t.activeColor]})! STACK +${t.stack}`, 'stack');
+        pushBanner(t, 'stack', `REV +4 • STACK +${t.stack}`, `${s.name} flipped ${t.direction === 1 ? 'CW' : 'CCW'} → ${t.seats[revNext]?.name || 'next'}`, seatIdx);
       } else {
         addLog(t, `${s.name} stacked ${cardLabel(card)}${isWild(card) ? ` (${COLOR_NAMES[t.activeColor]})` : ''}! STACK +${t.stack}`, 'stack');
+        pushBanner(t, 'stack', `STACK +${t.stack}!`, `${s.name} played ${cardLabel(card)} → ${t.seats[nextP]?.name || 'next'}`, seatIdx);
       }
     } else {
       addLog(t, `${s.name} played ${cardLabel(card)}.`, 'play');
@@ -560,6 +571,7 @@ module.exports = io => {
     if (card.kind === 'skip') {
       const skipped = nextAliveFrom(t, seatIdx, 1);
       addLog(t, `${t.seats[skipped]?.name || 'Next player'} skipped!`, 'special');
+      pushBanner(t, 'skip', 'SKIPPED!', `${t.seats[skipped]?.name || 'Next player'} skipped by ${s.name}`, skipped);
       return advanceTurn(t, 2);
     }
 
@@ -573,7 +585,13 @@ module.exports = io => {
       t.direction *= -1;
       const aliveCount = aliveSeats(t).length;
       addLog(t, `Direction flipped ${t.direction === 1 ? 'clockwise' : 'counterclockwise'}!`, 'special');
-      return advanceTurn(t, aliveCount === 2 ? 2 : 1);
+      if (aliveCount === 2) {
+        const skipped = nextAliveFrom(t, seatIdx, 1);
+        pushBanner(t, 'rev', 'REVERSED — SKIPPED!', `${t.seats[skipped]?.name || 'Opponent'} skipped by ${s.name}`, skipped);
+        return advanceTurn(t, 2);
+      }
+      pushBanner(t, 'rev', 'REVERSED!', `${s.name} flipped play ${t.direction === 1 ? '↻ CW' : '↺ CCW'}`, seatIdx);
+      return advanceTurn(t, 1);
     }
 
     advanceTurn(t, 1);

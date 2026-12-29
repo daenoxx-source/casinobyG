@@ -6,7 +6,7 @@
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="script" href="/socket.io/socket.io.min.js">
-<title>Casino ni G</title>
+<title>Casino by G</title>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&family=Playfair+Display:wght@700&display=swap">
 <style>
 :root{--gold:#d8b76a;--ivory:#fbf6e9}
@@ -105,37 +105,200 @@ body:not(.lobby) main{max-width:none!important;width:100%!important;margin:0!imp
 .turn-pill{background:#e0a91b;color:#1d1400;font-weight:800;border-radius:999px;padding:4px 12px;font-size:13px}
 
 
-/* ===== Lobby ===== */
-body.lobby{margin:0;min-height:100dvh;background:#1a120c;overflow-x:hidden}
+/* ===== Lobby (New Glassmorphic Multiplayer Lobby) ===== */
+body.lobby{margin:0;min-height:100dvh;background:#0f1126;overflow-x:hidden}
 body.lobby>#back{display:none}
 body.lobby main{max-width:none;width:100%;margin:0;padding:0;border:0;outline:0;border-radius:0}
-.lb{min-height:100dvh;display:flex;flex-direction:column;color:#f5e6c8;background:radial-gradient(ellipse 90% 60% at 50% 40%,#4a3220,#22170f 60%,#140d08)}
-.lb-hud{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:12px 18px;background:#0005;border-bottom:1px solid #c9a22766}
-.lb-player,.lb-right{display:flex;align-items:center;gap:8px}.lb-right{justify-content:flex-end}
-.lb-mid{display:flex;gap:12px;justify-content:center}
-.lb button{margin:0}
-.lb .tool,.lb select{background:#2f2015;color:#f5e6c8;border:2px solid #8a6a3a;border-radius:999px;padding:8px 16px;font-weight:700;font-size:14px}
-.lb .av{margin:0;width:40px;height:40px;line-height:40px;font-size:22px}
-.lb-main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:20px 16px 36px}
-.join{display:flex;gap:10px;align-items:stretch;justify-content:center;width:min(100%,640px)}
-.join input{flex:1;min-width:0;margin:0;border-radius:14px;border:3px solid #c9a227;background:#0007;font:800 1.7rem Nunito,system-ui,sans-serif;letter-spacing:.2em;padding:14px 16px;text-transform:uppercase}
-.join input::placeholder{letter-spacing:.02em;text-transform:none;font-weight:600;font-size:1.15rem}
-.join button{border-radius:14px;font-size:1.3rem;padding:0 34px}
-.games{display:flex;flex-direction:column;align-items:center;gap:clamp(12px,1.6vw,22px);width:min(100%,1440px)}
-.games-row{display:grid;gap:clamp(10px,1.4vw,20px);width:100%}
-.games-row.top{grid-template-columns:repeat(5,minmax(0,1fr));width:min(100%,1240px)}
-.games-row.bot{grid-template-columns:repeat(6,minmax(0,1fr));width:100%}
-.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:clamp(170px,30dvh,290px);padding:16px 8px;border-radius:22px;border:5px solid #c9a227;outline:1px solid #f3dc9a88;outline-offset:-12px;background:radial-gradient(circle at 50% 28%,#5a4030,#21150e 75%);color:#f5e6c8;box-shadow:0 12px 28px #000a;transition:transform .18s,box-shadow .18s,border-color .18s,background-color .18s}
-.tile:hover,.tile:focus-visible{transform:translateY(-12px) scale(1.06);border-color:#ffe58f;box-shadow:0 0 0 4px #ffd96666,0 0 38px 8px #e8b83099,0 22px 36px #000c;filter:brightness(1.18);z-index:2}
-.tile:active{transform:scale(.98)}
-.tile .art{display:flex;gap:6px;align-items:center;justify-content:center;margin:0;min-height:80px;font-size:clamp(42px,5vw,66px);line-height:1;color:inherit;text-shadow:none}
-.tile .mini{display:flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(34px,4vw,58px);height:clamp(48px,5.6vw,80px);background:#fffaf0;border-radius:7px;font:700 clamp(14px,1.6vw,22px)/1.05 Georgia,serif;color:#16110e;box-shadow:1px 3px 7px #0008}
-.tile .mini.r{color:#c4122f}
-.tile .art svg{width:.95em;height:.95em}.tile .disc{width:clamp(36px,3.8vw,56px);height:clamp(36px,3.8vw,56px)}
-.tile b{font:700 clamp(14px,1.7vw,21px) 'Playfair Display',Georgia,serif;background:linear-gradient(#7a222c,#4a1018);border:2px solid #c9a227;border-radius:9px;padding:6px 8px;width:88%;box-sizing:border-box}
-@media(max-width:980px){.games-row.top,.games-row.bot{grid-template-columns:repeat(3,minmax(0,1fr));width:100%}}
-@media(max-width:760px){.lb-hud{grid-template-columns:1fr 1fr}.lb-mid{grid-column:1/-1;order:3}.games-row.top,.games-row.bot{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.tile{min-height:150px}.lb-meta{display:none}.join input{font-size:1.3rem}.join button{padding:0 20px}}
-@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+.globby{--gl-bg1:#0f1126;--gl-bg2:#1b173d;--gl-glass:rgba(255,255,255,.06);--gl-border:rgba(255,255,255,.14);--gl-gold:#fbbf24;--gl-muted:#a5b4fc;position:relative;min-height:100dvh;width:100%;font-family:'Segoe UI',system-ui,-apple-system,BlinkMacSystemFont,Roboto,sans-serif;background:radial-gradient(circle at 50% 15%,var(--gl-bg2) 0%,var(--gl-bg1) 75%);color:#fff;overflow-x:hidden;transition:background .4s ease;text-align:left}
+.globby.theme-emerald{--gl-bg1:#071917;--gl-bg2:#0f2e2a}
+.globby.theme-crimson{--gl-bg1:#1c0d16;--gl-bg2:#331426}
+.globby::before{content:"";position:fixed;inset:0;background-image:radial-gradient(2px 2px at 15% 25%,rgba(255,255,255,.25),transparent),radial-gradient(3px 3px at 82% 18%,rgba(167,139,250,.35),transparent),radial-gradient(2px 2px at 70% 75%,rgba(251,191,36,.25),transparent),radial-gradient(2px 2px at 28% 82%,rgba(52,211,153,.25),transparent);pointer-events:none;z-index:0}
+.globby *{box-sizing:border-box}
+.globby button,.globby input{font-family:inherit;margin:0}
+.globby-wrap{max-width:1320px;margin:0 auto;padding:18px 24px 36px;position:relative;z-index:1;display:flex;flex-direction:column;gap:24px}
+.globby-topbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;background:var(--gl-glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--gl-border);border-radius:20px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.globby-profile{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.globby-avatar{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#f59e0b,#ea580c);border:2px solid #fde68a;display:grid;place-items:center;font-size:24px;box-shadow:0 4px 12px rgba(245,158,11,.4);overflow:hidden;flex:none}
+.globby-avatar .av{width:100%;height:100%;margin:0;padding:0;border:0;background:none;border-radius:12px;display:grid;place-items:center;font-size:24px;line-height:1;overflow:hidden}
+.globby-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.globby-pinfo h2{margin:0;font-size:17px;font-weight:800;letter-spacing:.3px;color:#fff;font-family:inherit}
+.globby-pstats{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--gl-muted);margin-top:2px;flex-wrap:wrap}
+.globby-badge-pill{background:rgba(255,255,255,.1);padding:2px 8px;border-radius:999px;color:#e0e7ff;font-weight:600}
+.globby-btn-glass{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s ease}
+.globby-btn-glass:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+.globby-center{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.globby-btn-blue{background:linear-gradient(135deg,#3b82f6,#2563eb);border:none;box-shadow:0 4px 14px rgba(37,99,235,.4)}
+.globby-btn-purple{background:linear-gradient(135deg,#8b5cf6,#7c3aed);border:none;box-shadow:0 4px 14px rgba(124,58,237,.4)}
+.globby-theme-dots{display:flex;align-items:center;gap:7px;background:rgba(0,0,0,.28);padding:6px 10px;border-radius:999px;border:1px solid var(--gl-border)}
+.globby-dot{width:16px;height:16px;padding:0;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .2s,border-color .2s;display:block}
+.globby-dot:hover,.globby-dot.active{transform:scale(1.18);border-color:#fff}
+.globby-dot.emerald{background:#10b981}
+.globby-dot.crimson{background:#f43f5e}
+.globby-dot.indigo{background:#6366f1}
+.globby-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.globby-coin-pill{display:flex;align-items:center;gap:8px;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.4);padding:6px 14px;border-radius:999px;font-weight:800;font-size:14px;color:#fde68a;font-variant-numeric:tabular-nums}
+.globby-coin-icon{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fef08a,#f59e0b);color:#78350f;display:grid;place-items:center;font-size:11px;font-weight:800}
+.globby-refill-btn{background:rgba(16,185,129,.22);border:1px solid #34d399;color:#a7f3d0;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer;transition:transform .15s,background .15s}
+.globby-refill-btn:hover{background:rgba(16,185,129,.35);transform:translateY(-1px)}
+.globby-icon-btn{min-width:36px;height:36px;padding:0 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--gl-border);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;font-size:14px;font-weight:700;transition:.2s}
+.globby-icon-btn:hover{background:rgba(255,255,255,.18)}
+.globby-rooms-pill{cursor:default}
+.globby-rooms-pill:hover{background:rgba(255,255,255,.08)}
+
+/* Hero Room Hub + CASINO by G badge */
+.globby-hub{max-width:820px;width:100%;margin:16px auto 0;background:linear-gradient(135deg,rgba(88,28,135,.46),rgba(24,22,62,.82));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1.5px solid rgba(251,191,36,.5);border-radius:22px;padding:28px 26px 18px;box-shadow:0 14px 38px rgba(0,0,0,.42),inset 0 1px 0 rgba(254,240,138,.45),inset 0 0 28px rgba(168,85,247,.22);position:relative}
+.globby-hub::before{content:"";position:absolute;top:-1px;left:18%;right:18%;height:2px;background:linear-gradient(90deg,transparent,rgba(253,224,71,.9),transparent);pointer-events:none}
+.globby-brand-badge{position:absolute;top:0;left:50%;transform:translate(-50%,-54%);display:inline-flex;align-items:center;gap:10px;padding:7px 22px 8px;border-radius:999px;background:linear-gradient(180deg,rgba(48,34,82,.97),rgba(19,17,44,.99));border:1.5px solid rgba(251,191,36,.85);box-shadow:0 0 0 3px rgba(251,191,36,.12),0 0 24px rgba(251,191,36,.32),0 10px 24px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,248,200,.55);white-space:nowrap;z-index:4;pointer-events:none}
+.globby-brand-spark{color:#fde047;font-size:12px;line-height:1;text-shadow:0 0 10px rgba(253,224,71,.9)}
+.globby-brand-casino{font-family:'Segoe UI',system-ui,sans-serif;font-weight:900;font-size:21px;letter-spacing:1.4px;background:linear-gradient(180deg,#fff3c4 0%,#f8cf6e 55%,#d89c2e 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 4px rgba(0,0,0,.55))}
+.globby-brand-by{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:400;font-size:15px;color:#e5d9bd;margin:0 -2px}
+.globby-brand-g{width:26px;height:28px;display:block;flex:none;filter:drop-shadow(0 0 6px rgba(253,224,71,.55))}
+.globby-room-tag{position:absolute;top:14px;right:20px;font-size:11px;color:#c4b5fd;background:rgba(255,255,255,.08);padding:3px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.1)}
+.globby-room-row{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:8px}
+.globby-your-room{display:flex;align-items:center;gap:14px;padding-right:22px;border-right:1px solid rgba(255,255,255,.15)}
+.globby-room-label{font-size:12px;color:#ddd6fe;margin-bottom:2px}
+.globby-room-code{font-size:28px;font-weight:900;letter-spacing:2.5px;color:#f5d0fe;text-shadow:0 0 14px rgba(217,70,239,.45);line-height:1.1}
+.globby-btn-copy{background:linear-gradient(135deg,#10b981,#059669);border:1px solid #6ee7b7;color:#fff;padding:8px 16px;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 4px 12px rgba(16,185,129,.35);transition:transform .15s;white-space:nowrap}
+.globby-btn-copy:hover{transform:scale(1.04)}
+.globby-join-box{flex:1;display:flex;align-items:center;gap:12px;min-width:260px}
+.globby-join-input{flex:1;min-width:0;background:rgba(15,17,38,.65);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 16px;color:#fff;font-size:15px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;outline:none;transition:border-color .2s;text-align:left}
+.globby-join-input::placeholder{color:#94a3b8;font-weight:500;letter-spacing:0;text-transform:none}
+.globby-join-input:focus{border-color:var(--gl-gold)}
+.globby-btn-join{background:linear-gradient(180deg,#fde047 0%,#f59e0b 100%);border:1px solid #fef08a;color:#451a03;font-weight:800;font-size:15px;padding:12px 22px;border-radius:14px;cursor:pointer;box-shadow:0 6px 18px rgba(245,158,11,.4);transition:transform .15s,box-shadow .15s;white-space:nowrap}
+.globby-btn-join:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(245,158,11,.55)}
+
+/* Game Showcase Grids (4 Featured Top + 7 Secondary Bottom — matched to reference) */
+.globby-featured{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.globby-secondary{display:grid;grid-template-columns:repeat(7,1fr);gap:13px}
+.globby-card{position:relative;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left;overflow:hidden;cursor:pointer;border:2px solid var(--gl-rim,rgba(255,255,255,.35));color:#fff;box-shadow:0 12px 26px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.4),inset 0 -22px 32px rgba(0,0,0,.3);transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s,border-color .22s,filter .22s;animation:globbyTileIn .22s ease-out backwards}
+.globby-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 75% 60% at 62% 38%,rgba(255,255,255,.16),transparent 70%)}
+@keyframes globbyTileIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+.globby-featured .globby-card{height:178px;padding:14px 16px 16px}
+.globby-secondary .globby-card{height:192px;align-items:center;justify-content:flex-end;gap:6px;text-align:center;padding:12px 8px 14px}
+.globby-card:hover,.globby-card:focus-visible{transform:translateY(-6px) scale(1.02);border-color:rgba(255,255,255,.85);box-shadow:0 20px 38px rgba(0,0,0,.55),0 0 22px var(--gl-glow,rgba(255,255,255,.22)),inset 0 1px 0 rgba(255,255,255,.55);filter:brightness(1.07);outline:none}
+.globby-card:active{transform:translateY(-2px) scale(.985)}
+.globby-card-tongits{background:radial-gradient(circle at 70% 42%,#24be88,#0e7c5a 58%,#084b36);--gl-rim:#53e0ab;--gl-glow:rgba(36,190,136,.45)}
+.globby-card-unonomercy{background:radial-gradient(circle at 68% 40%,#a83ee0,#651f94 58%,#360d55);--gl-rim:#e59dff;--gl-glow:rgba(192,86,245,.5)}
+.globby-card-pusoy{background:radial-gradient(circle at 68% 42%,#2f84ea,#164fa3 58%,#0b2859);--gl-rim:#7ec0ff;--gl-glow:rgba(47,132,234,.45)}
+.globby-card-poker{background:radial-gradient(circle at 68% 42%,#c52842,#7c1426 58%,#450814);--gl-rim:#ff8599;--gl-glow:rgba(225,45,75,.45)}
+.globby-card-bj{background:radial-gradient(circle at 50% 35%,#1eb29e,#0f746a 60%,#073e3a);--gl-rim:#5eead4;--gl-glow:rgba(30,178,158,.42)}
+.globby-card-lucky9{background:radial-gradient(circle at 50% 35%,#f2b346,#b97319 60%,#704008);--gl-rim:#fde08d;--gl-glow:rgba(242,179,70,.42)}
+.globby-card-inbetween{background:radial-gradient(circle at 50% 35%,#2ba0db,#116699 60%,#083a5a);--gl-rim:#7dd3fc;--gl-glow:rgba(43,160,219,.42)}
+.globby-card-unggoy{background:radial-gradient(circle at 50% 35%,#df8636,#9b4d16 60%,#5c2908);--gl-rim:#fdba74;--gl-glow:rgba(223,134,54,.42)}
+.globby-card-solitaire{background:radial-gradient(circle at 50% 35%,#25b07c,#107150 60%,#083f2e);--gl-rim:#6ee7b7;--gl-glow:rgba(37,176,124,.42)}
+.globby-card-chess{background:radial-gradient(circle at 50% 35%,#686fd8,#3d4298 60%,#21235c);--gl-rim:#a5b4fc;--gl-glow:rgba(104,111,216,.45)}
+.globby-card-checkers{background:radial-gradient(circle at 50% 35%,#c9364e,#7d1a2c 60%,#470b17);--gl-rim:#fda4af;--gl-glow:rgba(201,54,78,.42)}
+.globby-card-pill{align-self:flex-start;font-size:10px;font-weight:900;letter-spacing:.55px;text-transform:uppercase;padding:4px 10px;border-radius:999px;background:rgba(12,20,38,.42);border:1px solid rgba(255,255,255,.32);color:#fff;z-index:3;box-shadow:0 3px 8px rgba(0,0,0,.28)}
+.globby-card-pill.hot{background:linear-gradient(90deg,#f04c9f,#ff456e);border:1px solid rgba(255,255,255,.4)}
+.globby-card-pill.pop{background:linear-gradient(90deg,#fb923c,#f59e0b);border:1px solid rgba(255,255,255,.4)}
+.globby-card-art{pointer-events:none;z-index:2;transition:transform .24s cubic-bezier(.22,1,.36,1);filter:drop-shadow(0 8px 12px rgba(0,0,0,.42))}
+.globby-card-art svg{display:block;width:100%;height:100%;overflow:visible}
+.globby-featured .globby-card-art{position:absolute;right:8px;top:50%;transform:translateY(-48%);width:176px;height:138px}
+.globby-secondary .globby-card-art{position:relative;width:100%;max-width:136px;height:118px;margin-bottom:4px}
+.globby-featured .globby-card:hover .globby-card-art{transform:translateY(-52%) scale(1.06)}
+.globby-secondary .globby-card:hover .globby-card-art{transform:translateY(-4px) scale(1.06)}
+.globby-card-title{font-weight:900;letter-spacing:.5px;text-transform:uppercase;text-shadow:0 2px 8px rgba(0,0,0,.55);z-index:3}
+.globby-featured .globby-card-title{font-size:20px;margin-top:auto}
+.globby-secondary .globby-card-title{font-size:13.5px;line-height:1.15;min-height:16px}
+@media(max-width:1180px){.globby-featured{grid-template-columns:repeat(2,1fr)}.globby-secondary{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:640px){.globby-wrap{padding:14px 14px 28px;gap:16px}.globby-featured{grid-template-columns:1fr}.globby-featured .globby-card-art{width:158px;height:126px}.globby-secondary{grid-template-columns:repeat(2,1fr)}.globby-your-room{border-right:none;padding-right:0}.globby-room-tag{position:static;display:inline-block;margin:8px 0 2px}.globby-brand-casino{font-size:17px}.globby-brand-badge{padding:6px 15px 6px;gap:7px}.globby-hub{padding:26px 18px 16px}}
+@media(prefers-reduced-motion:reduce){.globby-card{animation:none!important;transition:none!important}}
+
+/* ===== Glassmorphic Settings & Rules Modals (matched to reference) ===== */
+.gmodal-bg{position:fixed;inset:0;z-index:120;background:rgba(7,9,22,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;animation:gmodalFade .18s ease-out}
+@keyframes gmodalFade{from{opacity:0}to{opacity:1}}
+.gmodal{position:relative;width:min(540px,95vw);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;border-radius:24px;overflow:hidden;color:#f8fafc;text-align:left;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;
+  background:radial-gradient(ellipse at 50% 0%,rgba(124,58,237,.32),transparent 58%),linear-gradient(180deg,rgba(44,39,86,.97) 0%,rgba(21,21,49,.98) 100%);
+  border:2px solid var(--gm-rim,rgba(196,132,252,.78));
+  box-shadow:0 28px 65px rgba(0,0,0,.72),0 0 36px var(--gm-glow,rgba(168,85,247,.32)),inset 0 1px 0 rgba(255,255,255,.35)}
+.gmodal.gold{--gm-rim:rgba(251,191,36,.72);--gm-glow:rgba(251,191,36,.24);background:radial-gradient(ellipse at 50% 0%,rgba(251,191,36,.2),transparent 56%),linear-gradient(180deg,rgba(42,37,74,.97) 0%,rgba(19,20,44,.98) 100%);width:min(620px,96vw)}
+.gmodal-head{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;padding:18px 46px 14px;border-bottom:1px solid rgba(255,255,255,.12);flex:none}
+.gmodal-head h2{margin:0;font-family:inherit;font-size:19px;font-weight:900;letter-spacing:.7px;text-transform:uppercase;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.5)}
+.gmodal-head .gm-ico{font-size:21px;filter:drop-shadow(0 0 8px rgba(196,132,252,.65))}
+.gmodal-close{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:34px;height:34px;margin:0;padding:0;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.08);color:#e2e8f0;font-size:20px;font-weight:400;line-height:1;display:grid;place-items:center;cursor:pointer;transition:background .15s,transform .15s}
+.gmodal-close:hover{background:rgba(255,255,255,.2);transform:translateY(-50%) scale(1.06)}
+.gmodal-body{padding:16px 22px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:14px;flex:1;min-height:0}
+.gmodal-label{font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.gmodal-input-wrap{position:relative;display:flex;align-items:center}
+.gmodal-input{width:100%;box-sizing:border-box;margin:0;background:rgba(15,18,40,.72);border:1.5px solid rgba(167,139,250,.32);border-radius:12px;padding:11px 38px 11px 14px;color:#fff;font-size:15px;font-weight:700;text-align:left;outline:none;transition:border-color .15s}
+.gmodal-input:focus{border-color:#fde047}
+.gmodal-input-ico{position:absolute;right:12px;opacity:.65;pointer-events:none;font-size:14px}
+.gmodal-select{width:100%;box-sizing:border-box;margin:0;background:rgba(15,18,40,.78);border:1.5px solid rgba(167,139,250,.32);border-radius:12px;padding:10px 14px;color:#fff;font-size:14px;font-weight:600;outline:none;cursor:pointer}
+.gmodal-select option{background:#1b183a;color:#fff}
+.gmodal-av-grid{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gmodal-av-btn{position:relative;width:54px;height:54px;margin:0;padding:0;border-radius:50%;border:2.5px solid rgba(255,255,255,.22);background:radial-gradient(circle at 35% 30%,rgba(139,92,246,.5),rgba(24,22,56,.95));font-size:28px;display:grid;place-items:center;cursor:pointer;transition:transform .16s,border-color .16s,box-shadow .16s;overflow:visible}
+.gmodal-av-btn:hover{transform:translateY(-2px) scale(1.06);border-color:rgba(255,255,255,.65)}
+.gmodal-av-btn.on{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,.28),0 6px 16px rgba(0,0,0,.5)}
+.gmodal-av-btn.on::after{content:"✓";position:absolute;right:-3px;bottom:-3px;width:20px;height:20px;border-radius:50%;background:linear-gradient(180deg,#fde047,#f59e0b);color:#451a03;font-size:11px;font-weight:900;display:grid;place-items:center;border:1.5px solid #1e1b3a}
+.gmodal-photo-link{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#c4b5fd;cursor:pointer;margin-top:4px;text-decoration:underline;text-underline-offset:3px}
+.gmodal-photo-link input{display:none}
+.gmodal-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.gmodal-row-title{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#e2e8f0}
+.gmodal-seg{display:inline-flex;align-items:center;gap:6px;background:rgba(15,18,40,.6);padding:4px;border-radius:999px;border:1px solid rgba(255,255,255,.12)}
+.gmodal-seg button{margin:0;padding:6px 14px;border-radius:999px;border:0;background:transparent;color:#cbd5e1;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s}
+.gmodal-seg button.on{background:linear-gradient(180deg,#fde047,#f59e0b);color:#451a03;font-weight:900;box-shadow:0 3px 10px rgba(245,158,11,.4)}
+.gmodal-switch{position:relative;width:50px;height:28px;margin:0;padding:0;border-radius:999px;border:1.5px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);cursor:pointer;transition:background .18s,border-color .18s;flex:none}
+.gmodal-switch::after{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .18s}
+.gmodal-switch.on{background:linear-gradient(135deg,#22c55e,#16a34a);border-color:#86efac}
+.gmodal-switch.on::after{transform:translateX(22px)}
+.gmodal-face-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gmodal-face-btn{margin:0;padding:9px 8px;border-radius:14px;background:rgba(15,18,40,.68);border:1.5px solid rgba(255,255,255,.16);color:#e2e8f0;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:all .15s;font-size:12px;font-weight:800}
+.gmodal-face-btn:hover{border-color:rgba(255,255,255,.45);transform:translateY(-1px)}
+.gmodal-face-btn.on{border-color:#fbbf24;background:rgba(251,191,36,.12);box-shadow:0 0 14px rgba(251,191,36,.25)}
+.gmodal-face-sample{width:38px;height:52px;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:900;font-size:18px;line-height:1}
+.gmodal-face-sample.classic{background:#fbf6e9;border:1px solid #9a8a60;color:#c4122f}
+.gmodal-face-sample.royal{background:linear-gradient(145deg,#fffef9,#efe5cc);border:2px solid #c99a2e;box-shadow:inset 0 0 0 2px #f6e7b8;color:#991b1b}
+.gmodal-face-sample.noir{background:linear-gradient(145deg,#1d213d,#0f1224);border:1.5px solid #fbbf24;box-shadow:0 0 8px rgba(251,191,36,.28);color:#fb7185}
+.gmodal-more{background:rgba(15,18,40,.52);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px}
+.gmodal-more summary{cursor:pointer;font-size:13px;font-weight:700;color:#c4b5fd;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.gmodal-more summary::-webkit-details-marker{display:none}
+.gmodal-more-body{display:flex;flex-direction:column;gap:10px;padding-top:10px}
+.gmodal-more-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.gmodal-foot{padding:12px 22px 18px;display:flex;justify-content:center;gap:10px;border-top:1px solid rgba(255,255,255,.08);flex:none}
+.gmodal-cta-green{margin:0;padding:12px 30px;border-radius:999px;background:linear-gradient(180deg,#34d399,#10b981 55%,#059669);border:1.5px solid #a7f3d0;color:#fff;font-size:14.5px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 8px 22px rgba(16,185,129,.42),inset 0 1px 0 rgba(255,255,255,.45);cursor:pointer;transition:transform .15s,filter .15s}
+.gmodal-cta-green:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.gmodal-cta-gold{margin:0;padding:12px 32px;border-radius:999px;background:linear-gradient(180deg,#fde047,#f59e0b 65%,#d97706);border:1.5px solid #fef08a;color:#451a03;font-size:14.5px;font-weight:900;letter-spacing:.6px;text-transform:uppercase;box-shadow:0 8px 22px rgba(245,158,11,.42),inset 0 1px 0 rgba(255,255,255,.6);cursor:pointer;transition:transform .15s,filter .15s}
+.gmodal-cta-gold:hover{transform:translateY(-2px);filter:brightness(1.07)}
+.gmodal-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 18px 10px;border-bottom:1px solid rgba(255,255,255,.1);background:rgba(12,14,32,.38);flex:none}
+.gmodal-tab{margin:0;padding:6px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#cbd5e1;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s}
+.gmodal-tab:hover{background:rgba(139,92,246,.22);color:#fff}
+.gmodal-tab.on{background:linear-gradient(135deg,#7c3aed,#5b21b6);border-color:#c4b5fd;color:#fff;box-shadow:0 4px 14px rgba(124,58,237,.5)}
+.gmodal-rule-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:13px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.gmodal-rule-card h4{margin:0 0 5px;font-size:14.5px;font-weight:800;color:#fff}
+.gmodal-rule-card p{margin:0;font-size:13px;line-height:1.5;color:#d6dcf0}
+.gmodal-rule-meta{font-size:11.5px;color:#fde68a;font-weight:700;letter-spacing:.4px;text-transform:uppercase;margin-bottom:2px}
+
+/* ===== 3 Selectable Front Card Styles (Classic stays 100% default!) ===== */
+:root[data-face-style="Royal"] .c,:root[data-face-style="Royal"] button.c{background:linear-gradient(145deg,#fffef8 0%,#f5ebd1 100%)!important;border:2px solid #c99a2e!important;box-shadow:inset 0 0 0 2px #f6e7b8,0 2px 3px #0006,0 7px 14px #0007!important}
+:root[data-face-style="Royal"] .c svg text[fill="#111"],:root[data-face-style="Royal"] .c svg text[fill="#111827"]{fill:#172554}
+:root[data-face-style="Royal"] .c svg text[fill="#c4122f"]{fill:#991b1b}
+:root[data-face-style="Noir"] .c,:root[data-face-style="Noir"] button.c{background:linear-gradient(145deg,#1d2240 0%,#0f1326 100%)!important;border:1.8px solid #fbbf24!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 10px rgba(251,191,36,.18),0 6px 14px rgba(0,0,0,.65)!important;color:#f8fafc!important}
+:root[data-face-style="Noir"] .c svg text[fill="#111"],:root[data-face-style="Noir"] .c svg text[fill="#111827"]{fill:#e0f2fe}
+:root[data-face-style="Noir"] .c svg text[fill="#c4122f"]{fill:#fb7185}
+:root[data-face-style="Noir"] .c svg rect[fill="#dce9f7"]{fill:#282f55;stroke:#fbbf24}
+
+/* ===== Lobby-Matched Glassmorphic Chrome for All Game Rooms ===== */
+body:not(.lobby):not(.uno-mode){background:radial-gradient(circle at 50% 10%,#1b173d 0%,#0f1126 78%)!important}
+body:not(.lobby)>#back{background:rgba(255,255,255,.09)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(196,181,253,.35)!important;color:#fff!important;box-shadow:0 6px 18px rgba(0,0,0,.38)!important;font-weight:700!important;transition:background .15s,transform .15s}
+body:not(.lobby)>#back:hover{background:rgba(255,255,255,.18)!important;transform:translateY(-1px)}
+body:not(.lobby) .room,body:not(.lobby) .badge{background:linear-gradient(135deg,rgba(46,31,84,.82),rgba(20,22,52,.88))!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1.5px solid rgba(251,191,36,.48)!important;color:#f5d0fe!important;box-shadow:0 8px 24px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.2)!important}
+body:not(.lobby) .room b{color:#fde68a}
+body:not(.lobby) .room button{background:linear-gradient(135deg,#10b981,#059669)!important;border:1px solid #6ee7b7!important;color:#fff!important;border-radius:999px!important}
+body:not(.lobby) .emo{background:rgba(22,20,52,.78)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(167,139,250,.28)!important;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+body:not(.lobby) .chat-toggle{background:linear-gradient(135deg,#7c3aed,#5b21b6)!important;border:1px solid #c4b5fd!important;color:#fff!important}
+body:not(.lobby) .quick-chat{background:linear-gradient(180deg,rgba(40,35,80,.96),rgba(19,20,44,.98))!important;border:1.5px solid rgba(251,191,36,.52)!important;backdrop-filter:blur(14px)}
+body:not(.lobby) .quick-chat button{background:rgba(255,255,255,.08)!important;border:1px solid rgba(196,181,253,.28)!important;color:#f1f5f9!important}
+body:not(.lobby) .who,body:not(.lobby) .player,body:not(.lobby) .stage-bar,body:not(.lobby) .ptable,body:not(.lobby) .tg-meld-tray,body:not(.lobby) .msgpill,body:not(.lobby) .pre-settings,body:not(.lobby) .hints{background:rgba(19,21,48,.76)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(167,139,250,.32)!important;color:#f8fafc!important;box-shadow:0 8px 22px rgba(0,0,0,.36)}
+body:not(.lobby) .plate{background:rgba(16,18,42,.88)!important;border:1px solid rgba(251,191,36,.55)!important;color:#f8fafc!important}
+body:not(.lobby) .bar button{background:rgba(255,255,255,.1)!important;border:1px solid rgba(196,181,253,.35)!important;color:#fff!important;backdrop-filter:blur(8px);box-shadow:0 4px 14px rgba(0,0,0,.28)}
+body:not(.lobby) .bar button:hover:not(:disabled){background:rgba(139,92,246,.32)!important;border-color:#c4b5fd!important}
+body:not(.lobby) button[data-next]{background:linear-gradient(180deg,#fde047 0%,#f59e0b 100%)!important;border:1.5px solid #fef08a!important;color:#451a03!important;box-shadow:0 6px 20px rgba(245,158,11,.42)!important}
+body:not(.lobby) .solo select,body:not(.lobby) .stage-bar select{background:rgba(19,21,48,.88)!important;border:1.5px solid rgba(251,191,36,.55)!important;color:#fff!important;border-radius:10px!important}
+body:not(.lobby) main>.wood{background:radial-gradient(circle at 50% 18%,#261f50 0%,#12132b 76%)!important}
+body:not(.lobby) .frame{background:linear-gradient(135deg,#3b2d68,#1e193d 50%,#31255a)!important;box-shadow:0 18px 42px rgba(0,0,0,.62),inset 0 0 0 1.5px rgba(251,191,36,.42)!important}
+body:not(.lobby) main>.side{border-color:#2c2352 #1e183b #14102b #251d47!important;box-shadow:inset 0 0 0 1.5px rgba(251,191,36,.45),inset 0 0 48px rgba(0,0,0,.6)!important}
+body:not(.lobby) .tb .felt{border-color:#2c2352 #1e183b #14102b #251d47!important;box-shadow:0 0 0 2px rgba(251,191,36,.55),inset 0 0 0 1.5px rgba(196,181,253,.28),inset 0 0 56px rgba(0,0,0,.65),0 22px 42px rgba(0,0,0,.68)!important}
+body:not(.lobby) main>.solo{background-image:radial-gradient(ellipse at 50% 18%,rgba(124,58,237,.18),transparent 62%),var(--grain),radial-gradient(ellipse at 50% 38%,var(--felt-hi,#21845c),var(--felt,#17694a) 55%,var(--edge,#06241a) 100%)!important}
 
 /* ===== Full-screen card tables ===== */
 body>#back{position:fixed;left:10px;top:8px;z-index:20;margin:0;padding:8px 14px}
@@ -187,10 +350,6 @@ main{max-width:1500px}
 .wood .status{margin:0;font-weight:700;text-align:center}.wood .status button{margin:0 0 0 8px;padding:6px 14px}
 
 /* ===== bigger controls and one fixed header on every game screen ===== */
-.lb .tool,.lb select{font-size:19px;padding:14px 26px}
-.lb .av{width:58px;height:58px;line-height:58px;font-size:32px}
-.lb-player b{font-size:20px}.lb-right{font-size:22px}
-@media(max-width:760px){.lb .tool,.lb select{font-size:16px;padding:12px 16px}.lb .av{width:46px;height:46px;line-height:46px;font-size:26px}}
 :root{--hh:74px}
 body>#back{font-size:19px;padding:13px 24px;top:9px}
 body:not(.lobby) .emo{position:fixed;top:8px;right:8px;margin:0;width:max-content;max-width:calc(100vw - 16px);z-index:19;padding:4px 6px;justify-content:center}
@@ -321,9 +480,7 @@ body:not(.lobby) main .c,.ghost .c{box-shadow:0 1px 0 #fff inset,0 2px 2px #0006
 .hand-row>.h:not(.sel):hover .c{transform:translateY(-7px);box-shadow:0 10px 16px #000a}
 @keyframes pulseglow{0%,100%{box-shadow:0 0 0 2px #ffe27a,0 0 12px #ffd45a55}50%{box-shadow:0 0 0 3px #ffe27a,0 0 26px #ffd45acc}}
 .who.on,.act .plate{animation:pulseglow 1.4s ease-in-out infinite}
-@keyframes tilein{from{opacity:0;transform:translateY(24px) scale(.95)}to{opacity:1;transform:none}}
-.games .tile{animation:tilein .2s ease-out backwards}
-@media(prefers-reduced-motion:reduce){.games .tile,.who.on,.act .plate{animation:none!important}.hand-row>.h .c,.side .piles .stockdeck{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.who.on,.act .plate{animation:none!important}.hand-row>.h .c,.side .piles .stockdeck{transition:none!important}}
 
 /* ===== table centres: Lucky 9, In-Between, Pusoy ===== */
 .tb .mid.centre{display:flex;flex-direction:column;align-items:center;gap:8px;width:44%;z-index:1}
@@ -383,109 +540,7 @@ body:not(.lobby) main>.side{
 }
 body:not(.lobby) main>.side.unggoy .arena{padding:12px 16px}
 
-/* Refined Lobby Header & Theme Picker */
-.lb{background:radial-gradient(ellipse 95% 65% at 50% 30%,#3d2618,#1d120b 65%,#110a06)}
-.lb-hud{gap:10px;padding:10px 18px;background:rgba(12,7,4,0.72);backdrop-filter:blur(8px);border-bottom:1px solid #d8b76a55}
-.lb-hud .tool,.lb-hud select{font-size:14px!important;padding:9px 15px!important;border-radius:10px!important;border:1.5px solid #b8902f!important;background:#2a1b12!important;color:#f7ead0!important;transition:transform .14s ease,border-color .14s ease,background-color .14s ease}
-.lb-hud .tool:hover,.lb-hud select:hover{border-color:#ffe58f!important;background:#3a2518!important;transform:translateY(-1px)}
-.lb-stats{display:flex;align-items:center;gap:10px;font-size:13px;color:#ead9b3;flex-wrap:wrap}
-.lb-stats strong{color:#ffe28a}
-.lb-stats .sep{opacity:.4}
-.lb-bank{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:#ffe28a}
-.lb-themes{display:flex;align-items:center;gap:5px}
-.theme-dot{width:24px;height:24px;padding:0!important;margin:0!important;border-radius:50%!important;border:2px solid #d8b76a88!important;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
-.theme-dot:hover,.theme-dot.on{transform:scale(1.15);border-color:#fff3b0!important;box-shadow:0 0 0 2px #d8b76a66}
-.theme-dot.emerald{background:radial-gradient(circle at 35% 30%,#27a070,#0e4e35)}
-.theme-dot.burgundy{background:radial-gradient(circle at 35% 30%,#9e2347,#44091b)}
-.theme-dot.midnight{background:radial-gradient(circle at 35% 30%,#2c56a1,#0c1c3b)}
 
-/* Lobby Game Tiles — bespoke per-game tables & artwork (Focus Mode target elements) */
-.lb-main{gap:22px;padding:18px 18px 34px}
-.join{width:min(100%,560px)}
-.join input{font-size:1.35rem;padding:11px 16px;border-width:2px;border-radius:12px}
-.join button{font-size:1.1rem;padding:0 26px;border-radius:12px}
-.games{gap:clamp(12px,1.6vw,22px);width:min(100%,1440px)}
-.games .tile{
-  position:relative;overflow:hidden;
-  min-height:clamp(168px,26dvh,242px);padding:18px 12px 16px;gap:14px;
-  border-radius:18px;border:3px solid #c9a227;
-  outline:1px solid #f3dc9a55;outline-offset:-9px;
-  background:radial-gradient(circle at 50% 24%,var(--t-hi,#2a5e47),var(--t-lo,#112d21) 82%);
-  box-shadow:0 10px 24px #000a,inset 0 1px 0 #fff2;
-  transition:transform .18s cubic-bezier(.16,1,.3,1),box-shadow .18s ease,border-color .18s ease,filter .18s ease;
-}
-.games .tile::after{
-  content:'';position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(155deg,#ffffff16 0%,transparent 36%,transparent 75%,#0000002e 100%);
-}
-.games .tile:hover,.games .tile:focus-visible{
-  transform:translateY(-8px) scale(1.035);
-  border-color:#ffe58f;
-  box-shadow:0 0 0 3px #ffd96655,0 18px 34px #000d;
-  filter:brightness(1.09);z-index:2;
-}
-.games .tile:active{transform:translateY(-2px) scale(.985)}
-.games .tile .art{
-  position:relative;z-index:1;
-  display:flex;align-items:center;justify-content:center;gap:0;
-  width:100%;height:clamp(82px,11.5dvh,108px);min-height:82px;margin:0;
-  filter:drop-shadow(0 8px 12px #0008);
-  transition:transform .22s cubic-bezier(.16,1,.3,1);
-}
-.games .tile:hover .art{transform:translateY(-4px) scale(1.05)}
-.games .tile b{
-  position:relative;z-index:1;width:90%;padding:7px 10px;
-  font:700 clamp(14px,1.5vw,19px) 'Playfair Display',Georgia,serif;
-  letter-spacing:.02em;color:#fbf1d7;
-  background:linear-gradient(180deg,rgba(24,14,9,0.82),rgba(14,8,5,0.92));
-  border:1.5px solid #d8b76a99;border-radius:10px;
-  box-shadow:0 4px 10px #0006;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
-/* Individual game tile felt/table palettes */
-.tile[data-game="bj"]{--t-hi:#1f7a55;--t-lo:#0b3122}
-.tile[data-game="poker"]{--t-hi:#7d1d38;--t-lo:#2d0814}
-.tile[data-game="lucky9"]{--t-hi:#8f5e19;--t-lo:#332007}
-.tile[data-game="inbetween"]{--t-hi:#176d72;--t-lo:#082d30}
-.tile[data-game="pusoy"]{--t-hi:#265073;--t-lo:#0d2133}
-.tile[data-game="tongits"]{--t-hi:#276f4b;--t-lo:#0d2f1e}
-.tile[data-game="unggoy"]{--t-hi:#6e4326;--t-lo:#2c170b}
-.tile[data-game="solitaire"]{--t-hi:#1e6357;--t-lo:#092622}
-.tile[data-game="chess"]{--t-hi:#5c4534;--t-lo:#261a12}
-.tile[data-game="checkers"]{--t-hi:#693026;--t-lo:#2b110c}
-
-/* Bespoke mini-scenes inside each lobby tile .art span */
-.art .mc{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  width:clamp(38px,4.2vw,54px);height:clamp(54px,5.9vw,76px);
-  border-radius:7px;border:1.5px solid #c4a159;
-  background:linear-gradient(155deg,#fffdf6,#efe3c4);
-  font:700 clamp(14px,1.45vw,19px)/1.05 Georgia,serif;color:#151210;
-  box-shadow:0 5px 10px #0008,inset 0 1px 0 #fff;
-  transform:rotate(var(--r,0deg)) translateY(var(--y,0px));
-  margin:0 -8px;position:relative;flex:none;
-}
-.art .mc.r{color:#b9132c}
-.art .mc.bk{background:repeating-linear-gradient(45deg,#7d1128 0 3px,#a5243e 3px 6px);border-color:#d8b76a}
-.art .mc.gapc{background:#00000040;border:2px dashed #ffe28a;color:#ffe28a;font-size:18px;box-shadow:none}
-.art .chipstack{display:flex;flex-direction:column;gap:0;margin-left:10px}
-.art .mchip{width:24px;height:12px;border-radius:50%;border:2px dashed #fff;background:#a81834;box-shadow:0 3px 0 #5b0918;margin-top:-5px}
-.art .mchip.g{background:#c89a2c;box-shadow:0 3px 0 #6e520e}
-.art .mchip.b{background:#1c4c8e;box-shadow:0 3px 0 #0b2448}
-.art .pyr{display:flex;flex-direction:column;align-items:center;gap:0}
-.art .pyr>div{display:flex;justify-content:center}
-.art .pyr>div+div{margin-top:-22px}
-.art .pyr .mc{width:26px;height:36px;font-size:10px;margin:0 -4px}
-.art .solfan{display:flex;align-items:flex-start;gap:5px}
-.art .solcol{display:flex;flex-direction:column}
-.art .solcol .mc{width:30px;height:42px;font-size:11px;margin:0}
-.art .solcol .mc+.mc{margin-top:-28px}
-.art .monkey-wrap{display:flex;align-items:center;gap:6px}
-.art .monkey-svg{width:clamp(46px,4.8vw,62px);height:clamp(46px,4.8vw,62px);flex:none}
-.art .bchk{display:grid;grid-template-columns:repeat(2,28px);grid-template-rows:repeat(2,28px);border:2px solid #c9a227;border-radius:6px;overflow:hidden;box-shadow:0 4px 10px #0009;margin-right:6px}
-.art .bchk i{display:block;background:#f0d9b5}.art .bchk i.d{background:#8c5a32}
-.art .disc-pair{display:flex;align-items:center;gap:6px}
-.art .disc-pair .disc{width:clamp(34px,3.6vw,48px);height:clamp(34px,3.6vw,48px)}
 
 /* ===== 14-card Waterfall Shuffle Cascade (mounted on document.body) ===== */
 .shuffle{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none;z-index:90;background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.38),transparent 62%)}
@@ -586,12 +641,7 @@ button[data-next]:disabled{box-shadow:none}
 .sq-board button{transition:background-color .14s ease,box-shadow .14s ease}
 .sq-board svg,.disc{transition:transform .16s cubic-bezier(.16,1,.3,1)}
 
-/* ===== UNO No Mercy by G (6-14 player HUD prototype integrated) ===== */
-.tile[data-game="unonomercy"]{--t-hi:#2a1638;--t-lo:#0b0f19;border-color:#f59e0b}
-.tile[data-game="unonomercy"] .art .nmc{display:inline-flex;align-items:center;justify-content:center;width:clamp(34px,3.8vw,48px);height:clamp(50px,5.4vw,68px);border-radius:8px;border:2px solid #fff;font:900 clamp(12px,1.25vw,16px) Nunito,sans-serif;color:#fff;box-shadow:0 6px 14px #000b;margin:0 -8px;transform:rotate(var(--r,0deg))}
-.tile[data-game="unonomercy"] .art .nmc.r{background:linear-gradient(145deg,#ff4b6b,#c81e3a)}
-.tile[data-game="unonomercy"] .art .nmc.w{background:conic-gradient(from 45deg,#ff3b5c 0deg 90deg,#0096ff 90deg 180deg,#ffd166 180deg 270deg,#2ee59d 270deg 360deg);color:#fff;text-shadow:0 2px 6px #000}
-.tile[data-game="unonomercy"] .art .nmc.b{background:linear-gradient(145deg,#2596ff,#0353a4)}
+/* ===== UNO No Mercy by G (6-14 player HUD) ===== */
 
 body.uno-mode{margin:0;width:100vw;height:100dvh;overflow:hidden;background:#080b12!important}
 body.uno-mode>#back,body.uno-mode .emo,body.uno-mode .quick-chat{display:none!important}
@@ -722,8 +772,8 @@ body.uno-mode main{max-width:none!important;width:100vw!important;height:100dvh!
 /* Bottom Local Player Dock (compact width, zero pod overlap) */
 .uno-dock{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:600px;max-width:92vw;display:flex;flex-direction:column;align-items:center;z-index:25;pointer-events:none}
 .uno-dock>*{pointer-events:auto}
-.uno-dock-hud{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;padding:0 10px;box-sizing:border-box}
-.uno-mercy-meter{background:var(--uno-panel);border:1px solid #334155;padding:2px 8px;border-radius:7px;display:flex;flex-direction:column;justify-content:center;gap:2px;width:135px;height:25px;box-sizing:border-box}
+.uno-dock-hud{width:800px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;padding:0 10px;box-sizing:border-box}
+.uno-mercy-meter{background:var(--uno-panel);border:1px solid #334155;padding:2px 8px;border-radius:7px;display:flex;flex-direction:column;justify-content:center;gap:2px;width:170px;height:30px;font-size:25px;font-family:Verdana;box-sizing:border-box}
 .uno-mercy-text{font-size:8.5px;font-weight:800;line-height:1;display:flex;justify-content:space-between;color:#f1f5f9;gap:4px;white-space:nowrap}
 .uno-mercy-text .danger{color:#ff6b85}
 .uno-mercy-track{width:100%;height:5px;background:#1e293b;border-radius:999px;overflow:hidden}
@@ -750,15 +800,21 @@ body.uno-mode main{max-width:none!important;width:100vw!important;height:100dvh!
 .uno-log-line.win,.uno-log-line.uno{color:#34d399;font-weight:800}
 .uno-log-line.special{color:#38bdf8;font-weight:700}
 
-/* Global Broadcast Banner */
-.uno-banner{position:fixed;top:14%;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,rgba(185,28,28,.96),rgba(15,23,42,.96));border:3px solid var(--neon-yellow);border-radius:16px;padding:14px 30px;text-align:center;box-shadow:0 0 40px rgba(255,59,92,.85);z-index:90;pointer-events:none;animation:unoBannerPop 2.6s ease both}
-.uno-banner.win{background:linear-gradient(135deg,rgba(4,120,87,.96),rgba(15,23,42,.96));box-shadow:0 0 40px rgba(46,229,157,.9)}
-.uno-banner.timeout{background:linear-gradient(135deg,rgba(180,83,9,.96),rgba(15,23,42,.96));border:2px solid #fbbf24;border-radius:12px;padding:9px 20px;box-shadow:0 0 26px rgba(245,158,11,.65)}
-.uno-banner.timeout b{font-size:16px;color:#fde68a}
-.uno-banner.timeout span{font-size:11.5px;margin-top:2px}
-.uno-banner b{display:block;font-size:21px;font-weight:900;color:var(--neon-yellow);letter-spacing:.7px}
-.uno-banner span{display:block;font-size:13px;color:#f8fafc;margin-top:3px;font-weight:600}
-@keyframes unoBannerPop{0%{opacity:0;transform:translateX(-50%) scale(.9)}12%,80%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(1.03)}}
+/* Compact Rule Event Banner (positioned directly above the deck) */
+.uno-banner{position:absolute;bottom:calc(100% + 22px);left:50%;transform:translateX(-50%);background:linear-gradient(135deg,rgba(30,41,59,.96),rgba(15,23,42,.96));border:1.5px solid var(--neon-yellow);border-radius:10px;padding:5px 13px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(255,209,102,.32);z-index:26;pointer-events:none;white-space:nowrap;max-width:min(330px,82vw);overflow:hidden;text-overflow:ellipsis;animation:unoBannerPop 2.6s ease both}
+.uno-banner.win{background:linear-gradient(135deg,rgba(4,120,87,.96),rgba(15,23,42,.96));border-color:#34d399;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 16px rgba(46,229,157,.45)}
+.uno-banner.ko,.uno-banner.stack{background:linear-gradient(135deg,rgba(159,18,57,.96),rgba(15,23,42,.96));border-color:#fb7185;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 16px rgba(255,59,92,.45)}
+.uno-banner.skip,.uno-banner.skipall{background:linear-gradient(135deg,rgba(180,83,9,.96),rgba(15,23,42,.96));border-color:#fbbf24;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(251,191,36,.4)}
+.uno-banner.swap,.uno-banner.pass,.uno-banner.rev{background:linear-gradient(135deg,rgba(76,29,149,.96),rgba(15,23,42,.96));border-color:#c4b5fd;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(167,139,250,.45)}
+.uno-banner.discardall,.uno-banner.draw{background:linear-gradient(135deg,rgba(3,105,161,.96),rgba(15,23,42,.96));border-color:#7dd3fc;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(56,189,248,.4)}
+.uno-banner.timeout{background:linear-gradient(135deg,rgba(180,83,9,.96),rgba(15,23,42,.96));border-color:#fbbf24;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(245,158,11,.4)}
+.uno-banner b{display:block;font-size:12.5px;font-weight:900;color:var(--neon-yellow);letter-spacing:.55px;line-height:1.15;overflow:hidden;text-overflow:ellipsis}
+.uno-banner.win b{color:#a7f3d0}
+.uno-banner.swap b,.uno-banner.pass b,.uno-banner.rev b{color:#ddd6fe}
+.uno-banner.discardall b,.uno-banner.draw b{color:#bae6fd}
+.uno-banner.ko b,.uno-banner.stack b{color:#fecdd3}
+.uno-banner span{display:block;font-size:10.5px;color:#f1f5f9;margin-top:1px;font-weight:600;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+@keyframes unoBannerPop{0%{opacity:0;transform:translate(-50%,6px) scale(.92)}12%,82%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-4px) scale(.98)}}
 
 /* Modals */
 .uno-modal-bg{position:fixed;inset:0;background:rgba(5,8,15,.84);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;z-index:100;padding:14px;box-sizing:border-box}
@@ -835,7 +891,7 @@ body.uno-mode main{max-width:none!important;width:100vw!important;height:100dvh!
 
 @media(max-width:980px){
   .uno-log{display:none}
-  .uno-mercy-meter{width:135px;height:25px}
+  .uno-mercy-meter{width:170px;height:30px}
   .uno-pod{width:112px;padding:4px 6px}
   .uno-pod-av{width:24px;height:24px;font-size:12px}
 }
@@ -888,19 +944,31 @@ const card=c=>`<span class="c">${art(c)}</span>`;
 const clean=a=>typeof a==='string'&&(a==='🤖'||AV.includes(a)||(a.length<20000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a)))?a:'😎';
 const avatar=a=>`<span class="av">${a.startsWith('data:')?`<img src="${a}" alt="">`:a}</span>`;
 /* ---------- profile and style ---------- */
-const AV=['😎','🦁','🐯','🦊','🐼','👑','🌹','🐉'];
+const AV=['🐯','🦊','🐼','🐉','👑','😎','🦁','🌹'];
+const PLAY_TAGS=['Casual / Recreational','High Roller','Competitive','Social / Friendly'];
+const FACE_STYLES=[
+  {id:'Classic',label:'Classic',cls:'classic',desc:'Original card face'},
+  {id:'Royal',label:'Royal Gold',cls:'royal',desc:'Ivory & inlaid gold'},
+  {id:'Noir',label:'Dark Luxe',cls:'noir',desc:'Midnight slate & glow'}
+];
+const TURN_TIMERS=[15,30,45];
 const TABLES={Emerald:['#17694a','#06241a','#228b60'],Burgundy:['#6d1430','#24040e','#8f1f42'],Midnight:['#1d3566','#070d1f','#2b4c8f']};
 const BACKS={Burgundy:['#7d1128','#a8233d'],Blue:['#16356b','#2a579f'],Black:['#111','#333'],Gold:['#8a6a1f','#c49a45'],Emerald:['#0b5d3b','#148a58'],Violet:['#3d1a6e','#6a3bb5'],Sunset:['#a33d0c','#e0691f'],Rose:['#8a1f4d','#c44a7d']};
 const FACES={Ivory:'#fbf6e9',White:'#fff',Parchment:'#efdcae',Blush:'#fbe4e8'};
 const TONGITS_TIMERS=[15,30,60];
-let me={name:'',av:'😎',table:'Emerald',back:'Burgundy',face:'Ivory',tongitsTimer:30,...store('me',{})};
+let me={name:'',av:'🐯',tag:'Casual / Recreational',table:'Emerald',back:'Burgundy',face:'Ivory',faceStyle:'Classic',turnTimer:30,tongitsTimer:30,...store('me',{})};
 if(!TABLES[me.table])me.table='Emerald';
+if(!PLAY_TAGS.includes(me.tag))me.tag=PLAY_TAGS[0];
+if(!FACE_STYLES.some(f=>f.id===me.faceStyle))me.faceStyle='Classic';
+if(!TURN_TIMERS.includes(+me.turnTimer))me.turnTimer=30;
 if(!TONGITS_TIMERS.includes(+me.tongitsTimer))me.tongitsTimer=30;
 me.av=clean(me.av);
 function theme(){
   const set=(k,v)=>document.documentElement.style.setProperty(k,v);
   const t=TABLES[me.table]||TABLES.Emerald,b=BACKS[me.back]||BACKS.Burgundy;
-  document.documentElement.dataset.back=me.pattern||'Lattice';set('--felt',t[0]);set('--edge',t[1]);set('--felt-hi',t[2]);set('--b1',b[0]);set('--b2',b[1]);set('--face',FACES[me.face]||FACES.Ivory);
+  document.documentElement.dataset.back=me.pattern||'Lattice';
+  document.documentElement.dataset.faceStyle=me.faceStyle||'Classic';
+  set('--felt',t[0]);set('--edge',t[1]);set('--felt-hi',t[2]);set('--b1',b[0]);set('--b2',b[1]);set('--face',FACES[me.face]||FACES.Ivory);
 }
 function setFelt(name){if(!TABLES[name])return;me.table=name;keep('me',me);theme();if(document.body.className==='lobby')home();else render()}
 function setTongitsTimerPref(sec){const n=+sec;if(!TONGITS_TIMERS.includes(n))return;me.tongitsTimer=n;keep('me',me);if(game==='tongits'&&G&&G.phase!=='playing')emit('setTimer',n);if(document.body.className==='lobby')home();else render()}
@@ -952,28 +1020,104 @@ function claimRefill(){
   const next=getBank()+500;keep('casino-bank',next);st.lastRefillDate=today;saveStats('bank',st);
   chipClink();notify('+500 free chips added!');home();
 }
-function change(k,v){me[k]=v;keep('me',me);theme();profile()}
+let gSettingsDraft=null;
+function closeGModal(){document.getElementById('gmodal-root')?.remove();gSettingsDraft=null}
+function showGModal(html){
+  document.getElementById('gmodal-root')?.remove();
+  const root=document.createElement('div');
+  root.id='gmodal-root';
+  root.className='gmodal-bg';
+  root.onclick=e=>{if(e.target===root)closeGModal()};
+  root.innerHTML=html;
+  document.body.appendChild(root);
+}
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('gmodal-root'))closeGModal()});
+function change(k,v){me[k]=v;keep('me',me);theme();if(gSettingsDraft)gSettingsDraft[k]=v;if(document.getElementById('gmodal-settings'))renderSettingsModal();else profile()}
 function photo(file){ // shrink to a tiny square so it sends instantly
   if(!file)return;
   const img=new Image(),url=URL.createObjectURL(file);
   img.onload=()=>{
     const c=document.createElement('canvas'),m=Math.min(img.width,img.height);c.width=c.height=80;
     c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,80,80);
-    URL.revokeObjectURL(url);change('av',c.toDataURL('image/jpeg',.7));
+    URL.revokeObjectURL(url);
+    if(gSettingsDraft){gSettingsDraft.av=c.toDataURL('image/jpeg',.7);renderSettingsModal()}
+    else change('av',c.toDataURL('image/jpeg',.7));
   };
   img.onerror=()=>notify('That photo could not be opened. Try a JPG or PNG.');
   img.src=url;
 }
+function saveSettingsDraft(){
+  if(!gSettingsDraft)return closeGModal();
+  const nm=(document.getElementById('gs-name')?.value??gSettingsDraft.name).trim().slice(0,12);
+  me.name=nm;
+  me.av=clean(gSettingsDraft.av);
+  me.tag=PLAY_TAGS.includes(gSettingsDraft.tag)?gSettingsDraft.tag:PLAY_TAGS[0];
+  me.turnTimer=TURN_TIMERS.includes(+gSettingsDraft.turnTimer)?+gSettingsDraft.turnTimer:30;
+  me.tongitsTimer=TONGITS_TIMERS.includes(+gSettingsDraft.tongitsTimer)?+gSettingsDraft.tongitsTimer:(me.turnTimer===45?60:me.turnTimer);
+  me.table=TABLES[gSettingsDraft.table]?gSettingsDraft.table:'Emerald';
+  me.back=BACKS[gSettingsDraft.back]?gSettingsDraft.back:'Burgundy';
+  me.face=FACES[gSettingsDraft.face]?gSettingsDraft.face:'Ivory';
+  me.pattern=gSettingsDraft.pattern||'Lattice';
+  me.faceStyle=FACE_STYLES.some(f=>f.id===gSettingsDraft.faceStyle)?gSettingsDraft.faceStyle:'Classic';
+  muted=!!gSettingsDraft.muted;
+  keep('me',me);keep('mute',muted);theme();
+  gSettingsDraft=null;closeGModal();
+  notify('Settings saved!');
+  if(document.body.className==='lobby')home();else render();
+}
+function setDraft(k,v){
+  if(!gSettingsDraft)return;
+  const el=document.getElementById('gs-name');
+  if(el)gSettingsDraft.name=el.value;
+  gSettingsDraft[k]=v;
+  renderSettingsModal();
+}
+function renderSettingsModal(){
+  const d=gSettingsDraft||me;
+  const pick=(k,label,o)=>`<label style="font-size:12px;color:#cbd5e1;display:flex;flex-direction:column;gap:4px">${label}<select class="gmodal-select" style="padding:7px 10px;font-size:13px" onchange="setDraft('${k}',this.value)">${Object.keys(o).map(x=>`<option ${d[k]===x?'selected':''}>${x}</option>`).join('')}</select></label>`;
+  showGModal(`<div class="gmodal" id="gmodal-settings" role="dialog" aria-modal="true" aria-label="Player and Lobby Settings">
+    <div class="gmodal-head"><span class="gm-ico">⚙️</span><h2>Player &amp; Lobby Settings</h2><button type="button" class="gmodal-close" aria-label="Close" onclick="gSettingsDraft=null;closeGModal()">×</button></div>
+    <div class="gmodal-body">
+      <div>
+        <div class="gmodal-label">Display Name</div>
+        <div class="gmodal-input-wrap"><input id="gs-name" class="gmodal-input" value="${esc(d.name)}" maxlength="12" placeholder="Your display name"><span class="gmodal-input-ico">✎</span></div>
+      </div>
+      <div>
+        <div class="gmodal-label">Player Avatar <label class="gmodal-photo-link">Upload photo<input type="file" accept="image/*" onchange="photo(this.files[0])"></label></div>
+        <div class="gmodal-av-grid">${AV.map(a=>`<button type="button" class="gmodal-av-btn${d.av===a?' on':''}" onclick="setDraft('av','${a}')" aria-label="Avatar ${a}">${a}</button>`).join('')}${d.av?.startsWith('data:')?`<button type="button" class="gmodal-av-btn on" aria-label="Custom photo"><img src="${d.av}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></button>`:''}</div>
+      </div>
+      <div>
+        <div class="gmodal-label">Playstyle Tag</div>
+        <select class="gmodal-select" onchange="setDraft('tag',this.value)">${PLAY_TAGS.map(t=>`<option value="${t}" ${d.tag===t?'selected':''}>${t}</option>`).join('')}</select>
+      </div>
+      <div class="gmodal-row">
+        <span class="gmodal-row-title">Default Turn Timer</span>
+        <div class="gmodal-seg">${TURN_TIMERS.map(sec=>`<button type="button" class="${+d.turnTimer===sec?'on':''}" onclick="setDraft('turnTimer',${sec})">${sec===30?'30 Seconds':sec+'s'}</button>`).join('')}</div>
+      </div>
+      <div>
+        <div class="gmodal-label">Card Front Style <span style="font-size:11px;color:#c4b5fd;font-weight:600">Classic is original</span></div>
+        <div class="gmodal-face-grid">${FACE_STYLES.map(f=>`<button type="button" class="gmodal-face-btn${d.faceStyle===f.id?' on':''}" onclick="setDraft('faceStyle','${f.id}')"><span class="gmodal-face-sample ${f.cls}">A♥</span><span>${f.label}</span></button>`).join('')}</div>
+      </div>
+      <div class="gmodal-row">
+        <span class="gmodal-row-title">Sound Effects &amp; Table Chimes</span>
+        <div style="display:inline-flex;align-items:center;gap:10px"><span style="font-size:17px">${d.muted?'🔇':'🔊'}</span><button type="button" class="gmodal-switch${d.muted?'':' on'}" aria-label="Toggle sound effects" onclick="setDraft('muted',${!d.muted})"></button></div>
+      </div>
+      <details class="gmodal-more">
+        <summary>Table Felt, Card Back &amp; Tongits Timer <span>▾</span></summary>
+        <div class="gmodal-more-body">
+          <div class="gmodal-more-grid">${pick('table','Table Felt',TABLES)}${pick('back','Card Back Color',BACKS)}${pick('face','Classic Face Tint',FACES)}
+            <label style="font-size:12px;color:#cbd5e1;display:flex;flex-direction:column;gap:4px">Tongits Round Timer<select class="gmodal-select" style="padding:7px 10px;font-size:13px" onchange="setDraft('tongitsTimer',+this.value)">${TONGITS_TIMERS.map(s=>`<option value="${s}" ${+d.tongitsTimer===s?'selected':''}>${s}s (locked mid-round)</option>`).join('')}</select></label>
+          </div>
+          <div class="bkgrid" style="max-width:none;gap:7px">${['Lattice','Stripes','Rings','Weave','Quilt','Dots','Sunburst','Aurora','Checker','Diamonds','Waves','Stars','Scales','Plaid','Royal','Ripple'].map(p=>`<button type="button" class="bkbtn${(d.pattern||'Lattice')===p?' on':''}" style="padding:5px 7px" onclick="setDraft('pattern','${p}')" aria-label="${p}"><i class="back bk-${p}" style="width:28px;height:40px"></i><small style="font-size:9.5px">${p}</small></button>`).join('')}</div>
+        </div>
+      </details>
+    </div>
+    <div class="gmodal-foot"><button type="button" class="gmodal-cta-green" onclick="saveSettingsDraft()">✓ Save Changes</button></div>
+  </div>`);
+}
 function profile(){
-  document.body.className='';
-  const pick=(k,label,o)=>`<p>${label} <select onchange="change('${k}',this.value)">${Object.keys(o).map(x=>`<option ${me[k]===x?'selected':''}>${x}</option>`).join('')}</select></p>`;
-  app.innerHTML=`<h1>Settings &amp; Profile</h1>${avatar(me.av)}<p><input value="${esc(me.name)}" maxlength="12" placeholder="Your name" onchange="change('name',this.value.trim())"></p>
-  <p>${AV.map(a=>`<button onclick="change('av','${a}')">${a}</button>`).join('')}</p>
-  <p>Or use your photo: <input type="file" accept="image/*" onchange="photo(this.files[0])"></p>
-  ${pick('table','Table',TABLES)}${pick('back','Card back',BACKS)}${pick('face','Card face',FACES)}
-  <p>Tongits turn timer <select onchange="change('tongitsTimer',+this.value)">${TONGITS_TIMERS.map(s=>`<option value="${s}" ${+me.tongitsTimer===s?'selected':''}>${s} seconds (locked during round)</option>`).join('')}</select></p>
-  <p>Back design</p><div class="bkgrid">${['Lattice','Stripes','Rings','Weave','Quilt','Dots','Sunburst','Aurora','Checker','Diamonds','Waves','Stars','Scales','Plaid','Royal','Ripple'].map(p=>`<button class="bkbtn ${(me.pattern||'Lattice')===p?'on':''}" onclick="change('pattern','${p}')" aria-label="${p}"><i class="back bk-${p}"></i><small>${p}</small></button>`).join('')}</div>
-  <p>${card(48)} <i class="back" style="width:64px;height:92px"></i></p><button onclick="home()">Done</button>`;
+  gSettingsDraft={...me,muted};
+  renderSettingsModal();
 }
 
 /* ---------- lobby and connection ---------- */
@@ -1000,31 +1144,289 @@ const piece=(t,w)=>`<svg viewBox="0 0 45 45" aria-label="${w?'White':'Black'} ${
 </style><g class="${w?'pw':'pb'}">${PIECE[t]}</g></svg>`;
 
 /* ---------- lobby ---------- */
-const RULES=`<h3>How to play</h3>
-<p><b>Start:</b> tap a game. Share the room code so friends can join, or play the computer.</p>
-<p><b>Blackjack, Poker, Pusoy:</b> bots fill empty seats. In Pusoy the host taps Start.</p>
-<p><b>In-Between, Lucky 9, Unggoy-Unggoy, Tongits:</b> wait for friends, or start with bots.</p>
-<p><b>Turns:</b> a number from 1 to 52 is drawn and counted around the players to pick who starts. Play then moves counterclockwise.</p>
-<p><b>In-Between:</b> you get your own two posts. Bet up to the pot that your next card lands between them, or pass.</p>
-<p><b>Solitaire:</b> Klondike, Spider, FreeCell or Yukon, alone or a race with up to 4. Tap a card, then tap where it goes.</p>
-<p><b>Chess:</b> full check and checkmate, castling, en passant; pawns promote to a queen.</p>
-<p><b>Checkers:</b> captures are compulsory, men and kings chain-capture in all 4 diagonal directions, and kings slide any distance.</p>
-<p><b>UNO No Mercy by G:</b> 6–14 players, 3 shuffled 168-card decks (504 cards). Stack draw cards, watch special 0/7/Discard All/Skip Everyone/Wild Rev +4 rules, and stay under 25 cards or get knocked out!</p>
-<p>Virtual chips only. No real money.</p>`;
-const mc=(r,s,rot=0,y=0)=>`<span class="mc ${'♥♦'.includes(s)?'r':''}" style="--r:${rot}deg;--y:${y}px">${r}<br>${s}</span>`;
-const monkeySvg='<svg class="monkey-svg" viewBox="0 0 64 64" aria-hidden="true"><circle cx="15" cy="30" r="9" fill="#6b3d1e" stroke="#f3dc9a" stroke-width="2"/><circle cx="49" cy="30" r="9" fill="#6b3d1e" stroke="#f3dc9a" stroke-width="2"/><circle cx="15" cy="30" r="5" fill="#d9a574"/><circle cx="49" cy="30" r="5" fill="#d9a574"/><circle cx="32" cy="33" r="21" fill="#6b3d1e" stroke="#f3dc9a" stroke-width="2"/><ellipse cx="32" cy="39" rx="14" ry="12" fill="#e5b887"/><circle cx="25" cy="29" r="3" fill="#1a120c"/><circle cx="39" cy="29" r="3" fill="#1a120c"/><circle cx="24" cy="28" r="1" fill="#fff"/><circle cx="38" cy="28" r="1" fill="#fff"/><path d="M25 42q7 7 14 0" fill="none" stroke="#4a2410" stroke-width="2.5" stroke-linecap="round"/><path d="M27 14q5-6 10 0" fill="none" stroke="#4a2410" stroke-width="3" stroke-linecap="round"/></svg>';
-const TILES=[
-  ['bj','Blackjack',`${mc('A','♠',-12,2)}${mc('J','♥',10,-2)}`],
-  ['poker','Poker',`${mc('A','♥',-10,2)}${mc('K','♥',8,-2)}<span class="chipstack"><i class="mchip b"></i><i class="mchip g"></i><i class="mchip"></i></span>`],
-  ['lucky9','Lucky 9',`${mc('9','♠',-9,2)}${mc('9','♥',9,-2)}`],
-  ['inbetween','In-Between',`${mc('2','♠',-6,0)}<span class="mc gapc" style="margin:0 2px">?</span>${mc('K','♥',6,0)}`],
-  ['pusoy','Pusoy',`<div class="pyr"><div>${mc('A','♠',-5)}${mc('A','♥',0)}${mc('K','♦',5)}</div><div>${mc('Q','♣',-6)}${mc('J','♣',-3)}${mc('10','♣',0)}${mc('9','♣',3)}${mc('8','♣',6)}</div></div>`],
-  ['tongits','Tongits',`${mc('10','♥',-14,4)}${mc('J','♥',0,-4)}${mc('Q','♥',14,4)}`],
-  ['unggoy','Unggoy-Unggoy',`<div class="monkey-wrap">${monkeySvg}<span class="mc bk" style="--r:-8deg;margin:0"></span></div>`],
-  ['solitaire','Solitaire',`<div class="solfan"><div class="solcol"><span class="mc bk" style="width:30px;height:42px;margin:0"></span>${mc('7','♥',0,0)}</div><div class="solcol">${mc('K','♠',0,0)}${mc('Q','♦',0,0)}</div>${mc('A','♠',6,0)}</div>`],
-  ['chess','Chess',`<div class="bchk"><i></i><i class="d"></i><i class="d"></i><i></i></div>${piece('k',true)}${piece('n',false)}`],
-  ['checkers','Checkers',`<div class="disc-pair"><span class="disc b k"></span><span class="disc w"></span></div>`],
-  ['unonomercy','UNO No Mercy',`<span class="nmc r" style="--r:-12deg">+4</span><span class="nmc w" style="--r:0deg">+10</span><span class="nmc b" style="--r:12deg">7</span>`]
+const RULES_TABS=[
+  {id:'unonomercy',label:'UNO No Mercy',meta:'6–14 Players • 3 Decks (504 Cards)',cards:[
+    {h:'25-Card Knockout & Winning',p:'Players holding 25 or more cards at any moment are immediately eliminated and their cards are shuffled back into the draw pile. Empty your hand first or be the last player standing to win.'},
+    {h:'Special Power Cards & Stacking',p:'Match color, number, or symbol (or play a Wild). Incoming draw penalties (+2, +4, +6, +10, Wild Reverse +4) can be stacked with an equal or higher draw card—otherwise you take the whole stack. 7 Swaps hands with any chosen player, 0 Rotates all hands in play direction, Discard All dumps every card of that color, and Skip Everyone grants another turn.'},
+    {h:'Auto-Draw, Turn Timer & UNO Callout',p:'If you have no match, click the Draw Pile—you automatically draw until a playable card appears (or hit 25 KO). Turn limit is 15s / 30s / 45s; timing out adds +1 card (or stack + 1). With 1 card left, hit UNO! before someone clicks your pod (+2 penalty). Clicking a protected or 2+-card pod gives you a +1 penalty.'}
+  ]},
+  {id:'tongits',label:'Tongits',meta:'Up to 3 Players • Bots Fill Empty Seats',cards:[
+    {h:'Setup & Dealing',p:'A 52-card deck is dealt: the starting player receives 13 cards and discards first; other players receive 12 cards.'},
+    {h:'Turn Flow & Melds',p:'Draw 1 card from the stock or take the top discard, lay down valid melds (3+ cards of the same rank or 3+ consecutive cards of the same suit), then discard 1 card to end your turn.'},
+    {h:'Winning & Round Timer',p:'Empty your hand completely to win with Tongits! When the stock runs out, the player with the lowest deadwood point total wins. Choose a 15s, 30s, or 60s turn timer before starting (locked mid-round); timing out auto-draws and discards.'}
+  ]},
+  {id:'pusoy',label:'Pusoy',meta:'Chinese Poker • 13 Cards',cards:[
+    {h:'Three-Row Arrangement',p:'Each player arranges 13 cards into 3 hands: Front (3 cards), Middle (5 cards), and Back (5 cards). The host taps Start when ready; bots fill empty seats.'},
+    {h:'Strict Ordering Rule',p:'Your Back hand must beat or tie your Middle hand, and your Middle hand must beat or tie your Front hand—otherwise your hand is fouled!'},
+    {h:'Special Hands & Scoring',p:'Three straight hands or a 13-card run qualify as special hands. You have a 5-minute arranging timer; rows are compared head-to-head against each opponent for total points.'}
+  ]},
+  {id:'poker',label:"Texas Hold'em",meta:'Starting Chips 1,000 • Blinds 5 / 10',cards:[
+    {h:'Blinds & Streets',p:'Every player is dealt 2 private hole cards. Five shared community cards are revealed across Flop (3), Turn (1), and River (1). Bots fill empty seats.'},
+    {h:'Betting Actions',p:'On your turn, Check, Call, Bet/Raise, or Fold. Play proceeds around the table until all active players match the bet or fold.'},
+    {h:'Showdown & Hand Rankings',p:'Make the best 5-card hand using any mix of your hole cards and the board. Rankings go from High Card up to Royal Flush (Straight Flush, Four of a Kind, Full House, Flush, Straight, Three of a Kind, Two Pair, One Pair).'}
+  ]},
+  {id:'bj',label:'Blackjack',meta:'Starting Chips 1,000 • Bets 10 / 50 / 100',cards:[
+    {h:'Objective',p:'Get a hand total closer to 21 than the Dealer without going over. Number cards count face value, face cards count 10, and Aces count 1 or 11.'},
+    {h:'Actions & Insurance',p:'Hit to draw, Stand to keep, Double Down on your first 2 cards (doubles bet for 1 final card), or Split matching ranks. If the Dealer shows an Ace, you may buy Insurance before the Dealer peeks.'},
+    {h:'Dealer Rule & Natural 21',p:'A 2-card 21 is a Natural Blackjack (unless split). The Dealer stands on 17 (in Advanced mode, hits on soft 17).'}
+  ]},
+  {id:'lucky9',label:'Lucky 9',meta:'Starting Chips 1,000 • Bets 10–500',cards:[
+    {h:'Strict Turn-by-Turn Sequence',p:'Every round runs in order: (1) Players take turns placing their bets first (non-banker seats). (2) Two cards are dealt to everyone. (3) Players take turns choosing Hit (draw a 3rd card) or Stand. (4) Banker reveals, draws if under 5, and settles payouts.'},
+    {h:'Card Values & Scoring',p:'Ace = 1, 2–9 = face value, 10/J/Q/K = 0. Your score is the last digit of your card sum (sum mod 10). 9 is the highest score; 0 is Sebo.'},
+    {h:'Naturals & Banker Rotation',p:'A 2-card Natural 9 automatically stands and beats a 3-card 9. Ties push. Any player who beats the Banker takes over as Banker for the next round.'}
+  ]},
+  {id:'inbetween',label:'In-Between',meta:'Starting Chips 1,000 • Ante 20 • Min Bet 10',cards:[
+    {h:'Two Posts (Ace Low)',p:'Everyone antes 20 into the shared pot and receives 2 post cards. Ace is lowest (1) and King is highest (13).'},
+    {h:'Bet, Pass, Pair or Consecutive',p:'On your turn, bet up to the pot that your drawn middle card lands strictly between your two posts—or Pass. Consecutive posts require paying a forfeit. Holding a pair lets you bet Above or Below.'},
+    {h:'Turns & Payouts',p:'Land inside the gap to win your bet from the pot; hit a post or miss to pay into the pot. Round rotates through every seat.'}
+  ]},
+  {id:'unggoy',label:'Unggoy-Unggoy',meta:'Filipino Old Maid • 52 Cards + 1 Odd Card',cards:[
+    {h:'Pairing Up',p:'All matching rank pairs are discarded automatically. One odd card (the Unggoy / Monkey card) cannot be paired.'},
+    {h:'Turn Order',p:'On your turn, pick 1 hidden card from your target opponent. If it matches a card in your hand, both discard immediately as a pair.'},
+    {h:'Winning',p:'Empty your hand of pairs to finish safe. The last player left holding the odd card loses as the Unggoy!'}
+  ]},
+  {id:'solitaire',label:'Solitaire',meta:'Solo or Up to 4-Player Race • 7 Variants',cards:[
+    {h:'Supported Variants',p:'Choose from Klondike (Turn 1 / Turn 3), Spider (1, 2, or 4 suits), FreeCell, and Yukon. Up to 4 players can race on the same variant—first to clear wins!'},
+    {h:'Controls & Variant Switching',p:'Drag cards or tap a card then tap its destination. The host/solo player can switch to a different Solitaire variant at any time from the top dropdown (even mid-game or after finishing), or click New Deal.'},
+    {h:'Win Conditions',p:'Build foundations Ace-to-King by suit (in Klondike, FreeCell, and Yukon), or complete and clear all 8 King-to-Ace same-suit runs in Spider.'}
+  ]},
+  {id:'chess',label:'Chess',meta:'8×8 Full Rules • 7 AI Tiers & Elo',cards:[
+    {h:'Standard Rules',p:'Includes full check, checkmate, stalemate, castling, en passant, and automatic pawn promotion to a queen.'},
+    {h:'Controls & Visual Cues',p:'Tap a piece to see legal destination dots and capture rings. The active king glows red when in check.'},
+    {h:'Difficulty & Rating',p:'Challenge friends or play the computer across 7 Elo tiers from Beginner (400–1000) to Grandmaster (2500+) with live rating tracking.'}
+  ]},
+  {id:'checkers',label:'Checkers',meta:'8×8 Compulsory Captures • 7 AI Tiers & Elo',cards:[
+    {h:'Compulsory Multi-Jumps',p:'If a capture is available, you must take it. Both regular pieces and kings chain-capture in all 4 diagonal directions with the same piece.'},
+    {h:'Flying Kings',p:'Pieces reaching the far row become crowned kings and can slide any distance diagonally to step or capture.'},
+    {h:'Difficulty & Rating',p:'Play online with a room code or against 7 computer tiers from Beginner (800–1200) up to championship tier with live Elo rating.'}
+  ]}
+];
+const RULES=`<h3>How to play</h3><p>Open Rules from the lobby to view full guides for every game.</p>`;
+function openRules(tabId='unonomercy'){
+  const tab=RULES_TABS.find(t=>t.id===tabId)||RULES_TABS[0];
+  showGModal(`<div class="gmodal gold" id="gmodal-rules" role="dialog" aria-modal="true" aria-label="Casino by G Rules and Guides">
+    <div class="gmodal-head"><span class="gm-ico">📖</span><h2>Casino by G — Rules &amp; Guides</h2><button type="button" class="gmodal-close" aria-label="Close" onclick="closeGModal()">×</button></div>
+    <div class="gmodal-tabs" role="tablist">${RULES_TABS.map(t=>`<button type="button" role="tab" aria-selected="${t.id===tab.id}" class="gmodal-tab${t.id===tab.id?' on':''}" onclick="openRules('${t.id}')">${t.label}</button>`).join('')}</div>
+    <div class="gmodal-body">
+      <div class="gmodal-rule-meta">${esc(tab.meta)}</div>
+      ${tab.cards.map(c=>`<div class="gmodal-rule-card"><h4>${esc(c.h)}</h4><p>${esc(c.p)}</p></div>`).join('')}
+    </div>
+    <div class="gmodal-foot"><button type="button" class="gmodal-cta-gold" onclick="closeGModal()">✓ Got It!</button></div>
+  </div>`);
+}
+const _sp=(x,y,s,c='#fef08a')=>`<path d="M${x} ${y-s}L${x+s*.28} ${y-s*.28}L${x+s} ${y}L${x+s*.28} ${y+s*.28}L${x} ${y+s}L${x-s*.28} ${y+s*.28}L${x-s} ${y}L${x-s*.28} ${y-s*.28}Z" fill="${c}"/>`;
+const _card=(x,y,w,h,rot,r,suit,col,bigSuit=true)=>{
+  const px=x+w/2,py=y+h/2;
+  return `<g transform="rotate(${rot} ${px} ${py})">
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#fffdf8" stroke="#e2e8f0" stroke-width="1.2"/>
+    <text x="${x+5}" y="${y+14}" font-family="system-ui,sans-serif" font-weight="900" font-size="13" fill="${col}">${r}</text>
+    <text x="${x+5}" y="${y+25}" font-family="system-ui,sans-serif" font-size="11" fill="${col}">${suit}</text>
+    ${bigSuit?`<text x="${px}" y="${py+11}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="24" fill="${col}">${suit}</text>`:''}
+  </g>`;
+};
+const _chip=(cx,cy,r,c1,c2)=>`<g>
+  <ellipse cx="${cx}" cy="${cy+3}" rx="${r}" ry="${r*.62}" fill="#0f172a" opacity=".35"/>
+  <ellipse cx="${cx}" cy="${cy+1.5}" rx="${r}" ry="${r*.6}" fill="${c2}"/>
+  <ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.58}" fill="${c1}" stroke="#fff" stroke-width="2" stroke-dasharray="6 4"/>
+  <ellipse cx="${cx}" cy="${cy}" rx="${r*.58}" ry="${r*.33}" fill="${c1}" stroke="#fff" stroke-width="1.1"/>
+</g>`;
+const _coin=(cx,cy,r,crown=false,gid='glGoldCoin')=>`<g>
+  <ellipse cx="${cx}" cy="${cy+3}" rx="${r}" ry="${r*.82}" fill="#92400e"/>
+  <ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r*.84}" fill="url(#${gid})" stroke="#fef08a" stroke-width="1.8"/>
+  <ellipse cx="${cx}" cy="${cy}" rx="${r*.7}" ry="${r*.58}" fill="none" stroke="#b45309" stroke-width="1.4"/>
+  ${crown?`<path d="M${cx-7} ${cy+4}l-1.5-8 4.5 3.5L${cx} ${cy-6}l3 5.5 4.5-3.5L${cx+7} ${cy+4}Z" fill="#92400e"/>`:''}
+</g>`;
+const _glGoldDef=id=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>`;
+const _glWoodDefs=`<defs>
+  <linearGradient id="glWoodL" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fffdf4"/><stop offset="100%" stop-color="#cdb797"/></linearGradient>
+  <linearGradient id="glWoodD" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9a6434"/><stop offset="100%" stop-color="#4e2d13"/></linearGradient>
+</defs>`;
+const LOBBY_ART={
+  tongits:`<svg viewBox="0 0 180 135">
+    ${_sp(34,26,6,'#bbf7d0')}${_sp(148,22,7)}${_sp(160,92,4,'#fff')}
+    ${_card(44,24,48,70,-16,'10','♥','#dc2626')}
+    ${_card(72,18,48,70,2,'J','♥','#dc2626',false)}
+    <g transform="rotate(2 96 53)"><rect x="82" y="38" width="28" height="34" rx="4" fill="#fde68a" stroke="#b91c1c" stroke-width="1.5"/><path d="M86 50h20v16H86z" fill="#1d4ed8"/><path d="M88 46l4-5 4 4 4-4 4 5z" fill="#eab308"/><circle cx="93" cy="54" r="1.5" fill="#111"/><circle cx="99" cy="54" r="1.5" fill="#111"/></g>
+    ${_card(96,24,48,70,15,'Q','♦','#dc2626')}
+    ${_chip(98,104,17,'#16a34a','#065f46')}
+    ${_chip(132,102,16,'#dc2626','#7f1d1d')}
+  </svg>`,
+  unonomercy:`<svg viewBox="0 0 180 135">
+    ${_sp(26,34,6,'#fbcfe8')}${_sp(150,24,7)}${_sp(164,66,4,'#e9d5ff')}
+    <g transform="rotate(-18 66 56)">
+      <rect x="44" y="20" width="44" height="66" rx="7" fill="#0f1116" stroke="#fff" stroke-width="2.5"/>
+      <ellipse cx="66" cy="53" rx="16" ry="26" transform="rotate(-18 66 53)" fill="#22c55e"/>
+      <path d="M66 27a16 26 -18 0 1 11 18L66 53Z" fill="#2563eb"/>
+      <path d="M66 53L54 35a16 26 -18 0 0 12 -8Z" fill="#ef4444"/>
+      <path d="M66 53L55 71a16 26 -18 0 0 11 8Z" fill="#facc15"/>
+      <text x="50" y="33" font-family="system-ui,sans-serif" font-weight="900" font-size="10" fill="#fff">+4</text>
+      <text x="66" y="58" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="17" fill="#fff" stroke="#000" stroke-width=".6">+4</text>
+    </g>
+    <g transform="rotate(-2 94 50)">
+      <rect x="72" y="14" width="44" height="66" rx="7" fill="#0f1116" stroke="#fff" stroke-width="2.5"/>
+      <ellipse cx="94" cy="47" rx="17" ry="26" transform="rotate(-18 94 47)" fill="#22c55e"/>
+      <path d="M94 21a17 26 -18 0 1 12 18L94 47Z" fill="#2563eb"/>
+      <path d="M94 47L81 29a17 26 -18 0 0 13 -8Z" fill="#ef4444"/>
+      <path d="M94 47L82 65a17 26 -18 0 0 12 8Z" fill="#facc15"/>
+      <text x="78" y="27" font-family="system-ui,sans-serif" font-weight="900" font-size="10" fill="#fff">+6</text>
+      <text x="94" y="54" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="19" fill="#fff" stroke="#000" stroke-width=".8">+6</text>
+    </g>
+    <g transform="rotate(14 126 56)">
+      <rect x="104" y="22" width="44" height="66" rx="7" fill="#0956bf" stroke="#fff" stroke-width="2.5"/>
+      <ellipse cx="126" cy="55" rx="15" ry="25" transform="rotate(-22 126 55)" fill="#fff"/>
+      <text x="110" y="36" font-family="system-ui,sans-serif" font-weight="900" font-size="11" fill="#fff">7</text>
+      <text x="126" y="64" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-style="italic" font-size="28" fill="#0956bf">7</text>
+    </g>
+    <g transform="rotate(-14 128 103)">
+      <rect x="104" y="88" width="48" height="32" rx="6" fill="#0f1116" stroke="#fff" stroke-width="2"/>
+      <rect x="104" y="84" width="48" height="30" rx="6" fill="#0f1116" stroke="#fff" stroke-width="2"/>
+      <ellipse cx="128" cy="99" rx="19" ry="11" transform="rotate(-10 128 99)" fill="#dc2626"/>
+      <text x="128" y="104" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-style="italic" font-size="13" fill="#ffdf00" stroke="#000" stroke-width=".6">UNO</text>
+    </g>
+  </svg>`,
+  pusoy:`<svg viewBox="0 0 180 135">${_glGoldDef('glGoldPusoy')}
+    ${_sp(36,30,5,'#bae6fd')}${_sp(148,22,7)}
+    ${_card(38,34,42,62,-32,'2','♠','#111827',false)}
+    ${_card(50,27,42,62,-22,'4','♣','#111827',false)}
+    ${_card(62,22,42,62,-12,'4','♦','#dc2626',false)}
+    ${_card(74,19,42,62,-2,'6','♥','#dc2626',false)}
+    ${_card(86,18,42,62,8,'J','♦','#dc2626',false)}
+    ${_card(96,20,42,62,18,'K','♣','#111827',false)}
+    ${_card(102,26,48,70,24,'A','♠','#111827')}
+    ${_coin(136,100,20,true,'glGoldPusoy')}
+  </svg>`,
+  poker:`<svg viewBox="0 0 180 135">
+    ${_sp(46,24,6,'#fecdd3')}${_sp(154,28,7)}
+    ${_card(66,22,46,68,-10,'A','♠','#111827')}
+    ${_card(88,18,46,68,2,'K','♦','#dc2626')}
+    ${_card(108,22,46,68,14,'K','♥','#dc2626')}
+    ${_chip(66,102,16,'#2563eb','#1e3a8a')}
+    ${_chip(66,96,16,'#3b82f6','#1e3a8a')}
+    ${_chip(66,90,16,'#2563eb','#1e3a8a')}
+    ${_chip(98,108,15,'#dc2626','#7f1d1d')}
+    ${_chip(98,102,15,'#ef4444','#7f1d1d')}
+    <g>
+      <ellipse cx="136" cy="109" rx="18" ry="12" fill="#cbd5e1"/>
+      <ellipse cx="136" cy="106" rx="18" ry="11.5" fill="#fff" stroke="#e2e8f0" stroke-width="1"/>
+      <text x="136" y="109.5" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="7.2" fill="#1e293b">DEALER</text>
+    </g>
+  </svg>`,
+  bj:`<svg viewBox="0 0 140 120">${_glGoldDef('glGoldBj')}
+    ${_sp(18,32,5,'#99f6e4')}${_sp(118,22,6)}
+    ${_card(24,22,48,70,-12,'A','♠','#111827')}
+    ${_card(62,18,48,70,10,'J','♥','#dc2626')}
+    ${_coin(92,98,13,false,'glGoldBj')}${_coin(108,92,12,false,'glGoldBj')}${_coin(108,86,12,false,'glGoldBj')}
+  </svg>`,
+  lucky9:`<svg viewBox="0 0 140 120">
+    ${_sp(22,28,6,'#fef08a')}${_sp(116,24,5,'#fff')}
+    <g transform="rotate(-12 46 58)"><rect x="22" y="22" width="48" height="70" rx="6" fill="#fffbeb" stroke="#fde68a" stroke-width="1.5"/><text x="27" y="36" font-family="Georgia,serif" font-weight="900" font-size="13" fill="#b45309">9</text><text x="46" y="69" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="38" fill="#b45309">9</text></g>
+    <g transform="rotate(10 82 54)"><rect x="58" y="18" width="48" height="70" rx="6" fill="#fffbeb" stroke="#fde68a" stroke-width="1.5"/><text x="63" y="32" font-family="Georgia,serif" font-weight="900" font-size="13" fill="#b45309">9</text><text x="82" y="65" text-anchor="middle" font-family="Georgia,serif" font-weight="900" font-size="38" fill="#b45309">9</text></g>
+    <g transform="translate(76,78)">
+      <rect x="0" y="4" width="22" height="22" rx="5" fill="#d97706" stroke="#fef08a" stroke-width="1.2"/>
+      <circle cx="6" cy="10" r="2" fill="#451a03"/><circle cx="16" cy="10" r="2" fill="#451a03"/><circle cx="11" cy="15" r="2" fill="#451a03"/><circle cx="6" cy="20" r="2" fill="#451a03"/><circle cx="16" cy="20" r="2" fill="#451a03"/>
+      <rect x="18" y="10" width="22" height="22" rx="5" fill="#f59e0b" stroke="#fef08a" stroke-width="1.2"/>
+      <circle cx="24" cy="16" r="2" fill="#451a03"/><circle cx="34" cy="26" r="2" fill="#451a03"/><circle cx="24" cy="26" r="2" fill="#451a03"/><circle cx="34" cy="16" r="2" fill="#451a03"/>
+    </g>
+  </svg>`,
+  inbetween:`<svg viewBox="0 0 140 120">
+    ${_sp(22,30,5,'#bae6fd')}${_sp(120,24,6,'#e0f2fe')}
+    ${_card(12,26,44,64,-12,'2','♠','#111827')}
+    ${_card(82,26,44,64,12,'K','♥','#dc2626')}
+    <g>
+      <rect x="46" y="18" width="48" height="72" rx="8" fill="#0369a1" stroke="#e0f2fe" stroke-width="2.5"/>
+      <rect x="52" y="24" width="36" height="60" rx="4" fill="none" stroke="#7dd3fc" stroke-width="1.5" opacity=".75"/>
+      <text x="70" y="68" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="38" fill="#fff">?</text>
+    </g>
+  </svg>`,
+  unggoy:`<svg viewBox="0 0 140 120">
+    ${_sp(20,26,5,'#fef08a')}${_sp(118,22,6)}
+    <g transform="rotate(14 102 62)">
+      <rect x="84" y="24" width="36" height="54" rx="5" fill="#dc2626" stroke="#fff" stroke-width="2"/>
+      <rect x="89" y="29" width="26" height="44" rx="3" fill="none" stroke="#fecaca" stroke-width="1.4" stroke-dasharray="3 2"/>
+    </g>
+    <path d="M36 92c-16 0-20-16-10-22" fill="none" stroke="#6b3414" stroke-width="7" stroke-linecap="round"/>
+    <ellipse cx="62" cy="94" rx="22" ry="18" fill="#7c3e18" stroke="#451e08" stroke-width="1.6"/>
+    <ellipse cx="62" cy="97" rx="13" ry="12" fill="#e5b887"/>
+    <circle cx="33" cy="50" r="11" fill="#7c3e18" stroke="#451e08" stroke-width="1.5"/><circle cx="33" cy="50" r="6" fill="#e5b887"/>
+    <circle cx="91" cy="50" r="11" fill="#7c3e18" stroke="#451e08" stroke-width="1.5"/><circle cx="91" cy="50" r="6" fill="#e5b887"/>
+    <circle cx="62" cy="54" r="27" fill="#7c3e18" stroke="#451e08" stroke-width="1.6"/>
+    <ellipse cx="52" cy="49" rx="11" ry="11" fill="#f3cfa4"/><ellipse cx="72" cy="49" rx="11" ry="11" fill="#f3cfa4"/>
+    <ellipse cx="62" cy="64" rx="19" ry="14" fill="#f3cfa4"/>
+    <ellipse cx="53" cy="49" rx="4.2" ry="5" fill="#1e1109"/><ellipse cx="71" cy="49" rx="4.2" ry="5" fill="#1e1109"/>
+    <circle cx="51.5" cy="47.2" r="1.6" fill="#fff"/><circle cx="69.5" cy="47.2" r="1.6" fill="#fff"/>
+    <path d="M51 64q11 10 22 0" fill="none" stroke="#451e08" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="45" cy="60" r="3" fill="#f87171" opacity=".45"/><circle cx="79" cy="60" r="3" fill="#f87171" opacity=".45"/>
+    <path d="M55 28q7-10 14 0" fill="none" stroke="#451e08" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="83" cy="70" rx="8" ry="6" fill="#e5b887" stroke="#451e08" stroke-width="1.2"/>
+  </svg>`,
+  solitaire:`<svg viewBox="0 0 140 120">
+    ${_sp(20,28,5,'#a7f3d0')}${_sp(122,26,5)}
+    <rect x="66" y="22" width="24" height="34" rx="4" fill="#1d4ed8" stroke="#dbeafe" stroke-width="1.6"/>
+    <rect x="86" y="22" width="24" height="34" rx="4" fill="#1d4ed8" stroke="#dbeafe" stroke-width="1.6"/>
+    <rect x="102" y="26" width="24" height="34" rx="4" fill="#1d4ed8" stroke="#dbeafe" stroke-width="1.6"/>
+    ${_card(18,28,44,64,-12,'A','♠','#111827')}
+    ${_card(44,36,44,64,-2,'2','♥','#dc2626')}
+    ${_card(74,40,44,64,12,'3','♣','#111827')}
+  </svg>`,
+  chess:`<svg viewBox="0 0 140 120">${_glWoodDefs}
+    ${_sp(22,28,5,'#c7d2fe')}${_sp(118,24,6)}
+    <polygon points="70,112 18,86 18,78 70,104" fill="#4e2d13"/>
+    <polygon points="70,112 122,86 122,78 70,104" fill="#6b3e1b"/>
+    <polygon points="70,52 122,78 70,104 18,78" fill="#8c5a32" stroke="#d8b76a" stroke-width="1.2"/>
+    <polygon points="70,52 83,58.5 70,65 57,58.5" fill="#f3dfb6"/>
+    <polygon points="96,65 109,71.5 96,78 83,71.5" fill="#f3dfb6"/>
+    <polygon points="44,65 57,71.5 44,78 31,71.5" fill="#f3dfb6"/>
+    <polygon points="70,65 83,71.5 70,78 57,71.5" fill="#f3dfb6"/>
+    <polygon points="70,78 83,84.5 70,91 57,84.5" fill="#f3dfb6"/>
+    <polygon points="44,78 57,84.5 44,91 31,84.5" fill="#f3dfb6"/>
+    <polygon points="96,78 109,84.5 96,91 83,84.5" fill="#f3dfb6"/>
+    <polygon points="70,91 83,97.5 70,104 57,97.5" fill="#f3dfb6"/>
+    <g transform="translate(54,14)">
+      <ellipse cx="0" cy="64" rx="13" ry="5.5" fill="#b49c79"/>
+      <path d="M-11 62c0-7 5-14 5-28h12c0 14 5 21 5 28Z" fill="url(#glWoodL)" stroke="#8c7353" stroke-width="1"/>
+      <rect x="-8" y="30" width="16" height="4" rx="2" fill="#e5d5bc" stroke="#8c7353" stroke-width=".8"/>
+      <path d="M-7 30c-3-8 1-14 7-14s10 6 7 14Z" fill="url(#glWoodL)" stroke="#8c7353" stroke-width="1"/>
+      <path d="M-2 7h4v5h4v4H2v4h-4v-4h-4v-4h4Z" fill="#fffdf4" stroke="#8c7353" stroke-width=".9"/>
+    </g>
+    <g transform="translate(88,26)">
+      <ellipse cx="0" cy="54" rx="13" ry="5.5" fill="#2c1709"/>
+      <path d="M-11 52c0-10 3-18 6-24-4-2-7-4-8-8 3-4 6-12 14-14 6-1 12 4 12 10 0 5-4 8-7 10 4 8 6 17 6 26Z" fill="url(#glWoodD)" stroke="#2c1709" stroke-width="1"/>
+      <circle cx="4" cy="14" r="1.5" fill="#fde68a"/>
+    </g>
+  </svg>`,
+  checkers:`<svg viewBox="0 0 140 120">${_glGoldDef('glGoldCheckers')}
+    ${_sp(22,30,5,'#fecdd3')}${_sp(120,24,6)}
+    <g>
+      <path d="M62 72v10a24 12 0 0 0 48 0V72Z" fill="#cbd5e1"/>
+      <ellipse cx="86" cy="72" rx="24" ry="12" fill="#e2e8f0" stroke="#fff" stroke-width="1.2"/>
+      <path d="M62 62v6a24 11.5 0 0 0 48 0v-6Z" fill="#e2e8f0"/>
+      <ellipse cx="86" cy="62" rx="24" ry="11.5" fill="#fffdf8" stroke="#cbd5e1" stroke-width="1.2"/>
+      <ellipse cx="86" cy="62" rx="16" ry="7.2" fill="none" stroke="#cbd5e1" stroke-width="1.4"/>
+    </g>
+    <g>
+      <path d="M27 86v9a25 12.5 0 0 0 50 0v-9Z" fill="#7f1d1d"/>
+      <ellipse cx="52" cy="86" rx="25" ry="12.5" fill="#b91c1c"/>
+      <path d="M27 76v6a25 12 0 0 0 50 0v-6Z" fill="#b91c1c"/>
+      <ellipse cx="52" cy="76" rx="25" ry="12" fill="#ef4444" stroke="#fca5a5" stroke-width="1.5"/>
+      <ellipse cx="52" cy="76" rx="17" ry="7.8" fill="none" stroke="#991b1b" stroke-width="1.6"/>
+      <path d="M41 78l-2-10 6 4.5 7-8.5 7 8.5 6-4.5-2 10Z" fill="url(#glGoldCheckers)" stroke="#fef08a" stroke-width="1.2"/>
+    </g>
+  </svg>`
+};
+const LOBBY_FEATURED=[
+  {id:'tongits',name:'TONGITS',art:LOBBY_ART.tongits,pill:'POPULAR',pillCls:'pop'},
+  {id:'unonomercy',name:'UNO NO MERCY',art:LOBBY_ART.unonomercy,pill:'NEW / HOT',pillCls:'hot'},
+  {id:'pusoy',name:'PUSOY',art:LOBBY_ART.pusoy,pill:'13 CARDS',pillCls:''},
+  {id:'poker',name:'POKER',art:LOBBY_ART.poker,pill:"TEXAS HOLD'EM",pillCls:''}
+];
+const LOBBY_SECONDARY=[
+  {id:'bj',name:'BLACKJACK',art:LOBBY_ART.bj},
+  {id:'lucky9',name:'LUCKY 9',art:LOBBY_ART.lucky9},
+  {id:'inbetween',name:'IN-BETWEEN',art:LOBBY_ART.inbetween},
+  {id:'unggoy',name:'UNGGOY-UNGGOY',art:LOBBY_ART.unggoy},
+  {id:'solitaire',name:'SOLITAIRE',art:LOBBY_ART.solitaire},
+  {id:'chess',name:'CHESS',art:LOBBY_ART.chess},
+  {id:'checkers',name:'CHECKERS',art:LOBBY_ART.checkers}
 ];
 function home(){
   const myNav=++navToken;
@@ -1033,52 +1435,86 @@ function home(){
   clearTimeout(unoBannerTimer);unoBannerTimer=null;
   clearInterval(uiTimer);uiTimer=null;
   chatOpen=false;lastRatingUpdate=null;scoredRoundKey='';
-  unoPendingWildCard=null;unoActiveBanner=null;unoLastBannerId=0;
+  closeGModal();
+  unoPendingWildCard=null;unoStandingsOpen=false;unoActiveBanner=null;unoLastBannerId=0;
   if(sock){sock.removeAllListeners?.();sock.disconnect();sock=null}
   G=null;game='';dealt='';overAt=0;heard=null;ended=false;greeted='';dragging=false;pending=false;solSel=null;boardSel=null;
   app.classList.remove('deal');document.querySelector('.shuffle')?.remove();document.querySelectorAll('.float,.ghost,.quick-chat').forEach(e=>e.remove());
   document.body.className='lobby';clearToasts();
+  if(!myCode)myCode=newCode();
   const cs=loadStats('chess'),ck=loadStats('checkers'),cStage=stageForRating(cs.rating),bank=getBank();
   const totalGames=cs.wins+cs.losses+cs.draws+ck.wins+ck.losses+ck.draws;
   const totalWins=cs.wins+ck.wins;
   const winRate=totalGames?Math.round(totalWins/totalGames*100):0;
-  app.innerHTML=`<div class="lb">
-  <header class="lb-hud">
-    <div class="lb-player">
-      ${avatar(me.av)}
-      <div class="lb-meta">
-        <b>${esc(me.name||'Player')}</b>
-        <div class="lb-stats">
-          <span>${cStage.name}</span><span class="sep">·</span>
-          <span>Chess <strong>${cs.rating}</strong></span><span class="sep">·</span>
-          <span>Win ${winRate}%</span>
+  const lobbyTheme=me.table==='Emerald'?' theme-emerald':me.table==='Burgundy'?' theme-crimson':'';
+  app.innerHTML=`<div class="globby${lobbyTheme}">
+  <div class="globby-wrap">
+    <header class="globby-topbar">
+      <div class="globby-profile">
+        <div class="globby-avatar">${avatar(me.av)}</div>
+        <div class="globby-pinfo">
+          <h2>${esc(me.name||'Player')}</h2>
+          <div class="globby-pstats">
+            <span class="globby-badge-pill">${esc(me.tag||cStage.name)}</span>
+            <span>Chess ${cs.rating}</span>
+            <span>•</span>
+            <span>Win ${winRate}%</span>
+          </div>
+        </div>
+        <button class="globby-btn-glass" onclick="profile()">⚙️ Settings</button>
+      </div>
+      <div class="globby-center">
+        <button class="globby-btn-glass globby-btn-blue" onclick="myCode=newCode();home();notify('Generated new room code: '+myCode)">New code</button>
+        <button class="globby-btn-glass globby-btn-purple" onclick="openRules('unonomercy')">Rules</button>
+        <div class="globby-theme-dots" title="Switch Lobby & Table Theme" aria-label="Table felt theme">
+          <button type="button" class="globby-dot emerald${me.table==='Emerald'?' active':''}" title="Emerald felt" aria-label="Emerald felt" onclick="setFelt('Emerald')"></button>
+          <button type="button" class="globby-dot crimson${me.table==='Burgundy'?' active':''}" title="Crimson felt" aria-label="Crimson felt" onclick="setFelt('Burgundy')"></button>
+          <button type="button" class="globby-dot indigo${me.table==='Midnight'?' active':''}" title="Midnight Indigo felt" aria-label="Midnight Indigo felt" onclick="setFelt('Midnight')"></button>
         </div>
       </div>
-      <button class="tool" onclick="profile()">Settings</button>
-    </div>
-    <div class="lb-mid">
-      <button class="tool" onclick="myCode=newCode();home()">New code</button>
-      <button class="tool" onclick="document.getElementById('rules').showModal()">Rules</button>
-      <div class="lb-themes" aria-label="Table felt theme">
-        <button type="button" class="theme-dot emerald ${me.table==='Emerald'?'on':''}" title="Classic Green felt" aria-label="Classic Green felt" onclick="setFelt('Emerald')"></button>
-        <button type="button" class="theme-dot burgundy ${me.table==='Burgundy'?'on':''}" title="Burgundy felt" aria-label="Burgundy felt" onclick="setFelt('Burgundy')"></button>
-        <button type="button" class="theme-dot midnight ${me.table==='Midnight'?'on':''}" title="Midnight Blue felt" aria-label="Midnight Blue felt" onclick="setFelt('Midnight')"></button>
+      <div class="globby-right">
+        <div class="globby-coin-pill">
+          <span class="globby-coin-icon">$</span>
+          <span>${bank.toLocaleString()}</span>
+        </div>
+        ${canRefill()?`<button class="globby-refill-btn" onclick="claimRefill()">+500</button>`:''}
+        <button class="globby-icon-btn" onclick="toggleSound()" title="Toggle Sound" aria-label="Sound on or off">${muted?'🔇':'🔊'}</button>
+        <span class="globby-icon-btn globby-rooms-pill" title="Active rooms" aria-label="Active rooms">👥 <b id="rooms">–</b></span>
       </div>
-    </div>
-    <div class="lb-right">
-      <span class="lb-bank">🪙 ${bank.toLocaleString()}</span>
-      ${canRefill()?`<button class="tool" onclick="claimRefill()">+500</button>`:''}
-      <button class="tool" onclick="toggleSound()" aria-label="Sound on or off">${muted?'🔇':'🔊'}</button>
-      <span title="Active rooms">👥 <b id="rooms">–</b></span>
-    </div>
-  </header>
-  <div class="lb-main">
-    ${myCode?`<div class="room">Your room <b>${esc(myCode)}</b><button onclick="copyCode('${esc(myCode)}',this)">Copy</button></div>`:''}
-    <div class="join"><input id="t" placeholder="Enter room code" maxlength="8" autocomplete="off" onkeydown="if(event.key==='Enter')joinCode()"><button onclick="joinCode()">Join</button></div>
-    <div class="games">
-      <div class="games-row top">${TILES.slice(0,5).map(([id,name,art])=>`<button class="tile" data-game="${id}" onclick="openGame('${id}')"><span class="art">${art}</span><b>${name}</b></button>`).join('')}</div>
-      <div class="games-row bot">${TILES.slice(5).map(([id,name,art])=>`<button class="tile" data-game="${id}" onclick="openGame('${id}')"><span class="art">${art}</span><b>${name}</b></button>`).join('')}</div>
-    </div>
+    </header>
+    <section class="globby-hub">
+      <div class="globby-brand-badge" aria-label="Casino by G">
+        <span class="globby-brand-spark">✦</span>
+        <span class="globby-brand-casino">CASINO</span>
+        <span class="globby-brand-by">by</span>
+        <svg class="globby-brand-g" viewBox="0 0 40 42" aria-hidden="true">
+          <defs><linearGradient id="glBrandGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff4c4"/><stop offset="55%" stop-color="#f5c451"/><stop offset="100%" stop-color="#c9891b"/></linearGradient></defs>
+          <path d="M31 11c-3-6-12-8-18-3-7 6-8 18-1 25 6 6 17 5 22-3l3-10H22" fill="none" stroke="url(#glBrandGold)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M29 10c-2 2-5 1-6-1" fill="none" stroke="#fff4c4" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="globby-brand-spark">✦</span>
+      </div>
+      <div class="globby-room-tag">👥 Play with Friends • Multi-platform</div>
+      <div class="globby-room-row">
+        <div class="globby-your-room">
+          <div>
+            <div class="globby-room-label">Your room</div>
+            <div class="globby-room-code" id="roomCodeDisplay">${esc(myCode)}</div>
+          </div>
+          <button class="globby-btn-copy" onclick="copyCode('${esc(myCode)}',this)">📋 Copy</button>
+        </div>
+        <div class="globby-join-box">
+          <input type="text" class="globby-join-input" id="t" placeholder="Enter room code" maxlength="8" autocomplete="off" onkeydown="if(event.key==='Enter')joinCode()">
+          <button class="globby-btn-join" onclick="joinCode()">Join Room</button>
+        </div>
+      </div>
+    </section>
+    <section class="globby-featured">
+      ${LOBBY_FEATURED.map(g=>`<button type="button" class="globby-card globby-card-${g.id}" data-game="${g.id}" onclick="openGame('${g.id}')"><span class="globby-card-pill${g.pillCls?' '+g.pillCls:''}">${g.pill}</span><div class="globby-card-art" aria-hidden="true">${g.art}</div><div class="globby-card-title">${g.name}</div></button>`).join('')}
+    </section>
+    <section class="globby-secondary">
+      ${LOBBY_SECONDARY.map(g=>`<button type="button" class="globby-card globby-card-${g.id}" data-game="${g.id}" onclick="openGame('${g.id}')"><div class="globby-card-art" aria-hidden="true">${g.art}</div><div class="globby-card-title">${g.name}</div></button>`).join('')}
+    </section>
   </div>
   <dialog id="rules">${RULES}<form method="dialog"><button>Close</button></form></dialog>
   </div>`;
@@ -1102,6 +1538,7 @@ function connect(g,code,create,missing){
   clearTimeout(overTimer);overTimer=null;
   clearTimeout(dealTimer);dealTimer=null;
   clearTimeout(unoBannerTimer);unoBannerTimer=null;
+  closeGModal();
   unoPendingWildCard=null;unoActiveBanner=null;unoLastBannerId=0;
   if(g==='unonomercy')unoTutorialOpen=true;
   if(sock){sock.removeAllListeners?.();sock.disconnect();sock=null}
@@ -1119,7 +1556,7 @@ function connect(g,code,create,missing){
   app.innerHTML=`<div class="loading-screen"><div class="spin"></div><p>Opening ${esc(TITLE[g])}…</p><p>Room ${esc(code)}</p></div>`;
   const s=sock=io(g==='bj'?'/':'/'+g,{forceNew:true,transports:['websocket','polling'],timeout:8000});
   const alive=()=>s===sock&&myNav===navToken;
-  s.on('connect',()=>{if(alive())s.emit('join',{token,av:me.av,name:me.name,code,level,stage:selectedStage,timer:+me.tongitsTimer||30,create})});
+  s.on('connect',()=>{if(alive())s.emit('join',{token,av:me.av,name:me.name,code,level,stage:selectedStage,timer:g==='unonomercy'?(+me.turnTimer||30):(+me.tongitsTimer||30),create})});
   s.on('connect_error',()=>{if(alive())app.innerHTML=`<div class="loading-screen"><div class="spin"></div><p>Waking the server. This can take a minute…</p></div>`});
   s.on('missing',()=>{if(!alive())return;s.removeAllListeners?.();s.disconnect();missing?.()});
   s.on('full',()=>{if(!alive())return;home();notify('That table is full or already playing.')});
@@ -1466,18 +1903,21 @@ function uiInBetween(){
 function setL9Bet(v,sendNow){const g=G,max=g.max||500,min=g.min||10;betAmt=Math.max(min,Math.min(max,Math.floor(v)));const el=document.getElementById('l9amt'),ov=document.getElementById('l9amtv');if(el)el.value=betAmt;if(ov)ov.value=betAmt;if(sendNow)emit('bet',betAmt)}
 function uiLucky9(){
   const g=G,p=g.seats[g.you],mine=g.phase==='playing'&&g.turn===g.you,isBanker=g.you===g.banker;
+  const myBetTurn=g.phase==='betting'&&g.turn===g.you&&!isBanker;
   const min=g.min||10,max=g.max||Math.max(10,Math.min(500,p.chips));
   betAmt=Math.max(min,Math.min(max,betAmt||p.bet||20));
   let a='';
   if(g.phase==='waiting')a=withBots();
   else if(g.phase==='betting'){
-    if(!isBanker){
+    if(myBetTurn){
       a=`<div class="betbox"><input id="l9amt" type="range" min="${min}" max="${max}" value="${betAmt}" aria-label="Bet amount" oninput="setL9Bet(+this.value,false)"><output id="l9amtv">${betAmt}</output>`
-        +[10,20,50,100].filter(n=>n<=max).map(n=>btn((p.hasBet&&n===p.bet?'✓ ':'')+n,`chipClink();setL9Bet(${n},true)`)).join('')
-        +btn('Max',`chipClink();setL9Bet(${max},true)`)
-        +btn(p.hasBet?`Update Bet (${p.bet})`:`Place Bet (${betAmt})`,`chipClink();emit('bet',betAmt)`)+'</div>';
+        +[10,20,50,100].filter(n=>n<=max).map(n=>btn(n,`chipClink();setL9Bet(${n},false)`)).join('')
+        +btn('Max',`chipClink();setL9Bet(${max},false)`)
+        +`<button data-next onclick="chipClink();emit('bet',betAmt)">Place Bet (${betAmt})</button></div>`;
+    }else{
+      const activeName=g.turn!=null&&g.seats[g.turn]?g.seats[g.turn].name:'players';
+      a=`<span class="msgpill">${isBanker?'You are Banker — waiting for ':'Waiting for '}${esc(activeName)} to bet…</span>`;
     }
-    a+=`<button data-next ${g.readyToStart?'':'disabled'} onclick="emit('start')">Start Round</button>`;
   }else if(g.phase==='results'){
     a=`<button data-next onclick="emit('nextRound')">Next Round</button>`;
   }else{
@@ -1486,7 +1926,7 @@ function uiLucky9(){
   const bank=(g.bankerCards||[]).map(show).join('')||'<i class="back"></i><i class="back"></i>',boss=g.seats[g.banker];
   feltTable('l9',`<div class="spread">${deckPile('Deck')}<div class="spot">Banker · ${esc(boss?.name||'')}<div class="row">${bank}</div>${g.bankerScore!=null?`<span class="badge9 ${g.bankerScore===9?'big-win':''}">${g.bankerScore}</span>`:''}</div></div><span class="msgpill">${esc(g.msg||g.phase)}</span>`,
     (s,i)=>`${i===g.banker?'🏦 Banker · ':''}<span class="${/Win|Natural/.test(s.result||'')?'chip-win':''}">🪙 ${s.chips}</span>`,
-    (s,i)=>i===g.banker?'':g.phase==='betting'?`<span class="bet-status ${s.hasBet?'ready':''}">${s.hasBet?`✓ Bet ${s.bet}`:'Betting…'}</span>`:`<div class="row">${(s.cards||[]).map(show).join('')}</div>${s.hasBet&&s.bet?`<span class="chip">${s.bet}</span> `:''}${s.score!=null&&s.cards.length?`<span class="tag ${s.score===9?'big-win':''}">${s.score}</span>`:''}`,a);
+    (s,i)=>i===g.banker?'':g.phase==='betting'?`<span class="bet-status ${s.hasBet?'ready':''}">${s.hasBet?`✓ Bet ${s.bet}`:(g.turn===i?'Betting now…':'Waiting…')}</span>`:`<div class="row">${(s.cards||[]).map(show).join('')}</div>${s.hasBet&&s.bet?`<span class="chip">${s.bet}</span> `:''}${s.score!=null&&s.cards.length?`<span class="tag ${s.score===9?'big-win':''}">${s.score}</span>`:''}`,a);
 }
 function pairHints(hand){
   const by={},hi=new Set();
@@ -1616,12 +2056,12 @@ function uiSolitaire(){
     yukon:()=>found
   }[g.family]();
   const cols=b.tab.map((col,ci)=>`<div class="col" data-col="${ci}">${col.cards.map((c,j)=>c<0||j<col.up?'<i class="back"></i>':cardBtn(c,'tab',ci,j)).join('')||`<button class="slot" aria-label="Empty column" onclick="solTap('tab',${ci},-1)"></button>`}</div>`).join('');
-  const pick=!racing&&g.you===0
-    ?`<select aria-label="Solitaire variant" onchange="emit('variant',this.value)">${g.variants.map(v=>`<option value="${v.id}" ${v.id===g.variant?'selected':''}>${v.name} (${v.level})</option>`).join('')}</select>`
+  const pick=g.you===0
+    ?`<select aria-label="Solitaire variant" onchange="solSel=null;emit('variant',this.value)">${g.variants.map(v=>`<option value="${v.id}" ${v.id===g.variant?'selected':''}>${v.name} (${v.level})</option>`).join('')}</select>`
     :`<b>${esc(g.variants.find(v=>v.id===g.variant).name)}</b>`;
   const rivals=g.seats.map(s=>`${esc(s.name)} ${s.moves||0} moves${s.done?' ✓':''}`).join(' · ');
   const scroll=n>7?` style="--cw:clamp(28px,min(calc((100vw - 36px)/${n+.7}),14vh),104px)"`:'';
-  app.innerHTML=`${roomPill()}<div class="solo"${scroll}><p>${pick}<br><b>${esc(g.winner?g.winner+' finished first!':g.msg||g.phase)}</b><br><small>${rivals}</small></p>${g.phase==='waiting'?'<p><b>Tap Start to deal.</b></p>':`<div class="line">${top}</div><p></p><div class="line cols">${cols}</div>`}<div class="bar">${racing?'':`<button data-next onclick="emit('start')">${g.phase==='results'?'Next Round':'Start'}</button>`}</div></div>`;
+  app.innerHTML=`${roomPill()}<div class="solo"${scroll}><p>${pick}<br><b>${esc(g.winner?g.winner+' finished first!':g.msg||g.phase)}</b><br><small>${rivals}</small></p>${g.phase==='waiting'?'<p><b>Tap Start to deal.</b></p>':`<div class="line">${top}</div><p></p><div class="line cols">${cols}</div>`}<div class="bar">${racing?(g.you===0?`<button onclick="solSel=null;emit('variant',G.variant)">New Deal</button>`:''):`<button data-next onclick="emit('start')">${g.phase==='results'?'Next Round':'Start'}</button>`}</div></div>`;
 }
 
 /* ---------- chess and checkers ---------- */
@@ -1976,6 +2416,7 @@ function uiUnoNoMercy(){
         <span class="uno-rail-arrow left${dirRev?' rev':''}${arrowPulse?' pulse':''}" aria-hidden="true">${unoArrowSVG}</span>
       </div>
       <div class="uno-center">
+        ${banner}
         <div class="uno-piles">
           <div class="uno-pile-col">
             <button class="uno-deck-btn${deckNeedsAction?' pulse':''}" ${myTurn&&!g.pending?'':'disabled'} onclick="emit('draw')" aria-label="Draw pile">
@@ -2008,7 +2449,6 @@ function uiUnoNoMercy(){
         </div>
         <div class="uno-hand">${handHTML}</div>
       </div>
-      ${banner}
       ${modal}
     </div>
   </div>`;

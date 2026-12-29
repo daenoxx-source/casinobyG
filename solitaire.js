@@ -181,11 +181,14 @@ module.exports = io => {
       send(t);
     });
 
-    sock.on('variant', key => { // the first player at the table chooses
-      if (!me() || me() !== t.seats[0] || t.phase === 'racing' || !Object.hasOwn(VARIANTS, key)) return;
-      t.variant = key; t.phase = 'waiting'; t.winner = t.winSeat = null;
+    sock.on('variant', key => { // the first player at the table can always switch variants
+      if (!me() || me() !== t.seats[0] || !Object.hasOwn(VARIANTS, key)) return;
+      const wasRacing = t.phase === 'racing';
+      t.variant = key; t.winner = t.winSeat = null; t.ended = 0;
+      t.dealId = (t.dealId || 0) + 1;
       for (const s of t.seats) s.board = dealBoard(key);
-      t.msg = VARIANTS[key].name + ' selected.';
+      t.phase = wasRacing ? 'racing' : 'waiting';
+      t.msg = wasRacing ? VARIANTS[key].name + ': go!' : VARIANTS[key].name + ' selected.';
       send(t);
     });
 

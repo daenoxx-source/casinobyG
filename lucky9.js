@@ -36,10 +36,36 @@ module.exports = io => {
     });
   }
 
+  const nextBettor = t => (t.betOrder || []).find(i => t.seats[i] && !t.seats[i].hasBet) ?? -1;
+
+  function placeBet(t, seatIdx, amount) {
+    const s = t.seats[seatIdx];
+    if (!s || seatIdx === t.banker) return;
+    const val = Math.max(MIN_BET, Math.min(MAX_BET, s.chips, Math.floor(Number(amount) || 20)));
+    if (s.chips < MIN_BET) s.chips = START;
+    s.bet = Math.min(val, s.chips);
+    s.hasBet = true;
+    t.turn = nextBettor(t);
+    if (t.turn < 0) return startRound(t);
+    t.msg = `${t.seats[t.turn].name}'s turn to bet.`;
+    send(t);
+    autoBet(t);
+  }
+
+  function autoBet(t) {
+    clearTimeout(t.timer);
+    if (t.phase !== 'betting') return;
+    const i = t.turn, s = t.seats[i];
+    if (!s || (!s.bot && s.id)) return;
+    const amt = Math.min([20, 30, 50][randomInt(3)], Math.max(MIN_BET, s.chips));
+    t.timer = setTimeout(() => {
+      if (t.phase === 'betting' && t.turn === i) placeBet(t, i, amt);
+    }, think());
+  }
+
   function openBetting(t) {
     clearTimeout(t.timer);
     t.phase = 'betting';
-    t.turn = null;
     t.bankerCards = [];
     t.ended = null;
     t.seats.forEach(s => {
@@ -47,20 +73,30 @@ module.exports = io => {
       s.cards = [];
       s.stood = false;
       s.result = null;
-      s.hasBet = !!s.bot;
-      if (s.bot) s.bet = Math.min([20, 30, 50][randomInt(3)], s.chips);
-      else s.bet = Math.min(Math.max(MIN_BET, s.bet || 20), s.chips);
+      s.hasBet = false;
+      s.bet = Math.min(Math.max(MIN_BET, s.bet || 20), s.chips);
     });
-    t.msg = 'Place your bet, then tap Start Round.';
+    const n = t.seats.length;
+    t.betOrder = [];
+    for (let k = 1; k < n; k++) {
+      const idx = (t.banker + k) % n;
+      if (idx !== t.banker) t.betOrder.push(idx);
+    }
+    t.turn = nextBettor(t);
+    if (t.turn < 0) {
+      t.msg = 'Waiting for players to join…';
+      return send(t);
+    }
+    t.msg = `${t.seats[t.turn].name}'s turn to bet.`;
     send(t);
+    autoBet(t);
   }
 
   function canDeal(t) {
     if (t.phase !== 'betting' || t.seats.length < 2) return false;
-    const activeHumans = t.seats.filter((s, i) => i !== t.banker && !s.bot && s.id);
-    if (activeHumans.some(s => !s.hasBet || s.bet < MIN_BET)) return false;
-    // Require at least one funded non-banker bet (bot or human)
-    return t.seats.some((s, i) => i !== t.banker && s.hasBet && s.bet >= MIN_BET && s.chips >= s.bet);
+    const activeBettors = (t.betOrder || []).map(i => t.seats[i]).filter(Boolean);
+    if (!activeBettors.length || activeBettors.some(s => !s.hasBet || s.bet < MIN_BET)) return false;
+    return activeBettors.some(s => s.hasBet && s.bet >= MIN_BET && s.chips >= s.bet);
   }
 
   function startRound(t) {
@@ -68,8 +104,8 @@ module.exports = io => {
       t.msg = 'Every player must place a bet before starting.';
       return send(t);
     }
+    clearTimeout(t.timer);
     t.phase = 'playing';
-    t.msg = 'Draw a 3rd card or stand.';
     t.bankerCards = [draw(t), draw(t)];
     t.seats.forEach((s, i) => {
       if (s.chips < MIN_BET) s.chips = START;
@@ -79,7 +115,6 @@ module.exports = io => {
         s.stood = true;
         return;
       }
-      if (s.bot && !s.hasBet) { s.bet = Math.min(20, s.chips); s.hasBet = true; }
       if (!s.hasBet || s.bet < MIN_BET || s.chips < s.bet) {
         s.cards = [];
         s.stood = true;
@@ -90,13 +125,13 @@ module.exports = io => {
       s.cards = [draw(t), draw(t)];
       s.stood = score(s.cards) === 9;
     });
-    const players = t.seats.map((s, seat) => ({ seat, name: s.name })).filter(p => p.seat !== t.banker && t.seats[p.seat].cards.length);
-    if (!players.length) return openBetting(t);
-    t.opening = opening(players);
-    const at = players.findIndex(p => p.seat === t.opening.seat);
-    t.order = [...players.slice(at), ...players.slice(0, at)].map(p => p.seat);
+    const order = (t.betOrder || []).filter(i => i !== t.banker && t.seats[i]?.cards.length);
+    if (!order.length) return openBetting(t);
+    t.order = order;
+    t.opening = { seat: order[0], name: t.seats[order[0]].name, id: Date.now() };
     t.turn = nextPlayer(t);
     if (t.turn < 0) return showdown(t);
+    t.msg = `${t.seats[t.turn].name}'s turn: Hit or Stand.`;
     send(t);
     auto(t);
   }
@@ -118,6 +153,7 @@ module.exports = io => {
     s.stood = true;
     t.turn = nextPlayer(t);
     if (t.turn < 0) return showdown(t);
+    t.msg = `${t.seats[t.turn].name}'s turn: Hit or Stand.`;
     send(t);
     auto(t);
   }
@@ -166,7 +202,7 @@ module.exports = io => {
       let table = tables.get(code);
       if (!table && m.create === false) return sock.emit('missing');
       if (!table) {
-        table = { code, seats: [], deck: [], banker: 0, turn: null, bankerCards: [], phase: 'waiting', msg: 'Invite friends or add bots to start betting.' };
+        table = { code, seats: [], deck: [], banker: 0, turn: null, betOrder: [], bankerCards: [], phase: 'waiting', msg: 'Invite friends or add bots to start betting.' };
         tables.set(code, table);
       }
       token = m.token.slice(0, 40);
@@ -177,6 +213,11 @@ module.exports = io => {
         s = { token, id: sock.id, name: String(m.name || 'Player').slice(0, 12), av, chips: START, bet: 20, hasBet: false, cards: [], stood: table.phase === 'playing', result: null };
         if (table.phase === 'playing') s.bet = 0;
         table.seats.push(s);
+        const idx = table.seats.length - 1;
+        if (table.phase === 'betting' && idx !== table.banker) {
+          table.betOrder = table.betOrder || [];
+          if (!table.betOrder.includes(idx)) table.betOrder.push(idx);
+        }
       } else s.id = sock.id;
       t = table; clearTimeout(t.empty);
       if (t.phase === 'waiting' && t.seats.length >= 2) return openBetting(t);
@@ -186,14 +227,9 @@ module.exports = io => {
     sock.on('bet', n => {
       const you = mine();
       const val = Math.floor(Number(n));
-      if (you < 0 || t.phase !== 'betting' || you === t.banker || !Number.isFinite(val) || val < MIN_BET || val > MAX_BET) return;
+      if (you < 0 || t.phase !== 'betting' || you === t.banker || you !== t.turn || !Number.isFinite(val) || val < MIN_BET || val > MAX_BET) return;
       const s = t.seats[you];
-      if (s.chips >= val) {
-        s.bet = val;
-        s.hasBet = true;
-        t.msg = canDeal(t) ? 'All bets placed! Tap Start Round.' : 'Waiting for remaining bets…';
-        send(t);
-      }
+      if (s.chips >= val) placeBet(t, you, val);
     });
 
     sock.on('start', () => {
@@ -208,7 +244,7 @@ module.exports = io => {
 
     sock.on('bots', () => {
       if (mine() < 0 || t.phase !== 'waiting') return;
-      while (t.seats.length < 3) t.seats.push({ token: 'bot' + t.seats.length, name: 'Bot ' + t.seats.length, av: '🤖', bot: true, chips: START, bet: 20, hasBet: true, cards: [], stood: false, result: null });
+      while (t.seats.length < 3) t.seats.push({ token: 'bot' + t.seats.length, name: 'Bot ' + t.seats.length, av: '🤖', bot: true, chips: START, bet: 20, hasBet: false, cards: [], stood: false, result: null });
       const bi = t.seats.findIndex(s => s.bot);
       if (bi >= 0) t.banker = bi;
       openBetting(t);
@@ -223,6 +259,7 @@ module.exports = io => {
       const s = t.seats.find(x => x.token === token && x.id === sock.id);
       if (s) s.id = null;
       if (t.seats.every(x => !x.id)) t.empty = setTimeout(() => { clearTimeout(t.timer); tables.delete(t.code); }, 60000);
+      else if (t.phase === 'betting' && t.seats[t.turn] === s) autoBet(t);
       else if (t.phase === 'playing' && t.seats[t.turn] === s) auto(t);
     });
   });

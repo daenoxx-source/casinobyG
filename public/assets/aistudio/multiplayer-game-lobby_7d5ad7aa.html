@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card & Tabletop Multiplayer Lobby</title>
+<style>
+  :root {
+    --bg-primary: #0f1126;
+    --bg-secondary: #1b173d;
+    --accent-glow: rgba(139, 92, 246, 0.28);
+    --glass-bg: rgba(255, 255, 255, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --gold: #fbbf24;
+    --gold-dark: #d97706;
+    --emerald: #10b981;
+    --text-main: #ffffff;
+    --text-muted: #a5b4fc;
+  }
+
+  /* Theme Variants triggered by top bar dots */
+  body.theme-emerald {
+    --bg-primary: #071917;
+    --bg-secondary: #0f2e2a;
+    --accent-glow: rgba(16, 185, 129, 0.25);
+  }
+  body.theme-crimson {
+    --bg-primary: #1c0d16;
+    --bg-secondary: #331426;
+    --accent-glow: rgba(244, 63, 94, 0.25);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 15%, var(--bg-secondary) 0%, var(--bg-primary) 75%);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    transition: background 0.4s ease;
+  }
+
+  /* Ambient floating bokeh sparkles */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: 
+      radial-gradient(2px 2px at 15% 25%, rgba(255,255,255,0.25), transparent),
+      radial-gradient(3px 3px at 82% 18%, rgba(167,139,250,0.35), transparent),
+      radial-gradient(2px 2px at 70% 75%, rgba(251,191,36,0.25), transparent),
+      radial-gradient(2px 2px at 28% 82%, rgba(52,211,153,0.25), transparent);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 18px 24px 36px;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* ================= TOP NAVIGATION BAR ================= */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 10px 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  }
+
+  .profile-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    border: 2px solid #fde68a;
+    display: grid;
+    place-items: center;
+    font-size: 24px;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+  }
+
+  .profile-info h2 {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+
+  .profile-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    flex-wrap: wrap;
+  }
+
+  .badge-pill {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: #e0e7ff;
+    font-weight: 600;
+  }
+
+  .btn-glass {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .btn-glass:hover {
+    background: rgba(255, 255, 255, 0.16);
+    transform: translateY(-1px);
+  }
+
+  .center-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-blue {
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
+    border: none;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+  }
+
+  .btn-purple {
+    background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+    border: none;
+    box-shadow: 0 4px 14px rgba(124, 58, 237, 0.4);
+  }
+
+  .theme-dots {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(0, 0, 0, 0.28);
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--glass-border);
+  }
+
+  .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+  .dot:hover, .dot.active {
+    transform: scale(1.18);
+    border-color: #fff;
+  }
+  .dot.emerald { background: #10b981; }
+  .dot.crimson { background: #f43f5e; }
+  .dot.indigo  { background: #6366f1; }
+
+  .right-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .coin-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(251, 191, 36, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 14px;
+    color: #fde68a;
+  }
+
+  .coin-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b);
+    color: #78350f;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .icon-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--glass-border);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 15px;
+    transition: 0.2s;
+  }
+  .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  /* ================= ROOM HUB HERO CARD ================= */
+  .room-hub {
+    max-width: 820px;
+    width: 100%;
+    margin: 0 auto;
+    background: linear-gradient(135deg, rgba(88, 28, 135, 0.42), rgba(30, 27, 75, 0.72));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1.5px solid rgba(251, 191, 36, 0.45);
+    border-radius: 22px;
+    padding: 18px 26px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.35), inset 0 0 24px rgba(168, 85, 247, 0.18);
+    position: relative;
+  }
+
+  .room-tag {
+    position: absolute;
+    top: 10px;
+    right: 20px;
+    font-size: 11px;
+    color: #c4b5fd;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .room-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .your-room {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-right: 22px;
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+  }
+
+  .your-room-label {
+    font-size: 12px;
+    color: #ddd6fe;
+    margin-bottom: 2px;
+  }
+
+  .room-code-text {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 2.5px;
+    color: #f5d0fe;
+    text-shadow: 0 0 14px rgba(217, 70, 239, 0.45);
+  }
+
+  .btn-copy {
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: 1px solid #6ee7b7;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    transition: transform 0.15s;
+  }
+  .btn-copy:hover { transform: scale(1.04); }
+
+  .join-box {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 280px;
+  }
+
+  .join-input {
+    flex: 1;
+    background: rgba(15, 17, 38, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    padding: 12px 16px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .join-input::placeholder {
+    color: #94a3b8;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .join-input:focus {
+    border-color: var(--gold);
+  }
+
+  .btn-join {
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    border: 1px solid #fef08a;
+    color: #451a03;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 15px;
+    padding: 12px 22px;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-join:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.55);
+  }
+
+  /* ================= GAME SHOWCASE GRIDS ================= */
+  .featured-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+  }
+
+  .secondary-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 14px;
+  }
+
+  .game-card {
+    position: relative;
+    border-radius: 20px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.32);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s, border-color 0.25s;
+  }
+
+  .featured-grid .game-card {
+    height: 175px;
+  }
+
+  .secondary-grid .game-card {
+    height: 185px;
+    align-items: center;
+    text-align: center;
+    padding: 14px 10px;
+  }
+
+  .game-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    border-color: rgba(255, 255, 255, 0.65);
+    box-shadow: 0 18px 35px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Card Color Themes */
+  .card-tongits   { background: linear-gradient(145deg, #10b981, #064e3b); }
+  .card-uno       { background: linear-gradient(145deg, #a855f7, #4c1d95); }
+  .card-pusoy     { background: linear-gradient(145deg, #3b82f6, #1e3a8a); }
+  .card-poker     { background: linear-gradient(145deg, #e11d48, #881337); }
+  .card-blackjack { background: linear-gradient(145deg, #14b8a6, #115e59); }
+  .card-lucky9    { background: linear-gradient(145deg, #f59e0b, #92400e); }
+  .card-inbetween { background: linear-gradient(145deg, #0ea5e9, #0c4a6e); }
+  .card-unggoy    { background: linear-gradient(145deg, #ea580c, #7c2d12); }
+  .card-solitaire { background: linear-gradient(145deg, #059669, #064e3b); }
+  .card-chess     { background: linear-gradient(145deg, #6366f1, #312e81); }
+  .card-checkers  { background: linear-gradient(145deg, #be123c, #4c0519); }
+
+  .card-pill {
+    align-self: flex-start;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #fff;
+    z-index: 2;
+  }
+
+  .pill-hot {
+    background: linear-gradient(90deg, #ec4899, #f43f5e);
+    border: none;
+  }
+
+  .pill-pop {
+    background: linear-gradient(90deg, #f59e0b, #ea580c);
+    border: none;
+  }
+
+  .card-art {
+    font-size: 46px;
+    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.4));
+    transition: transform 0.25s ease;
+    z-index: 2;
+  }
+
+  .featured-grid .card-art {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 62px;
+  }
+
+  .featured-grid .game-card:hover .card-art {
+    transform: translateY(-54%) scale(1.08) rotate(4deg);
+  }
+
+  .secondary-grid .game-card:hover .card-art {
+    transform: scale(1.1) rotate(-4deg);
+  }
+
+  .game-title {
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    z-index: 2;
+  }
+
+  .featured-grid .game-title {
+    font-size: 20px;
+  }
+
+  .secondary-grid .game-title {
+    font-size: 14px;
+    line-height: 1.2;
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid var(--gold);
+    color: #fff;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 100;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  /* Responsive Breakpoints */
+  @media (max-width: 1120px) {
+    .featured-grid { grid-template-columns: repeat(2, 1fr); }
+    .secondary-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .featured-grid { grid-template-columns: 1fr; }
+    .secondary-grid { grid-template-columns: repeat(2, 1fr); }
+    .your-room { border-right: none; padding-right: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="profile-group">
+      <div class="avatar">🐯</div>
+      <div class="profile-info">
+        <h2>AJ</h2>
+        <div class="profile-stats">
+          <span class="badge-pill">Casual / Recreational</span>
+          <span>Chess 1200</span>
+          <span>•</span>
+          <span>Win 100%</span>
+        </div>
+      </div>
+      <button class="btn-glass" onclick="showToast('⚙️ Settings panel opened')">⚙️ Settings</button>
+    </div>
+
+    <div class="center-controls">
+      <button class="btn-glass btn-blue" onclick="generateNewCode()">New code</button>
+      <button class="btn-glass btn-purple" onclick="showToast('📖 Viewing Game Rules & Guides')">Rules</button>
+      <div class="theme-dots" title="Switch Lobby Theme">
+        <span class="dot emerald" onclick="setTheme('theme-emerald', this)"></span>
+        <span class="dot crimson" onclick="setTheme('theme-crimson', this)"></span>
+        <span class="dot indigo active" onclick="setTheme('', this)"></span>
+      </div>
+    </div>
+
+    <div class="right-controls">
+      <div class="coin-pill">
+        <span class="coin-icon">$</span>
+        <span>+2,250</span>
+      </div>
+      <button class="icon-btn" id="soundBtn" onclick="toggleSound()" title="Toggle Sound">🔊</button>
+      <button class="icon-btn" onclick="showToast('👥 Friends & Party Invite')" title="Party">👥</button>
+    </div>
+  </header>
+
+  <!-- HERO ROOM HUB -->
+  <section class="room-hub">
+    <div class="room-tag">👥 Play with Friends • Multi-platform</div>
+    <div class="room-row">
+      <div class="your-room">
+        <div>
+          <div class="your-room-label">Your room</div>
+          <div class="room-code-text" id="roomCodeDisplay">ZU5Z7</div>
+        </div>
+        <button class="btn-copy" onclick="copyRoomCode()">📋 Copy</button>
+      </div>
+
+      <div class="join-box">
+        <input type="text" class="join-input" id="joinCodeInput" placeholder="Enter room code" maxlength="8">
+        <button class="btn-join" onclick="joinRoom()">Join Room</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOP FEATURED 4 GAMES -->
+  <section class="featured-grid">
+    <div class="game-card card-tongits" onclick="launchGame('Tongits')">
+      <span class="card-pill pill-pop">POPULAR</span>
+      <div class="card-art">🃏</div>
+      <div class="game-title">TONGITS</div>
+    </div>
+
+    <div class="game-card card-uno" onclick="launchGame('UNO No Mercy')">
+      <span class="card-pill pill-hot">NEW / HOT</span>
+      <div class="card-art">🎴</div>
+      <div class="game-title">UNO NO MERCY</div>
+    </div>
+
+    <div class="game-card card-pusoy" onclick="launchGame('Pusoy')">
+      <span class="card-pill">13 CARDS</span>
+      <div class="card-art">👑</div>
+      <div class="game-title">PUSOY</div>
+    </div>
+
+    <div class="game-card card-poker" onclick="launchGame('Poker')">
+      <span class="card-pill">TEXAS HOLD'EM</span>
+      <div class="card-art">🎰</div>
+      <div class="game-title">POKER</div>
+    </div>
+  </section>
+
+  <!-- BOTTOM 7 GAMES -->
+  <section class="secondary-grid">
+    <div class="game-card card-blackjack" onclick="launchGame('Blackjack')">
+      <div class="card-art">🪙</div>
+      <div class="game-title">BLACKJACK</div>
+    </div>
+
+    <div class="game-card card-lucky9" onclick="launchGame('Lucky 9')">
+      <div class="card-art">🎲</div>
+      <div class="game-title">LUCKY 9</div>
+    </div>
+
+    <div class="game-card card-inbetween" onclick="launchGame('In-Between')">
+      <div class="card-art">❓</div>
+      <div class="game-title">IN-BETWEEN</div>
+    </div>
+
+    <div class="game-card card-unggoy" onclick="launchGame('Unggoy-Unggoy')">
+      <div class="card-art">🐵</div>
+      <div class="game-title">UNGGOY-UNGGOY</div>
+    </div>
+
+    <div class="game-card card-solitaire" onclick="launchGame('Solitaire')">
+      <div class="card-art">♠️</div>
+      <div class="game-title">SOLITAIRE</div>
+    </div>
+
+    <div class="game-card card-chess" onclick="launchGame('Chess')">
+      <div class="card-art">♞</div>
+      <div class="game-title">CHESS</div>
+    </div>
+
+    <div class="game-card card-checkers" onclick="launchGame('Checkers')">
+      <div class="card-art">🔴</div>
+      <div class="game-title">CHECKERS</div>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let muted = false;
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(window.toastTimer);
+    window.toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+  }
+
+  function setTheme(themeClass, dotEl) {
+    document.body.className = themeClass;
+    document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+    dotEl.classList.add('active');
+  }
+
+  function generateNewCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let code = '';
+    for (let i = 0; i < 5; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    document.getElementById('roomCodeDisplay').textContent = code;
+    showToast(`✨ Generated new room code: ${code}`);
+  }
+
+  function copyRoomCode() {
+    const code = document.getElementById('roomCodeDisplay').textContent;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(code).catch(() => {});
+    }
+    showToast(`📋 Copied room code "${code}" to clipboard!`);
+  }
+
+  function joinRoom() {
+    const val = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+    if (!val) {
+      showToast('⚠️ Please enter a room code first.');
+      return;
+    }
+    showToast(`🚀 Connecting to room ${val}...`);
+  }
+
+  function toggleSound() {
+    muted = !muted;
+    document.getElementById('soundBtn').textContent = muted ? '🔇' : '🔊';
+    showToast(muted ? '🔇 Audio Muted' : '🔊 Audio Enabled');
+  }
+
+  function launchGame(gameName) {
+    const room = document.getElementById('roomCodeDisplay').textContent;
+    showToast(`🎮 Launching ${gameName} in Room ${room}...`);
+  }
+</script>
+</body>
+</html>
