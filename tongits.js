@@ -845,7 +845,6 @@ module.exports = io => {
       const s = t.seats[you];
       if (s.burned) return sock.emit('note', 'You are burned and eliminated for this round.');
       if (you !== t.turn) return;
-      if (!s._drew) return sock.emit('note', 'Draw a card before exposing a meld.');
       const set = Array.isArray(cards) ? cards.map(Number) : [];
       if (!isMeld(set) || !set.every(c => s.hand.includes(c))) {
         return sock.emit('note', 'Invalid meld.');

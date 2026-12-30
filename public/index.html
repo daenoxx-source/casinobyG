@@ -2235,7 +2235,7 @@ function uiTongits(){
   const canFight=needRespond&&!p.burned&&(p.hasExposedMeld||p.hasSpecialSecret);
   const a=!playing?`<button data-next onclick="emit('start',${curSecs})">${g.phase==='results'?'Next Round':'Start'}</button>`
     :ch?(needRespond?off('FIGHT!',"emit('drawResponse','fight')",canFight)+btn('FOLD',"emit('drawResponse','fold')"):'')
-    :off('Call Draw',"emit('callDraw')",canCallDraw)+off('Draw stock',"emit('draw',false)",mine&&!g.drew)+off('Take discard',"emit('draw',true)",canEat)+off('Meld',"tgMeld()",mine&&g.drew)+off('Discard',"tgDiscard()",mine&&g.drew)+btn('Sort','tgSort()')+off('Hint','tgHint()',mine);
+    :off('Call Draw',"emit('callDraw')",canCallDraw)+off('Draw stock',"emit('draw',false)",mine&&!g.drew)+off('Take discard',"emit('draw',true)",canEat)+off('Meld',"tgMeld()",mine)+off('Discard',"tgDiscard()",mine&&g.drew)+btn('Sort','tgSort()')+off('Hint','tgHint()',mine);
   const pickedArr=[...picked];
   const melds=(s,ownerIdx)=>{
     const list=s.melds||[];
