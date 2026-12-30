@@ -1679,6 +1679,29 @@ body.uno-mode main{max-width:none!important;width:100vw!important;height:100dvh!
 .uno-log-line.special{color:#7dd3fc;font-weight:700}
 .uno-log-line.info{color:#fde68a;font-weight:600}
 
+/* Compact hover card tooltip (fixed on body so HUD/hand never shifts) */
+.uno-card-tip{position:fixed;top:0;left:0;max-width:228px;padding:7px 10px;border-radius:10px;background:rgba(10,15,28,.96);backdrop-filter:blur(8px);border:1.5px solid rgba(148,163,184,.44);box-shadow:0 10px 26px rgba(0,0,0,.64),inset 0 1px 0 rgba(255,255,255,.07);pointer-events:none;z-index:95;color:#f1f5f9;font-size:11.5px;line-height:1.34;text-align:left;opacity:0;transform:translate3d(-9999px,-9999px,0);transition:opacity .12s ease}
+.uno-card-tip.show{opacity:1}
+.uno-tip-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.uno-tip-title{font-weight:800;font-size:12px;color:#fff;white-space:nowrap}
+.uno-tip-tag{font-size:9px;font-weight:800;letter-spacing:.35px;padding:1px 6px;border-radius:999px;text-transform:uppercase;flex-shrink:0}
+.uno-tip-tag.ok{background:rgba(16,185,129,.22);border:1px solid rgba(52,211,153,.55);color:#6ee7b7}
+.uno-tip-tag.wait{background:rgba(148,163,184,.18);border:1px solid rgba(148,163,184,.38);color:#cbd5e1}
+.uno-tip-tag.block{background:rgba(244,63,94,.2);border:1px solid rgba(251,113,133,.52);color:#fda4af}
+.uno-tip-fx{color:#e2e8f0;font-weight:500}
+.uno-tip-how{color:#94a3b8;font-size:10.5px;margin-top:2px}
+
+/* Shuffle-draw flying cards FX */
+@keyframes unoDeckShuffle{0%{transform:translate(0,0) rotate(0)}20%{transform:translate(-3px,-2px) rotate(-3deg)}45%{transform:translate(3px,1px) rotate(3deg)}70%{transform:translate(-2px,-1px) rotate(-2deg)}100%{transform:translate(0,0) rotate(0)}}
+.uno-deck-btn.shuffling{animation:unoDeckShuffle .36s ease-in-out!important}
+.uno-fly-card{position:fixed;top:0;left:0;width:32px;height:46px;border-radius:6px;background:#0b0d12;border:2px solid #fff;box-shadow:0 6px 16px rgba(0,0,0,.64);pointer-events:none;z-index:90;display:flex;align-items:center;justify-content:center;will-change:transform,opacity}
+.uno-fly-card::before{content:'';width:19px;height:29px;border-radius:50%;background:linear-gradient(135deg,#e11d48 0%,#9f1239 100%);transform:rotate(24deg);border:1.5px solid #fbbf24}
+.uno-fly-card.stack::before,.uno-fly-card.ko::before,.uno-fly-card.penalty::before,.uno-fly-card.timeout::before{background:linear-gradient(135deg,#f43f5e 0%,#881337 100%);border-color:#fda4af}
+.uno-fly-card.roulette::before{background:linear-gradient(135deg,#06b6d4 0%,#1d4ed8 100%);border-color:#67e8f9}
+.uno-draw-pop{position:fixed;top:0;left:0;pointer-events:none;z-index:92;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:900;letter-spacing:.35px;background:rgba(10,15,28,.94);border:1.5px solid #fbbf24;color:#fde68a;box-shadow:0 6px 18px rgba(0,0,0,.62);white-space:nowrap;will-change:transform,opacity}
+.uno-draw-pop.stack,.uno-draw-pop.ko,.uno-draw-pop.penalty,.uno-draw-pop.timeout{border-color:#fb7185;color:#fecdd3}
+.uno-draw-pop.roulette{border-color:#38bdf8;color:#bae6fd}
+
 /* Compact Rule Event Banner (positioned directly above the deck) */
 .uno-banner{position:absolute;bottom:calc(100% + 22px);left:50%;transform:translateX(-50%);background:linear-gradient(135deg,rgba(30,41,59,.96),rgba(15,23,42,.96));border:1.5px solid var(--neon-yellow);border-radius:10px;padding:5px 13px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(255,209,102,.32);z-index:26;pointer-events:none;white-space:nowrap;max-width:min(330px,82vw);overflow:hidden;text-overflow:ellipsis;animation:unoBannerPop 2.6s ease both}
 .uno-banner.win{background:linear-gradient(135deg,rgba(4,120,87,.96),rgba(15,23,42,.96));border-color:#34d399;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 16px rgba(46,229,157,.45)}
@@ -2338,7 +2361,7 @@ function home(){
   clearInterval(uiTimer);uiTimer=null;
   chatOpen=false;lastRatingUpdate=null;scoredRoundKey='';
   closeGModal();
-  unoPendingWildCard=null;unoStandingsOpen=false;unoActiveBanner=null;unoLastBannerId=0;
+  unoPendingWildCard=null;unoStandingsOpen=false;unoActiveBanner=null;unoLastBannerId=0;unoLastDrawFxId=0;unoDrawFxCode='';unoTipLeave();
   if(sock){sock.removeAllListeners?.();sock.disconnect();sock=null}
   G=null;game='';dealt='';overAt=0;heard=null;ended=false;greeted='';dragging=false;pending=false;solSel=null;boardSel=null;
   app.classList.remove('deal');document.querySelector('.shuffle')?.remove();document.querySelectorAll('.float,.ghost,.quick-chat').forEach(e=>e.remove());
@@ -2449,7 +2472,7 @@ function connect(g,code,create,missing){
   clearTimeout(dealTimer);dealTimer=null;
   clearTimeout(unoBannerTimer);unoBannerTimer=null;
   closeGModal();
-  unoPendingWildCard=null;unoActiveBanner=null;unoLastBannerId=0;
+  unoPendingWildCard=null;unoActiveBanner=null;unoLastBannerId=0;unoLastDrawFxId=0;unoDrawFxCode='';unoTipLeave();
   if(g==='unonomercy')unoTutorialOpen=true;
   if(sock){sock.removeAllListeners?.();sock.disconnect();sock=null}
   G=null;game='';dealt='';dragging=false;pending=false;
@@ -2637,6 +2660,7 @@ function syncCountdowns(){
 function render(){
   if(!game||!G)return;
   if(dragging){pending=true;return}
+  if(game!=='unonomercy')unoTipLeave();
   document.body.classList.toggle('uno-mode',game==='unonomercy');
   const ui={bj,poker,pusoy,inbetween:uiInBetween,lucky9:uiLucky9,unggoy:uiUnggoy,tongits:uiTongits,solitaire:uiSolitaire,chess:uiChess,checkers:uiCheckers,unonomercy:uiUnoNoMercy}[game];
   const sc=()=>document.querySelector('.solo,.arena'),scroll=sc()?.scrollTop;
@@ -3538,6 +3562,139 @@ let unoTutorialOpen=true,unoStandingsOpen=false,unoThemeAlt=false,unoPendingWild
 let unoReminderGlow=!!store('unoReminderGlow',false);
 function unoToggleReminderGlow(){unoReminderGlow=!unoReminderGlow;keep('unoReminderGlow',unoReminderGlow);render()}
 let unoHandOrder=[],unoLastDealId=-1,unoResizeRaf=0;
+let unoTipTimer=null,unoTipEl=null,unoLastDrawFxId=0,unoDrawFxCode='';
+function unoCardTipInfo(c,g){
+  const col=c.color==='W'?'':({R:'Red',B:'Blue',G:'Green',Y:'Yellow'}[c.color]||'');
+  const playing=g&&g.phase==='playing';
+  const myTurn=playing&&!g.spectator&&g.turn===g.you&&!g.pending;
+  const playable=myTurn&&(g.playableIds||[]).includes(c.id);
+  let tag='Wait',tagCls='wait';
+  if(myTurn){
+    if(playable){tag='Playable';tagCls='ok';}
+    else{tag=g.stack>0?'Too low':'No match';tagCls='block';}
+  }else if(playing){tag='Not turn';tagCls='wait';}
+  let title='',fx='',how='';
+  if(c.kind==='num'&&Number(c.value)===0){
+    title=`${col} 0 — Pass All`;fx='Everyone passes their hand in play order.';how='Match color or 0.';
+  }else if(c.kind==='num'&&Number(c.value)===7){
+    title=`${col} 7 — Swap`;fx='Swap your entire hand with any player.';how='Match color or 7, then pick target.';
+  }else if(c.kind==='num'){
+    title=`${col} ${c.value}`;fx='Standard number card.';how=`Match color or ${c.value}.`;
+  }else if(c.kind==='skip'){
+    title=`${col} Skip`;fx="Skips the next player's turn.";how='Match color or Skip.';
+  }else if(c.kind==='rev'){
+    title=`${col} Reverse`;fx='Flips play direction (skips in 2P).';how='Match color or Reverse.';
+  }else if(c.kind==='skipall'){
+    title=`${col} Skip All`;fx='Skips everyone else — go again!';how='Match color or Skip All.';
+  }else if(c.kind==='discardall'){
+    const cnt=(g.hand||[]).filter(x=>x.color===c.color).length;
+    title=`${col} Discard All`;fx=`Drops all ${col} cards (${cnt} in hand).`;how='Match color or Discard All.';
+  }else if(c.kind==='draw'){
+    title=`${col} +${c.drawValue}`;fx=`Next player draws +${c.drawValue} unless stacked.`;how=`Stack on +${c.drawValue} or lower, or match.`;
+  }else if(c.kind==='wild_roulette'){
+    title='Color Roulette';fx='Next player picks a color & draws until hit.';how='Any turn (not stackable).';
+  }else if(c.kind==='wild_rev_draw'){
+    title='Wild Reverse +4';fx='Flips order & adds +4 (in 2P, hits you!).';how='Anytime or stack on +4 or lower.';
+  }else if(c.kind==='wild_draw'){
+    title=`Wild +${c.drawValue}`;fx=`Next player draws +${c.drawValue} unless stacked.`;how=`Anytime or stack on +${c.drawValue} or lower.`;
+  }else{
+    title=col||String(c.value||'Card');fx='Action card.';how='Match color or symbol.';
+  }
+  return {title:title.trim(),fx,how,tag,tagCls};
+}
+function unoTipLeave(){
+  clearTimeout(unoTipTimer);unoTipTimer=null;
+  if(unoTipEl)unoTipEl.classList.remove('show');
+}
+function unoTipEnter(e,cardId){
+  if(e.pointerType&&e.pointerType!=='mouse')return;
+  if(dragging||!G||game!=='unonomercy')return;
+  const anchor=e.currentTarget;
+  clearTimeout(unoTipTimer);
+  unoTipTimer=setTimeout(()=>{
+    unoTipTimer=null;
+    if(dragging||!G||game!=='unonomercy'||!anchor.isConnected)return;
+    const card=(G.hand||[]).find(x=>x.id===cardId);
+    if(!card)return;
+    const info=unoCardTipInfo(card,G);
+    if(!unoTipEl){
+      unoTipEl=document.createElement('div');
+      unoTipEl.id='uno-card-tip';
+      unoTipEl.className='uno-card-tip';
+      unoTipEl.setAttribute('role','tooltip');
+      document.body.appendChild(unoTipEl);
+    }
+    unoTipEl.innerHTML=`<div class="uno-tip-hd"><span class="uno-tip-title">${esc(info.title)}</span><span class="uno-tip-tag ${info.tagCls}">${esc(info.tag)}</span></div><div class="uno-tip-fx">${esc(info.fx)}</div><div class="uno-tip-how">${esc(info.how)}</div>`;
+    const ucard=anchor.querySelector('.ucard')||anchor;
+    const r=ucard.getBoundingClientRect();
+    const tw=unoTipEl.offsetWidth||200,th=unoTipEl.offsetHeight||64;
+    const x=Math.max(8,Math.min(window.innerWidth-tw-8,r.left+r.width/2-tw/2));
+    const y=Math.max(8,Math.min(window.innerHeight-th-8,r.top-th-12));
+    unoTipEl.style.transform=`translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`;
+    unoTipEl.classList.add('show');
+  },160);
+}
+function unoPlayDrawFx(fx,g){
+  if(!fx||!fx.count||game!=='unonomercy')return;
+  const deck=app.querySelector('.uno-deck-btn');
+  if(!deck)return;
+  const target=(fx.seat===g.you&&!g.spectator)
+    ?(app.querySelector('.uno-hand')||app.querySelector('.uno-dock'))
+    :app.querySelector(`.uno-pod[data-seat="${fx.seat}"]`);
+  if(!target)return;
+  const dr=deck.getBoundingClientRect();
+  const tr=target.getBoundingClientRect();
+  if(!dr.width||!tr.width)return;
+  const sx=dr.left+dr.width/2,sy=dr.top+dr.height/2;
+  const tx=tr.left+tr.width/2,ty=tr.top+Math.min(tr.height/2,58);
+  deck.classList.remove('shuffling');
+  void deck.offsetWidth;
+  deck.classList.add('shuffling');
+  setTimeout(()=>deck.classList.remove('shuffling'),390);
+  const kind=fx.kind||'draw';
+  const suffix=kind==='roulette'?' ROULETTE':kind==='stack'?' STACK':kind==='ko'?' KO!':kind==='penalty'?' PENALTY':kind==='timeout'?' TIME':'';
+  const pop=document.createElement('div');
+  pop.className=`uno-draw-pop ${kind}`;
+  pop.textContent=`+${fx.count}${suffix}`;
+  document.body.appendChild(pop);
+  const pw=pop.offsetWidth||44;
+  const px=Math.max(8,Math.min(window.innerWidth-pw-8,sx-pw/2));
+  const py=Math.max(8,dr.top-12);
+  if(pop.animate){
+    const pa=pop.animate([
+      {transform:`translate3d(${px}px,${py}px,0) scale(.72)`,opacity:0},
+      {transform:`translate3d(${px}px,${py-14}px,0) scale(1.08)`,opacity:1,offset:0.2},
+      {transform:`translate3d(${px}px,${py-36}px,0) scale(1)`,opacity:0}
+    ],{duration:980,easing:'cubic-bezier(.22,.9,.32,1)',fill:'forwards'});
+    pa.onfinish=()=>pop.remove();
+  }
+  setTimeout(()=>pop.remove(),1100);
+  const vis=Math.min(fx.count,10);
+  for(let i=0;i<vis;i++){
+    const card=document.createElement('div');
+    card.className=`uno-fly-card ${kind}`;
+    card.style.transform=`translate3d(${sx-16}px,${sy-23}px,0) scale(.8)`;
+    card.style.opacity='0';
+    document.body.appendChild(card);
+    const spread=(i-(vis-1)/2)*14;
+    const midX=(sx+tx)/2+spread*1.35;
+    const midY=Math.min(sy,ty)-36-Math.abs(i-(vis-1)/2)*4;
+    const rotStart=((i%2?-1:1)*18);
+    const rotMid=((i%2?1:-1)*28);
+    const rotEnd=spread*1.6;
+    const delay=i*65;
+    if(card.animate){
+      const anim=card.animate([
+        {transform:`translate3d(${sx-16}px,${sy-23}px,0) rotate(${rotStart}deg) scale(.78)`,opacity:0},
+        {transform:`translate3d(${sx-16+(i%2?4:-4)}px,${sy-27}px,0) rotate(${rotStart*0.6}deg) scale(1)`,opacity:1,offset:0.14},
+        {transform:`translate3d(${midX-16}px,${midY-23}px,0) rotate(${rotMid}deg) scale(1.06)`,opacity:1,offset:0.55},
+        {transform:`translate3d(${tx-16+spread*0.55}px,${ty-23}px,0) rotate(${rotEnd}deg) scale(.7)`,opacity:0}
+      ],{duration:520,delay,easing:'cubic-bezier(.22,.85,.35,1)',fill:'both'});
+      anim.onfinish=()=>card.remove();
+    }
+    setTimeout(()=>card.remove(),delay+640);
+  }
+}
 function unoSyncHandOrder(hand,dealId){
   const ids=(hand||[]).map(c=>c.id);
   const idSet=new Set(ids);
@@ -3580,6 +3737,7 @@ function unoSortHand(){
 }
 function unoHandDown(e,cardId,isWildCard){
   if(e.button&&e.button!==0)return;
+  unoTipLeave();
   const el=e.currentTarget;
   const row=el.parentElement;
   if(!row)return;
@@ -3638,6 +3796,7 @@ function unoHandDown(e,cardId,isWildCard){
   addEventListener('pointercancel',cancel);
 }
 window.addEventListener('resize',()=>{
+  unoTipLeave();
   if(game!=='unonomercy'||!G||dragging)return;
   if(unoResizeRaf)cancelAnimationFrame(unoResizeRaf);
   unoResizeRaf=requestAnimationFrame(()=>{unoResizeRaf=0;if(game==='unonomercy'&&!dragging)render()});
@@ -3746,6 +3905,7 @@ function unoPressCall(){
   emit('uno');
 }
 function uiUnoNoMercy(){
+  unoTipLeave();
   const g=G,isSpec=!!g.spectator,me_=isSpec?null:g.seats[g.you],playing=g.phase==='playing',myTurn=!isSpec&&playing&&g.turn===g.you&&me_&&!me_.eliminated;
   if(!myTurn||g.pending)unoPendingWildCard=null;
   const playable=new Set(g.playableIds||[]);
@@ -3760,6 +3920,14 @@ function uiUnoNoMercy(){
     if(g.banner.kind==='ko')SOUND.lose();
     else if(g.banner.kind==='win')SOUND.win();
   }
+  let pendingDrawFx=null;
+  if(g.code!==unoDrawFxCode){
+    unoDrawFxCode=g.code||'';
+    unoLastDrawFxId=g.drawFx?g.drawFx.id:0;
+  }else if(g.drawFx&&g.drawFx.id>unoLastDrawFxId){
+    unoLastDrawFxId=g.drawFx.id;
+    pendingDrawFx=g.drawFx;
+  }
   const dirRev=g.direction===-1;
   const arrowPulse=playing&&(g.turn!==unoLastTurn||g.direction!==unoLastDir);
   if(playing){unoLastTurn=g.turn;unoLastDir=g.direction;}
@@ -3773,7 +3941,7 @@ function uiUnoNoMercy(){
     const countText=s.eliminated?'OUT':(s.count>=20?`${s.count}/25`:s.count);
     const subText=s.eliminated?'KNOCKED OUT':(isAct?'ACTIVE TURN':`Seat ${s.seatNum}`);
     const av=clean(s.av);
-    return `<button type="button" class="uno-pod${isAct?' is-active':''}${isDanger?' is-danger':''}${s.eliminated?' is-eliminated':''}" style="left:${pt.x}%;top:${pt.y}%" ${!isSpec&&playing&&me_&&!me_.eliminated&&!s.eliminated?`onclick="emit('catchUno',${si})"`:'disabled'} aria-label="${esc(s.name)} (${s.count} cards)">
+    return `<button type="button" class="uno-pod${isAct?' is-active':''}${isDanger?' is-danger':''}${s.eliminated?' is-eliminated':''}" data-seat="${si}" style="left:${pt.x}%;top:${pt.y}%" ${!isSpec&&playing&&me_&&!me_.eliminated&&!s.eliminated?`onclick="emit('catchUno',${si})"`:'disabled'} aria-label="${esc(s.name)} (${s.count} cards)">
       ${s.saidUno&&!s.eliminated&&s.count===1?`<span class="uno-said-badge">UNO ✓</span>`:''}
       <div class="uno-pod-av">${av.startsWith('data:')?`<img src="${av}" alt="">`:av}</div>
       <div class="uno-pod-meta">
@@ -3805,7 +3973,7 @@ function uiUnoNoMercy(){
     const rot=(norm*maxRot).toFixed(2);
     const arc=(norm*norm*maxArc).toFixed(1);
     const needsWildColor=c.color==='W'&&c.kind!=='wild_roulette';
-    return `<button type="button" class="uno-hcard${ok?' playable':''}${dim?' dim':''}" data-uid="${c.id}" style="--ov:${ov}px;--rot:${rot}deg;--arc:${arc}px;--zi:${i+1}" onpointerdown="unoHandDown(event,${c.id},${needsWildColor})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();unoPlayCard(${c.id},${needsWildColor})}" aria-label="${esc(c.color)} ${esc(c.value)}">${unoCardHTML(c,false)}</button>`;
+    return `<button type="button" class="uno-hcard${ok?' playable':''}${dim?' dim':''}" data-uid="${c.id}" style="--ov:${ov}px;--rot:${rot}deg;--arc:${arc}px;--zi:${i+1}" onpointerenter="unoTipEnter(event,${c.id})" onpointerleave="unoTipLeave()" onpointerdown="unoHandDown(event,${c.id},${needsWildColor})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();unoPlayCard(${c.id},${needsWildColor})}" aria-label="${esc(c.color)} ${esc(c.value)}">${unoCardHTML(c,false)}</button>`;
   }).join('');
 
   // Action log
@@ -4037,6 +4205,7 @@ function uiUnoNoMercy(){
     </div>
   </div>`;
   const logEl=app.querySelector('.uno-log');if(logEl)logEl.scrollTop=logEl.scrollHeight;
+  if(pendingDrawFx)requestAnimationFrame(()=>unoPlayDrawFx(pendingDrawFx,g));
 }
 
 try{theme();home();const qCode=new URLSearchParams(location.search).get('code');if(qCode)joinByCode(qCode)}catch(e){console.error(e);app.innerHTML='<p style="padding:20px">Load error: '+esc(e.message)+'</p><p><button onclick="location.reload()">Reload</button></p>'}

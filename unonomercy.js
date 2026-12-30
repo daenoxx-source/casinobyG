@@ -107,6 +107,12 @@ module.exports = io => {
     t.banner = { id: ++t.bannerId, kind, title, subtitle, seat, at: Date.now() };
   }
 
+  function pushDrawFx(t, seat, count, kind = 'draw') {
+    const n = Number(count) || 0;
+    if (n <= 0) return;
+    t.drawFx = { id: ++t.drawFxId, seat, count: n, kind, at: Date.now() };
+  }
+
   function refillDrawIfNeeded(t) {
     if (t.drawPile.length > 0) return;
     const aside = Array.isArray(t.asidePile) ? t.asidePile : (t.asidePile = []);
@@ -262,6 +268,7 @@ module.exports = io => {
       winner: t.winner,
       winReason: t.winReason,
       banner: t.banner,
+      drawFx: t.drawFx || null,
       log: t.log.slice(-24),
       seats: t.seats.map((s, i) => ({
         seatNum: i + 1,
@@ -389,7 +396,10 @@ module.exports = io => {
 
     if (isTimeout) {
       const c = drawOne(t);
-      if (c) s.hand.push(c);
+      if (c) {
+        s.hand.push(c);
+        pushDrawFx(t, seatIdx, 1, 'timeout');
+      }
       if (s.hand.length > 1) s.saidUno = false;
       addLog(t, `TIME'S UP! ${s.name} didn't discard in time (+1 card).`, 'warn');
       const ko = checkMercy(t, seatIdx);
@@ -436,6 +446,7 @@ module.exports = io => {
     if (s.hand.length > 1) s.saidUno = false;
     t.stack = 0;
     t.stackTopValue = 0;
+    if (drawn > 0) pushDrawFx(t, seatIdx, drawn, isTimeout ? 'timeout' : 'stack');
     if (isTimeout) {
       addLog(t, `TIME'S UP! ${s.name} drew ${drawn} cards (+${stackAmt} stack, +1 timeout) — now ${s.hand.length}/${MERCY_LIMIT}.`, 'warn');
     } else {
@@ -463,6 +474,7 @@ module.exports = io => {
       drawn++;
       if (s.hand.length > 1) s.saidUno = false;
       if (s.hand.length >= MERCY_LIMIT) {
+        if (drawn > 0) pushDrawFx(t, seatIdx, drawn, 'ko');
         addLog(t, `${s.name} drew ${drawn} card${drawn === 1 ? '' : 's'} and hit ${s.hand.length}/${MERCY_LIMIT}!`, 'ko');
         checkMercy(t, seatIdx);
         if (checkVictory(t)) return;
@@ -473,6 +485,7 @@ module.exports = io => {
         break;
       }
     }
+    if (drawn > 0) pushDrawFx(t, seatIdx, drawn, 'draw');
     if (!found) {
       addLog(t, `${s.name} drew ${drawn} cards (deck empty). Turn passed.`, 'info');
       pushBanner(t, 'draw', 'DRAW EMPTY', `${s.name} drew +${drawn} — turn passed`, seatIdx);
@@ -555,6 +568,7 @@ module.exports = io => {
       }
     }
     if (s.hand.length > 1) s.saidUno = false;
+    if (drawn > 0) pushDrawFx(t, seatIdx, drawn, 'roulette');
     const hitText = matched ? `hit ${cardLabel(matched)}` : (s.hand.length >= MERCY_LIMIT ? `hit ${MERCY_LIMIT}-card KO!` : 'deck empty');
     addLog(t, `COLOR ROULETTE (${COLOR_NAMES[color]}): ${s.name} drew ${drawn} card${drawn === 1 ? '' : 's'} (${hitText}) & loses turn.`, 'stack');
     const ko = checkMercy(t, seatIdx);
@@ -777,6 +791,7 @@ module.exports = io => {
     t.winner = null;
     t.winReason = null;
     t.banner = null;
+    t.drawFx = null;
     t.log = [];
     t.startedAt = Date.now();
     t.ended = null;
@@ -846,6 +861,8 @@ module.exports = io => {
           logId: 0,
           banner: null,
           bannerId: 0,
+          drawFx: null,
+          drawFxId: 0,
           host: m.token.slice(0, 40),
           msg: 'Set player count (6–14), ready up, and start!'
         };
@@ -1032,11 +1049,13 @@ module.exports = io => {
       // Anti-UNO / False UNO spam penalty when holding 2 or more cards
       if (s.hand.length >= 2) {
         const held = s.hand.length;
+        let drawn = 0;
         for (let i = 0; i < 2; i++) {
           const c = drawOne(t);
-          if (c) s.hand.push(c);
+          if (c) { s.hand.push(c); drawn++; }
         }
         s.saidUno = false;
+        if (drawn > 0) pushDrawFx(t, idx, drawn, 'penalty');
         addLog(t, `FALSE UNO! ${s.name} pressed UNO with ${held} cards (+2 cards).`, 'warn');
         const ko = checkMercy(t, idx);
         if (!ko) {
@@ -1056,11 +1075,13 @@ module.exports = io => {
 
       // Valid silent catch: opponent holds 1 card and hasn't pressed UNO!
       if (!target.eliminated && target.hand.length === 1 && !target.saidUno) {
+        let drawn = 0;
         for (let i = 0; i < 2; i++) {
           const c = drawOne(t);
-          if (c) target.hand.push(c);
+          if (c) { target.hand.push(c); drawn++; }
         }
         target.saidUno = false;
+        if (drawn > 0) pushDrawFx(t, targetNum, drawn, 'penalty');
         addLog(t, `CAUGHT! ${target.name} didn't call UNO (+2 cards) — caught by ${caller.name}.`, 'warn');
         const ko = checkMercy(t, targetNum);
         if (!ko) {
@@ -1071,11 +1092,13 @@ module.exports = io => {
       }
 
       // False callout penalty aligned with false UNO: target is safe -> caller draws 2 cards
+      let drawn = 0;
       for (let i = 0; i < 2; i++) {
         const c = drawOne(t);
-        if (c) caller.hand.push(c);
+        if (c) { caller.hand.push(c); drawn++; }
       }
       if (caller.hand.length > 1) caller.saidUno = false;
+      if (drawn > 0) pushDrawFx(t, idx, drawn, 'penalty');
       addLog(t, `FALSE CALLOUT! ${caller.name} clicked ${target.name} (+2 cards).`, 'warn');
       const ko = checkMercy(t, idx);
       if (!ko) {
