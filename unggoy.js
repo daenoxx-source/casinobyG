@@ -126,13 +126,22 @@ module.exports = io => {
       token = m.token.slice(0, 40);
       let s = table.seats.find(x => x.token === token);
       if (!s) {
-        if (table.phase === 'playing') return sock.emit('full');
-        table.seats = table.seats.filter(x => !x.bot);
-        if (table.phase === 'results') { table.phase = 'waiting'; for (const x of table.seats) x.hand = []; }
-        if (table.seats.length >= 5) return sock.emit('full');
         const av = typeof m.av === 'string' && m.av.length < 9 ? m.av : '😎';
-        s = { token, id: sock.id, name: String(m.name || 'Player').slice(0, 12), av, bot: false, hand: [], discards: [], done: false, unggoy: false };
-        table.seats.push(s);
+        const name = String(m.name || 'Player').slice(0, 12);
+        if (table.phase === 'playing') {
+          const bi = table.seats.findIndex(x => x.bot);
+          if (bi < 0) return sock.emit('full');
+          const old = table.seats[bi];
+          s = { ...old, token, id: sock.id, name, av, bot: false, drew: null };
+          table.seats[bi] = s;
+          if (table.turn === bi) clearTimeout(table.timer);
+        } else {
+          table.seats = table.seats.filter(x => !x.bot);
+          if (table.phase === 'results') { table.phase = 'waiting'; for (const x of table.seats) x.hand = []; }
+          if (table.seats.length >= 5) return sock.emit('full');
+          s = { token, id: sock.id, name, av, bot: false, hand: [], discards: [], done: false, unggoy: false };
+          table.seats.push(s);
+        }
       } else s.id = sock.id;
       t = table; clearTimeout(t.empty); send(t);
     });
