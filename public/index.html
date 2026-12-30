@@ -2440,14 +2440,18 @@ function canTakeDiscard(hand,melds,top){
   return (melds||[]).some(m=>!m.includes(top)&&meld([...m,top]));
 }
 function tgDiscardClick(){
-  const g=G;if(!g||g.phase!=='playing'||g.turn!==g.you)return;
+  const g=G;if(!g||g.phase!=='playing'||g.drawChallenge||g.turn!==g.you)return;
   const p=g.seats[g.you];
   if(p?.burned)return notify('You are burned and eliminated for this round.');
+  if(!g.drew){
+    if(g.discard==null)return notify('No card in discard pile.');
+    if(!canTakeDiscard(p.hand||[],p.melds||[],g.discard))return notify('You can only take the discard if it completes or joins a meld.');
+    picked.clear();
+    emit('draw',true);
+    return;
+  }
   if(picked.size)return tgDiscard();
-  if(g.drew)return notify('Select 1 card to discard.');
-  if(g.discard==null)return notify('No card in discard pile.');
-  if(!canTakeDiscard(p.hand||[],p.melds||[],g.discard))return notify('You can only take the discard if it completes or joins a meld.');
-  emit('draw',true);
+  return notify('Select 1 card to discard.');
 }
 function tgMeld(){if(G?.seats?.[G.you]?.burned)return notify('You are burned and eliminated for this round.');const set=[...picked];if(!meld(set))return notify('Pick 3 or more cards of one rank, or a run in one suit.');picked.clear();emit('meld',set)}
 function tgDiscard(){if(G?.seats?.[G.you]?.burned)return notify('You are burned and eliminated for this round.');if(picked.size!==1)return notify('Select one card to discard.');emit('discard',[...picked][0]);picked.clear()}
@@ -2601,7 +2605,7 @@ function uiTongits(){
   const needRespond=ch&&!p.burned&&g.you!==ch.caller&&!ch.responses[g.you];
   const canFight=needRespond&&!p.burned&&(p.hasExposedMeld||p.hasSpecialSecret);
   const a=!playing?`<button data-next onclick="emit('start',${curSecs})">${g.phase==='results'?'Next Round':'Start'}</button>`
-    :off('Draw',"emit('draw',false)",mine&&!g.drew)+off('Take Discard',"emit('draw',true)",canEat)+off('Meld',"tgMeld()",mine)+off('Discard',"tgDiscard()",mine&&g.drew)+btn('Sort','tgSort()')+off('Hint','tgHint()',mine);
+    :off('Draw',"emit('draw',false)",mine&&!g.drew)+off('Meld',"tgMeld()",mine)+off('Discard',"tgDiscard()",mine&&g.drew)+btn('Sort','tgSort()')+off('Hint','tgHint()',mine);
   const leftAct=!playing?''
     :ch?(needRespond?`<button class="tg-fight-btn" ${canFight?'':'disabled'} onclick="emit('drawResponse','fight')">🔥 FIGHT!</button><button class="tg-fold-btn" onclick="emit('drawResponse','fold')">FOLD</button>`:`<small class="tg-top-msg">${p.burned?'Burned':'Waiting…'}</small>`)
     :`<button class="tg-fight-btn" ${canCallDraw?'':'disabled'} onclick="emit('callDraw')">🔥 Fight</button>`;
@@ -2644,7 +2648,7 @@ function uiTongits(){
     </div>
     <div class="tg-pile-col">
       <span class="tg-arrow ${canEat?'on':''}">▼</span>
-      <button class="spot discspot ${canEat?'can-eat':''}" data-drop="discard" onclick="tgDiscardClick()">${g.discard!=null?showToss(g.discard):''}</button>
+      <button class="spot discspot ${canEat?'can-eat':''}" data-drop="discard" onclick="tgDiscardClick()" title="${canEat?'Click to take discard and auto-meld':(mine&&g.drew?'Click to discard selected card':'Discard pile')}">${g.discard!=null?showToss(g.discard):''}</button>
       <span class="tg-pile-pill">${canEat?'Take':'Discard'}</span>
     </div>
   </div>`;
