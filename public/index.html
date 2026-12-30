@@ -390,8 +390,9 @@ body:not(.lobby) main>.side{flex:1;min-height:0;display:flex;flex-direction:colu
 .side .area{border:2px dashed var(--gold);border-radius:10px;padding:2px 8px;background:#0004;cursor:pointer;min-width:calc(var(--cw)*3.9);display:flex;flex-direction:column;align-items:center}
 .side .area .c{width:calc(var(--cw)*.72);height:calc(var(--cw)*1.01)}
 .side .myrows .c{width:calc(var(--cw)*.72);height:calc(var(--cw)*1.01)}
-.dock{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;margin:0}
-.dock .bar{position:static;width:100%;margin:0;padding:4px;background:#0006}
+.dock{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;margin:0}
+.dock .bar{position:static;width:100%;margin:0;padding:3px 6px;gap:4px;background:#0006}
+.dock .bar button{font-size:13px;padding:6px 12px;min-width:0}
 .dock .myrows{display:flex;flex-direction:column;align-items:center;gap:2px}
 .hand-row{display:flex;justify-content:center;align-items:flex-end;width:100%;max-width:100vw;padding:12px 4px 0;box-sizing:border-box;height:calc(var(--cw)*1.4 + 12px);margin:0}
 .hand-row>.h{flex:0 1 calc(var(--cw) + 3px);min-width:0;touch-action:none;cursor:grab;user-select:none}
@@ -430,11 +431,272 @@ body:not(.lobby) main .c,.ghost .c{box-shadow:0 1px 0 #fff inset,0 2px 2px #0006
 .piles{display:flex;gap:10px;text-align:center}.piles small{display:block}
 .side .piles .spot,.side .piles .c{width:var(--cw);height:calc(var(--cw)*1.4);margin:0;padding:0}
 .piles .spot{background:#0003;border:1px dashed #fff6;border-radius:9px;color:#fff;font-size:13px}
-/* Pusoy */
-.pusoy .who{background:none}.pusoy .three{flex-direction:column!important;gap:0!important}
-.pusoy .three>*+*,.pusoy .myrows>*+*{margin-top:calc(var(--cw)*-.25)}
-.pusoy .row .c+.c,.pusoy .row .back+.back{margin-left:calc(var(--cw)*-.18)}
-.pusoy .score{font-size:1.3rem;color:#6dff7a;background:#3a0d18}
+/* Pusoy — Perspective mahogany & emerald casino table */
+body:not(.lobby) main>.side.pusoy{
+  --pcw:clamp(46px,min(4.4vw,7.9vh),68px);
+  --pch:calc(var(--pcw)*1.4);
+  --cw:clamp(44px,min(5.2vw,8.6vh),72px);
+  position:relative;flex:1;min-height:0;overflow:hidden;
+  padding:8px 10px 6px;gap:4px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse at 50% 42%,#1f1546 0%,#0f0a27 56%,#070514 100%)!important;
+  background-image:radial-gradient(ellipse at 50% 42%,#1f1546 0%,#0f0a27 56%,#070514 100%)!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+.py-stage{
+  position:relative;width:100%;max-width:1360px;flex:1;min-height:0;
+  display:grid;
+  grid-template-columns:minmax(96px,auto) minmax(0,1fr) minmax(96px,auto);
+  grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:
+    "top top top"
+    "left mid right"
+    "bot bot bot";
+  align-items:center;justify-items:center;
+  padding:clamp(4px,1vh,10px) clamp(6px,1.5vw,22px) clamp(4px,0.8vh,8px);
+  box-sizing:border-box;
+}
+.py-table-bg{
+  position:absolute;inset:clamp(22px,4.5vh,48px) clamp(18px,4.8vw,78px) clamp(20px,3.8vh,40px);
+  border-radius:clamp(28px,4.4vw,56px);
+  background:linear-gradient(180deg,#a66143 0%,#83432c 22%,#69321e 68%,#4a2011 100%);
+  padding:clamp(9px,1.25vw,16px);
+  box-sizing:border-box;
+  box-shadow:
+    0 2px 0 rgba(255,208,176,.28) inset,
+    0 -3px 6px rgba(0,0,0,.55) inset,
+    0 22px 42px rgba(0,0,0,.78),
+    0 6px 14px rgba(0,0,0,.55);
+  transform:perspective(1100px) rotateX(11deg);
+  transform-origin:50% 60%;
+  pointer-events:none;z-index:0;
+}
+.py-table-felt{
+  width:100%;height:100%;
+  border-radius:clamp(20px,3.2vw,42px);
+  background:
+    radial-gradient(ellipse at 50% 48%,#229975 0%,#147558 50%,#0c4d3a 86%,#073527 100%);
+  box-shadow:
+    0 0 0 2px rgba(34,12,4,.75),
+    0 10px 26px rgba(0,0,0,.62) inset,
+    0 -8px 22px rgba(0,0,0,.38) inset,
+    0 0 42px rgba(10,50,38,.55) inset;
+  position:relative;
+}
+.py-table-felt::after{
+  content:"";position:absolute;inset:6px;border-radius:inherit;
+  border:1px solid rgba(255,255,255,.07);pointer-events:none;
+}
+/* Top-right compact round & leader box (clear of .emo bar) */
+.py-round-box{
+  position:fixed;top:68px;right:14px;z-index:22;
+  display:flex;flex-direction:column;align-items:flex-end;gap:4px;
+  pointer-events:none;
+}
+@media(max-width:1150px){.py-round-box{top:8px;right:10px}}
+.py-round-card{
+  display:flex;align-items:center;gap:8px;
+  padding:4px 10px;border-radius:10px;
+  background:rgba(16,13,30,.86);
+  border:1.5px solid rgba(232,192,102,.65);
+  box-shadow:0 6px 16px rgba(0,0,0,.5);
+  color:#ffe9a8;font-size:12px;font-weight:800;line-height:1.15;
+  font-variant-numeric:tabular-nums;
+}
+.py-round-card .py-kicker{color:#fbbf24;font-size:10px;letter-spacing:.08em;text-transform:uppercase;display:block}
+.py-round-sub{font-size:11px;font-weight:700;color:#e2e8f0;text-shadow:0 1px 4px #000}
+.py-round-box .timer-pill{font-size:12px;padding:2px 8px;pointer-events:auto}
+/* Seats */
+.py-seat{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:clamp(6px,1vw,14px)}
+.py-seat-top{grid-area:top;flex-direction:row;align-items:center;margin-top:-2px}
+.py-seat-left{grid-area:left;flex-direction:row;align-items:center;justify-self:start;margin-left:clamp(-2px,0.5vw,8px)}
+.py-seat-right{grid-area:right;flex-direction:row-reverse;align-items:center;justify-self:end;margin-right:clamp(-2px,0.5vw,8px)}
+.py-seat-bot{
+  grid-area:bot;width:100%;display:flex;align-items:flex-end;justify-content:center;
+  gap:clamp(8px,1.8vw,28px);padding-bottom:8px;position:relative;z-index:3;
+}
+.py-seat-bot.editing{justify-content:center}
+/* Gold-rimmed circular avatar & dark score plate */
+.py-badge{
+  position:relative;display:flex;flex-direction:column;align-items:center;
+  width:clamp(74px,7.2vw,96px);flex:none;
+}
+.py-av-wrap{
+  position:relative;width:clamp(46px,4.5vw,60px);height:clamp(46px,4.5vw,60px);
+  border-radius:50%;
+  background:radial-gradient(circle at 30% 25%,#3b2d5a,#140f24);
+  border:2.5px solid #e7c278;
+  box-shadow:0 4px 14px rgba(0,0,0,.7),0 0 0 1px rgba(0,0,0,.85);
+  display:flex;align-items:center;justify-content:center;
+  overflow:visible;z-index:2;
+}
+.py-av-wrap .av{
+  width:100%;height:100%;border-radius:50%;font-size:clamp(22px,2.3vw,30px);
+  line-height:1;border:0;box-shadow:none;background:transparent;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.py-av-wrap .av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.py-badge.is-win .py-av-wrap{
+  border-color:#fde047;
+  box-shadow:0 0 0 3px rgba(250,204,21,.55),0 0 22px rgba(250,204,21,.75),0 6px 16px rgba(0,0,0,.7);
+}
+.py-host-dot{
+  position:absolute;right:-6px;bottom:0;width:20px;height:20px;border-radius:50%;
+  background:#1c1728;border:1.5px solid #fbbf24;font-size:11px;
+  display:flex;align-items:center;justify-content:center;z-index:4;
+}
+.py-win-ribbon{
+  position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+  padding:1px 9px;border-radius:6px;
+  background:linear-gradient(180deg,#fef08a 0%,#eab308 55%,#a16207 100%);
+  border:1px solid #fffbeb;
+  color:#1f1300;font:900 11px/1.25 Nunito,sans-serif;letter-spacing:.06em;
+  box-shadow:0 3px 10px rgba(0,0,0,.65),0 0 12px rgba(250,204,21,.65);
+  z-index:5;white-space:nowrap;
+}
+.py-plate{
+  margin-top:-10px;padding:11px 6px 4px;width:100%;box-sizing:border-box;
+  background:rgba(15,12,24,.92);border:1.5px solid rgba(255,255,255,.16);
+  border-radius:10px;text-align:center;line-height:1.15;
+  box-shadow:0 5px 14px rgba(0,0,0,.65);
+}
+.py-name{
+  display:block;font-size:clamp(10px,0.9vw,12px);font-weight:800;color:#fff;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.py-meta{
+  display:flex;align-items:center;justify-content:center;gap:3px;margin-top:2px;
+  font-size:clamp(10px,0.85vw,11px);font-weight:800;color:#fde047;
+  font-variant-numeric:tabular-nums;
+}
+.py-state{
+  display:block;margin-top:1px;font-size:10px;font-weight:700;color:#94a3b8;
+  letter-spacing:.02em;
+}
+.py-state.ready{color:#6ee7b7}
+.py-delta{
+  margin-top:3px;font-size:clamp(12px,1.08vw,15px);font-weight:900;
+  font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.95);
+  line-height:1.1;white-space:nowrap;
+}
+.py-delta.up{color:#fde047}
+.py-delta.down{color:#ff5a5f}
+.py-delta.flat{color:#cbd5e1}
+/* Signature overlapping 3-5-5 card pyramid */
+.py-pyr-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
+.py-pyr{display:flex;flex-direction:column;align-items:center;gap:0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.52))}
+.py-row{display:flex;justify-content:center;align-items:flex-start;flex-wrap:nowrap;position:relative}
+.py-row.r0{z-index:1}
+.py-row.r1{z-index:2;margin-top:calc(var(--pch)*-0.54)}
+.py-row.r2{z-index:3;margin-top:calc(var(--pch)*-0.54)}
+.pusoy .py-row .c,.pusoy .py-row .back{
+  width:var(--pcw)!important;height:var(--pch)!important;margin:0!important;padding:0!important;
+  flex:none;border-radius:5px!important;box-sizing:border-box;
+}
+.pusoy .py-row .c{
+  background:#fff!important;border:1px solid #cbd5e1!important;
+  box-shadow:0 1px 3px rgba(0,0,0,.28)!important;
+}
+.pusoy .py-row .back{
+  border:1px solid rgba(255,233,168,.55)!important;
+  box-shadow:0 1px 3px rgba(0,0,0,.45)!important;
+}
+.pusoy .py-row .c+.c,.pusoy .py-row .back+.back{margin-left:calc(var(--pcw)*-0.06)!important}
+.py-seat-bot .py-pyr{--pcw:clamp(50px,min(4.9vw,8.6vh),74px);--pch:calc(var(--pcw)*1.4)}
+.py-special-tag{
+  position:absolute;bottom:4px;left:50%;transform:translateX(-50%);z-index:6;
+  font:900 clamp(11px,1.15vw,16px)/1 'Playfair Display',Georgia,serif;
+  letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;
+  color:#fde047;
+  text-shadow:0 2px 0 #451a03,0 0 10px rgba(0,0,0,.95),0 0 14px rgba(250,204,21,.5);
+  pointer-events:none;
+}
+/* Bottom-right Total box (matches reference) */
+.py-total-box{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  min-width:clamp(112px,11vw,156px);padding:8px 14px;border-radius:8px;
+  background:rgba(12,10,20,.88);border:1.5px solid rgba(255,255,255,.32);
+  box-shadow:0 6px 16px rgba(0,0,0,.55);
+  font-size:13px;font-weight:700;color:#e2e8f0;font-variant-numeric:tabular-nums;
+}
+.py-total-box b{font-size:16px;font-weight:900;color:#fde047}
+.py-total-box b.down{color:#ff5a5f}
+/* Center table area (editing drop zones / showdown summary / waiting button) */
+.py-mid{
+  grid-area:mid;position:relative;z-index:3;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  width:100%;max-width:440px;padding:4px 8px;box-sizing:border-box;
+}
+.py-edit-board{
+  display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;
+  padding:8px 10px;border-radius:14px;
+  background:rgba(5,32,24,.56);border:1.5px solid rgba(232,192,102,.52);
+  box-shadow:0 10px 24px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.py-edit-board .area{
+  width:100%;box-sizing:border-box;margin:0;padding:3px 8px;
+  min-height:calc(var(--pcw)*1.02 + 16px);
+  border:1.5px dashed rgba(232,192,102,.55);border-radius:10px;
+  background:rgba(0,0,0,.28);cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+}
+.py-edit-board .area:hover{background:rgba(232,192,102,.16)}
+.py-edit-board .area small{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fde68a}
+.py-edit-board .row{display:flex;justify-content:center;flex-wrap:nowrap;gap:2px}
+.py-edit-board .area .c{
+  width:calc(var(--pcw)*.78)!important;height:calc(var(--pcw)*1.09)!important;
+  margin:0!important;border-radius:5px!important;cursor:pointer;background:#fff!important;
+}
+.py-edit-board .area .c.on{transform:translateY(-6px);box-shadow:0 0 0 2.5px #fde047,0 6px 12px #000a!important}
+.py-result-box{
+  width:100%;max-width:340px;padding:6px 10px;border-radius:12px;
+  background:rgba(10,14,22,.76);border:1px solid rgba(232,192,102,.45);
+  box-shadow:0 8px 20px rgba(0,0,0,.45);backdrop-filter:blur(6px);
+}
+.py-result-box table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
+.py-result-box th{color:#fde68a;font-size:10px;text-transform:uppercase;letter-spacing:.07em;padding:2px 4px;border-bottom:1px solid rgba(255,255,255,.12)}
+.py-result-box td{padding:3px 4px;text-align:center;color:#f1f5f9;font-weight:700}
+.py-result-box td:first-child{text-align:left;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.py-result-box tr.win td{background:rgba(250,204,21,.16);color:#fef08a}
+.py-result-box .up{color:#86efac}
+.py-result-box .down{color:#fda4af}
+.py-mid-cta{margin-top:4px;display:flex;gap:8px;justify-content:center}
+.py-mid-cta button{
+  font-size:13px;font-weight:800;padding:8px 22px;border-radius:999px;
+  background:linear-gradient(180deg,#fde047,#ca8a04);color:#1c1200;
+  border:1.5px solid #fef9c3;box-shadow:0 6px 16px rgba(0,0,0,.5);cursor:pointer;
+}
+/* Bottom editing dock */
+.pusoy .dock{
+  flex:none;width:100%;max-width:980px;gap:2px;margin:0;padding:0;position:relative;z-index:5;
+}
+.pusoy .dock .bar{
+  background:rgba(12,10,24,.72);border-radius:999px;padding:3px 8px;
+  width:auto;max-width:96vw;border:1px solid rgba(232,192,102,.32);
+}
+.pusoy .dock .bar button{font-size:12px;padding:5px 11px;min-width:0}
+.pusoy .hand-row{height:calc(var(--cw)*1.4 + 10px);padding:8px 4px 0}
+@media(max-height:700px){
+  body:not(.lobby) main>.side.pusoy{--pcw:clamp(36px,min(3.8vw,6.9vh),50px);--cw:clamp(38px,min(4.4vw,7.6vh),56px);padding:4px 8px 4px}
+  .py-seat-bot .py-pyr{--pcw:clamp(40px,min(4.2vw,7.5vh),54px)}
+  .py-badge{width:76px}
+  .py-av-wrap{width:44px;height:44px}
+  .py-table-bg{inset:24px clamp(14px,3.8vw,56px) 22px}
+}
+@media(max-width:720px){
+  body:not(.lobby) main>.side.pusoy{--pcw:clamp(26px,5.8vw,38px);--cw:clamp(30px,8vw,44px);padding:6px 4px}
+  .py-seat-bot .py-pyr{--pcw:clamp(30px,6.4vw,44px)}
+  .py-table-bg{inset:30px 10px 30px;border-radius:26px;padding:8px}
+  .py-table-felt{border-radius:20px}
+  .py-seat-left,.py-seat-right{flex-direction:column;gap:4px}
+  .py-seat-top{flex-direction:row;gap:6px}
+  .py-seat-bot{gap:8px;flex-wrap:wrap}
+  .py-badge{width:64px}
+  .py-av-wrap{width:38px;height:38px}
+  .py-total-box{display:none}
+  .py-round-box{top:4px;right:4px}
+  .py-round-card{font-size:10px;padding:3px 6px}
+}
 /* poker history and slider */
 .log{position:fixed;right:8px;bottom:84px;z-index:12;background:#000d;border:1px solid var(--gold);border-radius:10px;padding:8px 12px;text-align:left;font-size:13px;max-height:45vh;overflow:auto}
 #amt{width:min(260px,50vw);accent-color:#e8b830;padding:0}
@@ -483,11 +745,12 @@ body:not(.lobby) main .c,.ghost .c{box-shadow:0 1px 0 #fff inset,0 2px 2px #0006
 @media(prefers-reduced-motion:reduce){.who.on,.act .plate{animation:none!important}.hand-row>.h .c,.side .piles .stockdeck{transition:none!important}}
 
 /* ===== table centres: Lucky 9, In-Between, Pusoy ===== */
-.tb .mid.centre{display:flex;flex-direction:column;align-items:center;gap:8px;width:44%;z-index:1}
-.centre .spread{display:flex;justify-content:center;align-items:flex-end;gap:16px}
-.centre .deckbox,.centre .spot{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffe9a8}
+.tb .mid.centre{display:flex;flex-direction:column;align-items:center;gap:6px;width:40%;z-index:1}
+.centre .spread{display:flex;justify-content:center;align-items:flex-end;gap:10px}
+.centre .spread .c,.centre .spread .back{width:calc(var(--cw)*.72);height:calc(var(--cw)*1.01)}
+.centre .deckbox,.centre .spot{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#ffe9a8}
 .centre .stockdeck{box-shadow:2px 2px 0 #e8e0c8,4px 4px 0 #cfc5a6,6px 6px 0 #b3a888,9px 12px 16px #000c!important}
-.centre .spot{border:2px dashed var(--gold);border-radius:12px;background:#0005;padding:6px 10px;position:relative;min-width:calc(var(--cw)*2.4)}
+.centre .spot{border:2px dashed var(--gold);border-radius:10px;background:#0005;padding:4px 8px;position:relative;min-width:calc(var(--cw)*1.7)}
 .centre .spot .row{margin:2px 0;flex-wrap:nowrap}
 .badge9{position:absolute;top:-11px;right:-11px;min-width:28px;line-height:28px;border-radius:99px;background:linear-gradient(#ffe9a8,#c49a45);color:#241a05;font:800 16px Nunito,sans-serif;box-shadow:0 2px 6px #000a}
 .msgpill{display:inline-block;background:#000b;border:1px solid var(--gold);border-radius:999px;padding:5px 14px;font-weight:700;font-size:13px;text-align:center}
@@ -1575,8 +1838,8 @@ const RULES_TABS=[
   ]},
   {id:'pusoy',label:'Pusoy',meta:'Chinese Poker • 13 Cards',cards:[
     {h:'Three-Row Arrangement',p:'Each player arranges 13 cards into 3 hands: Front (3 cards), Middle (5 cards), and Back (5 cards). The host taps Start when ready; bots fill empty seats.'},
-    {h:'Strict Ordering Rule',p:'Your Back hand must beat or tie your Middle hand, and your Middle hand must beat or tie your Front hand—otherwise your hand is fouled!'},
-    {h:'Special Hands & Scoring',p:'Three straight hands or a 13-card run qualify as special hands. You have a 5-minute arranging timer; rows are compared head-to-head against each opponent for total points.'}
+    {h:'Strict Ordering & Fouled Hands',p:'Your Back hand must beat or tie your Middle hand, and your Middle hand must beat or tie your Front hand. Fouled normal hands lose all 3 rows (−3) against non-fouled normal hands and tie other fouled hands.'},
+    {h:'Special Hands & Scoring',p:'A 13-card Straight (Dragon, priority 2) beats Three Straights (priority 1), and both beat normal hands for ±3 per opponent. Only the highest positive round scorer(s) earn +1 Win.'}
   ]},
   {id:'poker',label:"Texas Hold'em",meta:'Starting Chips 1,000 • Blinds 5 / 10',cards:[
     {h:'Blinds & Streets',p:'Every player is dealt 2 private hole cards. Five shared community cards are revealed across Flop (3), Turn (1), and River (1). Bots fill empty seats.'},
@@ -1589,18 +1852,18 @@ const RULES_TABS=[
     {h:'Dealer Rule & Natural 21',p:'A 2-card 21 is a Natural Blackjack (unless split). The Dealer stands on 17 (in Advanced mode, hits on soft 17).'}
   ]},
   {id:'lucky9',label:'Lucky 9',meta:'Starting Chips 1,000 • Bets 10–500',cards:[
-    {h:'Strict Turn-by-Turn Sequence',p:'Every round runs in order: (1) Players take turns placing their bets first (non-banker seats). (2) Two cards are dealt to everyone. (3) Players take turns choosing Hit (draw a 3rd card) or Stand. (4) Banker reveals, draws if under 5, and settles payouts.'},
-    {h:'Card Values & Scoring',p:'Ace = 1, 2–9 = face value, 10/J/Q/K = 0. Your score is the last digit of your card sum (sum mod 10). 9 is the highest score; 0 is Sebo.'},
-    {h:'Naturals & Banker Rotation',p:'A 2-card Natural 9 automatically stands and beats a 3-card 9. Ties push. Any player who beats the Banker takes over as Banker for the next round.'}
+    {h:'Strict Turn-by-Turn Sequence',p:'(1) Non-banker players bet counterclockwise (10–500). (2) Two cards are dealt—Banker stays hidden from others. A Banker Natural 9 immediately ends the round. (3) Players choose Hit (1 final card) or Stand. (4) Banker chooses Hit or Stand (bot Bankers draw under 5) and settles.'},
+    {h:'Card Values & Scoring',p:'Ace = 1, 2–9 = face value, 10/J/Q/K = 0. Your score is the last digit of your sum (sum mod 10). 9 is highest; 0 is Sebo.'},
+    {h:'Payouts & Banker Rotation',p:'Natural 9 beats a 3-card 9; ties push. Losses are collected before winners are paid (proportional if Banker funds are short). First Natural 9 winner (or first winner in turn order) becomes Banker; a zero-chip Banker loses banking eligibility.'}
   ]},
-  {id:'inbetween',label:'In-Between',meta:'Starting Chips 1,000 • Ante 20 • Min Bet 10',cards:[
-    {h:'Two Posts (Ace Low)',p:'Everyone antes 20 into the shared pot and receives 2 post cards. Ace is lowest (1) and King is highest (13).'},
-    {h:'Bet, Pass, Pair or Consecutive',p:'On your turn, bet up to the pot that your drawn middle card lands strictly between your two posts—or Pass. Consecutive posts require paying a forfeit. Holding a pair lets you bet Above or Below.'},
-    {h:'Turns & Payouts',p:'Land inside the gap to win your bet from the pot; hit a post or miss to pay into the pot. Round rotates through every seat.'}
+  {id:'inbetween',label:'In-Between',meta:'Starting Chips 1,000 • Ante 20 • Bets 10–500 • 2 Decks',cards:[
+    {h:'Two Posts & Two Decks (104 Cards)',p:'Played with two full 52-card decks shuffled each round. Everyone antes 20 into the pot and receives 2 face-up post cards. Ace is lowest (1) and King is highest (13), so A–K is a wide gap.'},
+    {h:'Gap, Pair (LOW/HIGH) & Consecutive',p:'On a gap, bet 10–500 (capped by pot and chips) that the middle card lands strictly between your posts—or Pass. On consecutive cards, pay a 20-chip forfeit. On identical ranks (including A–A and K–K), both BET LOW and BET HIGH stay enabled—or Pass. Matching the rank loses.'},
+    {h:'Turns & Re-Ante',p:'Wins pay 1:1 from the pot; losses pay into the pot. Whenever the pot drops below 10, short stacks (<30) refill to 1,000 and everyone re-antes 20 before the next turn.'}
   ]},
-  {id:'unggoy',label:'Unggoy-Unggoy',meta:'Filipino Old Maid • 52 Cards + 1 Odd Card',cards:[
-    {h:'Pairing Up',p:'All matching rank pairs are discarded automatically. One odd card (the Unggoy / Monkey card) cannot be paired.'},
-    {h:'Turn Order',p:'On your turn, pick 1 hidden card from your target opponent. If it matches a card in your hand, both discard immediately as a pair.'},
+  {id:'unggoy',label:'Unggoy-Unggoy',meta:'Filipino Old Maid • 51 Cards (1 Random Card Removed)',cards:[
+    {h:'Pairing Up',p:'One random card is removed secretly from a 52-card deck each round, leaving 1 unpairable odd card (the Unggoy / Monkey). All starting pairs are discarded before the first draw.'},
+    {h:'Turn Order',p:'On your turn, pick 1 hidden card from your neighbor. If it matches a card in your hand, select both cards and tap Throw pair to discard them.'},
     {h:'Winning',p:'Empty your hand of pairs to finish safe. The last player left holding the odd card loses as the Unggoy!'}
   ]},
   {id:'solitaire',label:'Solitaire',meta:'Solo or Up to 4-Player Race • 7 Variants',cards:[
@@ -2178,7 +2441,8 @@ function render(){
 }
 
 const conv=c=>((c%13+11)%13)*4+((c/13|0)+1)%4; // server deck to card art
-const show=c=>c<0?'<i class="back"></i>':card(conv(c));
+const JOKER_SVG=`<svg viewBox="0 0 100 140" role="img" aria-label="Joker"><rect x="8" y="8" width="84" height="124" rx="8" fill="#fff7ed" stroke="#b45309" stroke-width="2"/><text x="16" y="25" font-size="13" font-weight="900" text-anchor="middle" fill="#b91c1c">J</text><text x="16" y="39" font-size="11" font-weight="900" text-anchor="middle" fill="#b91c1c">K</text><text x="50" y="76" font-size="40" text-anchor="middle">🃏</text><text x="50" y="106" font-size="12" font-weight="900" text-anchor="middle" fill="#92400e">JOKER</text></svg>`;
+const show=c=>c<0?'<i class="back"></i>':c===52?`<span class="c">${JOKER_SVG}</span>`:card(conv(c));
 const seat=(s,pos,on,info,body,tag)=>`<div class="pl p${pos} ${on?'act':''}">${tag?`<div class="tag">${tag}</div>`:''}<div class="face">${avatar(clean(s.av))}</div><div class="plate"><b>${esc(s.name)}</b><br>${info}</div>${body}</div>`;
 const dealer=body=>`<div class="pl dealer"><div class="face">${avatar('🤵')}</div><div class="plate"><b>Dealer</b></div>${body||''}</div>`;
 const table=(kind,inner)=>`<div class="tb ${kind}${G&&(G.phase==='results'||G.phase==='Showdown'||G.phase==='Hand over'||G.phase==='resolved')?' results':''}"><div class="felt"></div>${inner}</div>`;
@@ -2351,22 +2615,29 @@ const tossDeg=c=>(((c*37)%5)-2)+'deg';
 const showToss=c=>c<0?'<i class="back"></i>':`<span class="c discard-toss" style="--toss:${tossDeg(c)}">${art(conv(c))}</span>`;
 function uiInBetween(){
   const g=G,mine=g.phase==='turn'&&g.turn===g.you;
-  betAmt=Math.max(g.min,Math.min(g.max,betAmt||g.min));
+  const canBet=g.canBet!==false&&g.max>=g.min;
+  betAmt=canBet?Math.max(g.min,Math.min(g.max,betAmt||g.min)):0;
   let a='';
   if(g.phase==='waiting')a=withBots();
   else if(g.phase==='results')a=`<button data-next onclick="emit('nextRound')">Next Round</button>`;
   else if(mine&&g.kind==='consecutive')a=btn('Pay forfeit',"chipClink();emit('wager',{amount:0})");
-  else if(mine)a=`<div class="betbox"><input id="amt" type="range" min="${g.min}" max="${g.max}" value="${betAmt}" aria-label="Bet amount" oninput="setBet(+this.value)"><output id="amtv">${betAmt}</output>`
-    +[10,20,50,100].filter(n=>n>=g.min&&n<=g.max).map(n=>btn(n,`chipClink();setBet(${n})`)).join('')+btn('Pot',`chipClink();setBet(${g.max})`)+'</div>'
-    +(g.kind==='pair'?btn('Bet Above',"chipClink();bet('above')")+btn('Bet Below',"chipClink();bet('below')"):btn('Bet &amp; draw','chipClink();bet()'))
-    +btn('Pass',"emit('wager',{amount:0})");
+  else if(mine){
+    if(canBet){
+      a=`<div class="betbox"><input id="amt" type="range" min="${g.min}" max="${g.max}" value="${betAmt}" aria-label="Bet amount" oninput="setBet(+this.value)"><output id="amtv">${betAmt}</output>`
+        +[10,20,50,100,250,500].filter(n=>n>=g.min&&n<=g.max).map(n=>btn(n,`chipClink();setBet(${n})`)).join('')+btn('Max',`chipClink();setBet(${g.max})`)+'</div>';
+    }
+    a+=(g.kind==='pair'
+      ?off('Bet Low',"chipClink();bet('low')",canBet&&g.canLow!==false)+off('Bet High',"chipClink();bet('high')",canBet&&g.canHigh!==false)
+      :off('Bet &amp; draw','chipClink();bet()',canBet))
+      +btn('Pass',"emit('wager',{amount:0})");
+  }
   feltTable('ib',`<div class="spread">${deckPile('Deck')}<div class="spot">Pot<span class="chip potchip">🪙 ${g.pot||0}</span></div></div><span class="msgpill">${esc(g.msg||g.phase)}</span>`,
     s=>`<span class="${s.note?.startsWith('won')?'chip-win':''}">🪙 ${s.chips}</span>`,
-    s=>s.posts?`<div class="row">${show(s.posts[0])}${s.middle!=null?show(s.middle):'<span class="gap"></span>'}${show(s.posts[1])}</div>${s.bet?`<span class="chip">${s.bet}</span>`:''}${s.note?`<span class="note">${esc(s.note)}</span>`:''}`:'<span class="note">Joins next round</span>',a);
+    s=>s.posts?(()=>{const [lo,hi]=[...s.posts].sort((a,b)=>(a%13)-(b%13));return `<div class="row">${show(lo)}${s.middle!=null?show(s.middle):'<span class="gap"></span>'}${show(hi)}</div>${s.bet?`<span class="chip">${s.bet}</span>`:''}${s.note?`<span class="note">${esc(s.note)}</span>`:''}`})():'<span class="note">Joins next round</span>',a);
 }
 function setL9Bet(v,sendNow){const g=G,max=g.max||500,min=g.min||10;betAmt=Math.max(min,Math.min(max,Math.floor(v)));const el=document.getElementById('l9amt'),ov=document.getElementById('l9amtv');if(el)el.value=betAmt;if(ov)ov.value=betAmt;if(sendNow)emit('bet',betAmt)}
 function uiLucky9(){
-  const g=G,p=g.seats[g.you],mine=g.phase==='playing'&&g.turn===g.you,isBanker=g.you===g.banker;
+  const g=G,p=g.seats[g.you],mine=(g.phase==='playing'||g.phase==='banker')&&g.turn===g.you,isBanker=g.you===g.banker;
   const myBetTurn=g.phase==='betting'&&g.turn===g.you&&!isBanker;
   const min=g.min||10,max=g.max||Math.max(10,Math.min(500,p.chips));
   betAmt=Math.max(min,Math.min(max,betAmt||p.bet||20));
@@ -2412,7 +2683,7 @@ function uiUnggoy(){
   const g=G,p=g.seats[g.you],playing=g.phase==='playing',mine=playing&&g.turn===g.you,t=playing?g.seats[g.target]:null;
   const hand=arranged(p.hand||[]);for(const c of picked)if(!hand.includes(c))picked.delete(c);
   handCfg={arranged:()=>emit('arrange',[...order])};
-  const set=[...picked],pair=set.length===2&&set[0]%13===set[1]%13;
+  const set=[...picked],pair=set.length===2&&set[0]!==52&&set[1]!==52&&set[0]%13===set[1]%13;
   const thrown=g.seats.flatMap(s=>(s.discards||[]).map(d=>`<div class="pair" title="${esc(s.name)}">${d.map(showToss).join('')}</div>`)).join('');
   // Drawn card flies directly into the picker's own hand row — never left stuck floating in the center
   const mid=status(g.msg||g.phase)+(mine?`<b>Pick a card from ${esc(t.name)}’s hand</b>${row(Array.from({length:t.count},(_,i)=>`<button class="c back" aria-label="Draw card ${i+1}" onclick="emit('draw',${i})"></button>`).join(''))}`:playing?`<b>${esc(g.seats[g.turn].name)} is picking…</b>`:'')
@@ -2701,24 +2972,77 @@ function uiTongits(){
 function pusoy(){
   const g=G,done=g.phase==='results';if(g.round!==round){round=g.round;rows=[[],[],[]];past=[];sel=new Set();order=[];picked.clear()}
   const top=done?Math.max(...g.seats.map(x=>x.points)):0,editing=g.phase==='arranging'&&!g.mine&&!g.waiting;
-  const state=s=>done?(top>0&&s.points===top?'Winner':''):g.phase==='waiting'?'Waiting':s.ready?'Done':'Sorting';
+  const isWin=s=>done&&top>0&&s.points===top;
   const me_=g.seats[g.you],shown=g.waiting?null:done?me_.rows:g.mine||rows,sign=n=>(n>0?'+':'')+n;
   const left=editing?arranged(g.hand.filter(c=>!rows.flat().includes(c))):[];
   picked=sel;
   handCfg={drop:(cards,target)=>{const area=target?.closest('[data-row]');if(!area)return false;const arr=Array.isArray(cards)?cards:[cards];sel.clear();arr.forEach(x=>sel.add(x));place(+area.dataset.row);return true}};
-  const person=i=>{const s=g.seats[i];return who(i,`${s.host?'👑 ':''}Wins ${s.wins}, ${s.score} pts · <b class="${s.special?'big-win':''}">${state(s)}${done?' '+sign(s.points)+(s.special?' Special!':''):''}</b>`,
-    `<div class="three">${done?s.rows.map(h=>row(h.map(card).join(''))).join(''):g.phase==='arranging'?[3,5,5].map(stackB).join(''):''}</div>`,state(s)==='Winner')};
-  let mid=status(`Round ${g.round}${g.waiting?' · you join next round':''}`)+(g.phase==='arranging'&&g.deadline?` <span id="live-timer" class="timer-pill">05:00</span>`:'');
+  const showRowCols=done&&g.seats.some(x=>x.byRow);
+  const pyrRows=(rs,labels)=>`<div class="py-pyr">${rs.map((h,k)=>`<div class="py-row r${k}"${labels?.[k]?` title="${esc(labels[k])}"`:''}>${h.map(card).join('')}</div>`).join('')}</div>`;
+  const pyrBack=()=>`<div class="py-pyr">${[3,5,5].map((n,k)=>`<div class="py-row r${k}">${'<i class="back"></i>'.repeat(n)}</div>`).join('')}</div>`;
+  const badge=s=>{
+    const win=isWin(s),stTxt=done?'':g.phase==='waiting'?'Waiting':s.ready?'Done':'Sorting';
+    const dCls=done?(s.points>0?'up':s.points<0?'down':'flat'):'';
+    return `<div class="py-badge ${win?'is-win':''}">
+      <div class="py-av-wrap">
+        ${win?'<span class="py-win-ribbon">WIN</span>':''}
+        ${avatar(clean(s.av))}
+        ${s.host?'<span class="py-host-dot" title="Host">👑</span>':''}
+      </div>
+      <div class="py-plate">
+        <span class="py-name">${esc(s.name)}</span>
+        <span class="py-meta">🪙 ${s.score} · ${s.wins||0}W</span>
+        ${stTxt?`<span class="py-state ${s.ready?'ready':''}">${stTxt}</span>`:''}
+      </div>
+      ${done?`<span class="py-delta ${dCls}">${sign(s.points)} pts</span>`:''}
+    </div>`;
+  };
+  const specialTxt=s=>s.fouled?'FOULED':s.specialType==='dragon'?'DRAGON':s.specialType==='straights'?'THREE STRAIGHTS':s.special?'SPECIAL HAND':'';
+  const oppSeat=(i,pos)=>{
+    const s=g.seats[i];
+    if(!s)return `<div class="py-seat py-seat-${pos}"></div>`;
+    const cardsHtml=done&&s.rows
+      ?`<div class="py-pyr-wrap">${pyrRows(s.rows,s.labels)}${s.special||s.fouled?`<span class="py-special-tag">${specialTxt(s)}</span>`:''}</div>`
+      :g.phase==='arranging'?`<div class="py-pyr-wrap">${pyrBack()}</div>`:'';
+    return `<div class="py-seat py-seat-${pos}">${pos==='top'?cardsHtml+badge(s):badge(s)+cardsHtml}</div>`;
+  };
+  const seatR=(g.you+1)%4,seatT=(g.you+2)%4,seatL=(g.you+3)%4;
   const sg=n=>`<td class="${n>0?'up':n<0?'down':''}">${sign(n)}</td>`;
-  mid+='<div class="ptable">';
-  if(editing)mid+=ROWS.map((n,i)=>`<div class="area" data-row="${i}" onclick="place(${i})"><small>${n} · ${rows[i].length}/${SIZE[i]}</small><div class="row">${rows[i].map(c=>`<button class="c ${sel.has(c)?'on':''}" onclick="event.stopPropagation();toggle(${c})" aria-label="${face(c)}">${art(c)}</button>`).join('')}</div></div>`).join('');
-  else if(done)mid+=`<table><tr><th>Player</th>${me_.byRow?ROWS.map(n=>`<th>${n}</th>`).join(''):''}<th>Total</th></tr>${g.seats.map(s=>`<tr class="${state(s)==='Winner'?'win':''}"><td>${esc(s.name)}</td>${s.byRow?s.byRow.map(sg).join(''):''}${sg(s.points)}</tr>`).join('')}</table>`;
-  else mid+=ROWS.map((n,i)=>`<div class="lane"><small>${n} · ${SIZE[i]} cards</small></div>`).join('');
-  mid+=`</div><span class="msgpill">${esc(me_.name)} · Wins ${me_.wins}, ${me_.score} pts</span>`;
+  const leader=[...g.seats].sort((a,b)=>(b.wins||0)-(a.wins||0)||b.score-a.score)[0];
+  const roundBox=`<div class="py-round-box">
+    <div class="py-round-card"><div><span class="py-kicker">Pusoy</span>Round ${g.round}</div>${leader?`<span>👑 ${esc(leader.name)} (${leader.wins||0}W)</span>`:''}</div>
+    ${g.phase==='arranging'&&g.deadline?`<span id="live-timer" class="timer-pill">05:00</span>`:''}
+  </div>`;
+  let midInner='';
+  if(editing){
+    midInner=`<div class="py-edit-board">${ROWS.map((n,i)=>`<div class="area" data-row="${i}" onclick="place(${i})"><small>${n} · ${rows[i].length}/${SIZE[i]}</small><div class="row">${rows[i].map(c=>`<button class="c ${sel.has(c)?'on':''}" onclick="event.stopPropagation();toggle(${c})" aria-label="${face(c)}">${art(c)}</button>`).join('')}</div></div>`).join('')}</div>`;
+  }else if(done){
+    midInner=`<div class="py-result-box"><table><tr><th>Player</th>${showRowCols?ROWS.map(n=>`<th>${n}</th>`).join(''):''}<th>Total</th></tr>${g.seats.map(s=>`<tr class="${isWin(s)?'win':''}"><td>${esc(s.name)}</td>${showRowCols?(s.byRow?s.byRow.map(sg).join(''):'<td>—</td><td>—</td><td>—</td>'):''}${sg(s.points)}</tr>`).join('')}</table></div>`;
+    if(me_.host)midInner+=`<div class="py-mid-cta"><button data-next onclick="emit('deal')">Next Round</button></div>`;
+  }else if(g.phase==='waiting'){
+    midInner=me_.host?`<div class="py-mid-cta"><button data-next onclick="emit('deal')">Start</button></div>`:`<span class="msgpill">Waiting for host to start…</span>`;
+  }else{
+    midInner=`<span class="msgpill">${g.waiting?'You join next round':'Waiting for players to finish sorting…'}</span>`;
+  }
+  const myCards=done&&me_.rows
+    ?`<div class="py-pyr-wrap">${pyrRows(me_.rows,me_.labels)}${me_.special||me_.fouled?`<span class="py-special-tag">${specialTxt(me_)}</span>`:''}</div>`
+    :!editing&&shown&&!g.waiting?`<div class="py-pyr-wrap">${pyrRows(shown)}</div>`:'';
+  const totalBox=`<div class="py-total-box"><span>Total</span><b class="${me_.score<0?'down':''}">${sign(me_.score)}</b></div>`;
+  const botHtml=`<div class="py-seat-bot ${editing?'editing':''}">${badge(me_)}${myCards}${editing?'':totalBox}</div>`;
   const a=editing?btn('Sort suit','sortHand(1)')+btn('Sort value','sortHand(0)')+btn('Auto','auto()')+btn('Undo','undo()')+btn('Return','place(-1)')+btn('Clear','arrangeTo([[],[],[]])')+(rows.flat().length===13?btn('Ready',"emit('submit',rows)"):'')
-    :(done||g.phase==='waiting')&&me_.host?`<button data-next onclick="emit('deal')">${done?'Next Round':'Start'}</button>`:'';
-  const bottom=editing?(left.length?handRow(left,c=>c):''):shown&&g.phase!=='waiting'?`<div class="myrows">${shown.map(h=>row(h.map(card).join(''))).join('')}</div>`:'';
-  sideScreen(person,mid,bar(a)+bottom);
+    :'';
+  const dockHtml=editing?`<div class="dock">${bar(a)}${left.length?handRow(left,c=>c):''}</div>`:'';
+  app.innerHTML=`${roomPill()}${roundBox}<div class="side pusoy">
+    <div class="py-stage">
+      <div class="py-table-bg"><div class="py-table-felt"></div></div>
+      ${oppSeat(seatT,'top')}
+      ${oppSeat(seatL,'left')}
+      <div class="py-mid">${midInner}</div>
+      ${oppSeat(seatR,'right')}
+      ${botHtml}
+    </div>
+    ${dockHtml}
+  </div>`;
 }
 function sortHand(suit){order.sort((a,b)=>suit?(a&3)-(b&3)||val(a)-val(b):val(a)-val(b));render()}
 

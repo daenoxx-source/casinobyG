@@ -2,14 +2,30 @@
 // Every player gets two posts of their own, then takes a turn: bet any amount up to the pot, or pass.
 const { randomInt } = require('crypto');
 const { opening, HOLD, think } = require('./turns');
-const START = 1000, ANTE = 20, MIN = 10;
+const START = 1000, ANTE = 20, MIN = 10, MAX = 500;
 const SHOW = +process.env.SHOW || 2500; // time to look at each drawn card
-const rank = c => c % 13; // 0 = Ace (lowest), 12 = King
+const rank = c => (c % 13) + 1; // 1 = Ace (lowest), 13 = King (highest)
 const shuffle = d => { for (let i = d.length - 1; i > 0; i--) { const j = randomInt(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; };
-const kind = posts => {
-  const gap = Math.abs(rank(posts[0]) - rank(posts[1]));
-  return gap === 0 ? 'pair' : gap === 1 ? 'consecutive' : 'between';
-};
+function classifyPosts(cardA, cardB) {
+  const diff = Math.abs(rank(cardA) - rank(cardB));
+  if (diff === 0) return 'pair';
+  if (diff === 1) return 'consecutive';
+  return 'gap';
+}
+// Two-deck In-Between: keep both LOW and HIGH enabled for all pairs including A-A and K-K.
+function canBetPairDirection(postRank, direction) {
+  return direction === 'low' || direction === 'high';
+}
+function resolvePairBet(postRank, drawnRank, direction) {
+  if (drawnRank === postRank) return 'lose';
+  if (direction === 'low') return drawnRank < postRank ? 'win' : 'lose';
+  if (direction === 'high') return drawnRank > postRank ? 'win' : 'lose';
+  return 'invalid';
+}
+function resolveGapBet(lowRank, highRank, drawnRank) {
+  return drawnRank > lowRank && drawnRank < highRank ? 'win' : 'lose';
+}
+const kind = posts => classifyPosts(posts[0], posts[1]);
 
 module.exports = io => {
   const nsp = io.of('/inbetween'), tables = new Map();
@@ -18,24 +34,33 @@ module.exports = io => {
     t.seats.forEach((me, you) => {
       if (!me.id) return;
       const mine = t.phase === 'turn' && t.turn === you;
+      const k = mine ? kind(me.posts) : null;
+      const pr = mine ? rank(me.posts[0]) : null;
+      const max = Math.min(MAX, t.pot, me.chips);
+      const canBet = max >= MIN && t.pot >= MIN && me.chips >= MIN;
       nsp.to(me.id).emit('state', {
         code: t.code, opening: t.opening, phase: t.phase, pot: t.pot, turn: t.turn, msg: t.msg, you, result: t.result,
-        kind: mine ? kind(me.posts) : null,
-        min: Math.min(MIN, t.pot, me.chips), max: Math.min(t.pot, me.chips),
+        kind: k,
+        canLow: k === 'pair' ? canBet && canBetPairDirection(pr, 'low') : false,
+        canHigh: k === 'pair' ? canBet && canBetPairDirection(pr, 'high') : false,
+        canBet,
+        min: MIN, max: canBet ? max : 0,
         seats: t.seats.map(s => ({ name: s.name, av: s.av, chips: s.chips, bet: s.bet, posts: s.posts, middle: s.middle, note: s.note }))
       });
     });
   }
 
-  function ante(t) {
-    for (const s of t.seats) { const a = Math.min(ANTE, s.chips); s.chips -= a; t.pot += a; }
+  function ensurePot(t) {
+    for (const s of t.seats) if (s.chips < MIN + ANTE) s.chips = START;
+    if (t.pot < MIN) {
+      for (const s of t.seats) { const a = Math.min(ANTE, s.chips); s.chips -= a; t.pot += a; }
+    }
   }
 
   function startRound(t) {
     clearTimeout(t.timer);
-    for (const s of t.seats) if (s.chips < MIN + ANTE) s.chips = START;
-    if (t.pot < MIN) ante(t);
-    t.deck = shuffle([...Array(52).keys()]);
+    ensurePot(t);
+    t.deck = shuffle([...Array(52).keys(), ...Array(52).keys()]); // two full 52-card decks (104 cards)
     for (const s of t.seats) { s.posts = [t.deck.pop(), t.deck.pop()]; s.middle = null; s.bet = 0; s.note = ''; }
     t.opening = opening(t.seats.map((s, seat) => ({ seat, name: s.name })));
     const n = t.seats.length;
@@ -47,18 +72,19 @@ module.exports = io => {
   function nextTurn(t) {
     clearTimeout(t.timer);
     if (!t.order.length) return finishRound(t);
-    if (t.pot < MIN) ante(t); // someone took the pot: everyone puts in again
+    ensurePot(t); // refill short stacks (< 30) before collecting re-ante when pot < 10
     t.turn = t.order.shift();
     t.phase = 'turn';
     const s = t.seats[t.turn], k = kind(s.posts);
-    t.msg = k === 'pair' ? `${s.name} has a pair: bet Above or Below.`
-      : k === 'consecutive' ? `${s.name} has no gap and must pay ${Math.min(ANTE, s.chips)}.`
+    t.msg = k === 'pair' ? `${s.name} has a pair: bet Low, High, or pass.`
+      : k === 'consecutive' ? `${s.name} has consecutive cards and must pay ${Math.min(ANTE, s.chips)}.`
       : `${s.name}'s turn: bet or pass.`;
     send(t);
     auto(t);
   }
 
   function finishRound(t) {
+    clearTimeout(t.timer); t.timer = null;
     t.phase = 'results'; t.turn = null; t.ended = Date.now(); t.msg = 'Round over. Ready for the next round!';
     send(t);
   }
@@ -71,8 +97,14 @@ module.exports = io => {
     t.timer = setTimeout(() => {
       const k = kind(s.posts), a = rank(s.posts[0]), b = rank(s.posts[1]);
       if (k === 'consecutive') return act(t, i, 0);
-      if (k === 'pair') return act(t, i, s.bot ? 20 : 0, a < 6 ? 'above' : 'below');
-      act(t, i, s.bot && Math.abs(a - b) > 6 ? Math.max(MIN, Math.min(50, t.pot >> 2)) : 0);
+      const max = Math.min(MAX, t.pot, s.chips);
+      if (max < MIN) return act(t, i, 0);
+      const clamp = amt => Math.max(MIN, Math.min(max, Math.floor(amt)));
+      if (k === 'pair') {
+        const dir = a <= 7 ? 'high' : 'low';
+        return act(t, i, s.bot ? clamp(20) : 0, dir);
+      }
+      act(t, i, s.bot && Math.abs(a - b) > 6 ? clamp(t.pot >> 2) : 0);
     }, think());
   }
 
@@ -92,19 +124,37 @@ module.exports = io => {
     if (k === 'consecutive') {
       const fee = Math.min(ANTE, s.chips);
       s.chips -= fee; t.pot += fee;
-      return settle(t, i, 'lose', `no gap, paid ${fee}`);
+      return settle(t, i, 'lose', `consecutive, paid ${fee}`);
     }
     if (amount === 0) return settle(t, i, 'pass', 'passed');
-    const min = Math.min(MIN, t.pot, s.chips), max = Math.min(t.pot, s.chips);
-    if (!Number.isInteger(amount) || amount < min || amount > max) return;
-    if (k === 'pair' && choice !== 'above' && choice !== 'below') return;
+    const max = Math.min(MAX, t.pot, s.chips);
+    if (max < MIN || !Number.isInteger(amount) || amount < MIN || amount > max) return;
+    const a = rank(s.posts[0]), b = rank(s.posts[1]);
+    if (k === 'pair') {
+      const dir = choice === 'above' ? 'high' : choice === 'below' ? 'low' : choice;
+      if ((dir !== 'low' && dir !== 'high') || !canBetPairDirection(a, dir)) return;
+      s.bet = amount;
+      s.middle = t.deck.pop();
+      const m = rank(s.middle);
+      const outcome = resolvePairBet(a, m, dir);
+      if (outcome === 'win') {
+        const pay = Math.min(amount, t.pot);
+        s.chips += pay; t.pot -= pay;
+        return settle(t, i, 'win', `won ${pay} (${dir.toUpperCase()})`);
+      }
+      const post = m === a;
+      const lost = Math.min(s.chips, amount * (post && t.doublePenalty ? 2 : 1));
+      s.chips -= lost; t.pot += lost;
+      return settle(t, i, 'lose', `lost ${lost}${post ? ' (hit the post)' : ''}`);
+    }
     s.bet = amount;
     s.middle = t.deck.pop();
-    const m = rank(s.middle), a = rank(s.posts[0]), b = rank(s.posts[1]);
-    const win = k === 'pair' ? (choice === 'above' ? m > a : m < a) : m > Math.min(a, b) && m < Math.max(a, b);
-    if (win) { // the stake never leaves your stack; you take the same amount from the pot
-      s.chips += amount; t.pot -= amount;
-      return settle(t, i, 'win', `won ${amount}`);
+    const m = rank(s.middle);
+    const outcome = resolveGapBet(Math.min(a, b), Math.max(a, b), m);
+    if (outcome === 'win') {
+      const pay = Math.min(amount, t.pot);
+      s.chips += pay; t.pot -= pay;
+      return settle(t, i, 'win', `won ${pay}`);
     }
     const post = m === a || m === b;
     const lost = Math.min(s.chips, amount * (post && t.doublePenalty ? 2 : 1));
