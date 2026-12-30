@@ -890,7 +890,7 @@ module.exports = io => {
       }
     });
 
-    sock.on('draw', fromDiscard => {
+    sock.on('draw', payload => {
       if (!t || t.phase !== 'playing' || t.paused || t.drawChallenge) return;
       const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
       if (you < 0) return;
@@ -898,12 +898,34 @@ module.exports = io => {
       if (s.burned) return sock.emit('note', 'You are burned and eliminated for this round.');
       if (you !== t.turn) return;
       if (s._drew) return;
+      const isObj = payload && typeof payload === 'object';
+      const fromDiscard = isObj ? !!payload.fromDiscard : !!payload;
       if (fromDiscard) {
         const top = t.discard.at(-1);
         if (top == null) return;
-        const plan = findAutoDiscardMeld(s, top);
-        if (!plan) {
-          return sock.emit('note', 'You can only take the discard if it completes or joins a meld.');
+        let plan = null;
+        if (isObj && payload.mode === 'extend') {
+          const mi = Number(payload.meldIndex);
+          if (Number.isInteger(mi) && mi >= 0 && mi < s.melds.length && !s.melds[mi].includes(top) && isMeld([...s.melds[mi], top])) {
+            plan = { type: 'extend', index: mi, card: top };
+          } else {
+            return sock.emit('note', 'Selected exposed meld cannot accept this discard card.');
+          }
+        } else if (isObj && Array.isArray(payload.cards)) {
+          const chosen = payload.cards.map(Number);
+          const uniqueOk = chosen.length >= 3 && new Set(chosen).size === chosen.length;
+          const includesTop = chosen.includes(top);
+          const ownedOk = chosen.every(c => c === top || (Number.isInteger(c) && s.hand.includes(c)));
+          if (uniqueOk && includesTop && ownedOk && isMeld(chosen)) {
+            plan = { type: 'new', cards: sortMeld(chosen) };
+          } else {
+            return sock.emit('note', 'Selected cards do not form a valid meld with the discard card.');
+          }
+        } else {
+          plan = findAutoDiscardMeld(s, top);
+          if (!plan) {
+            return sock.emit('note', 'You can only take the discard if it completes or joins a meld.');
+          }
         }
         const card = t.discard.pop();
         const newOpened = applyDiscardMeld(s, card, plan);

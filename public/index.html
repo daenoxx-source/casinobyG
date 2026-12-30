@@ -1437,6 +1437,16 @@ body:not(.lobby) main>.side.tongits{
 .tg-pause-btn.paused{background:linear-gradient(180deg,#fcd34d,#f59e0b)!important;color:#1e1605!important;border-color:#fef08a!important}
 .tg-paused-banner{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:rgba(30,27,75,.92);border:1.5px solid rgba(252,211,77,.65);color:#fef3c7;font:700 11.5px Nunito,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.38);margin-top:4px}
 .tg-paused-banner button{padding:3px 10px;font-size:11px;border-radius:999px;margin:0;background:linear-gradient(180deg,#fcd34d,#f59e0b);color:#1e1605;border:1px solid #fef08a;font-weight:800;cursor:pointer}
+.tg-dp-card{width:min(460px,96vw);max-height:84vh;overflow:auto;background:linear-gradient(165deg,#1d1433,#0e1124);border:2px solid #fbbf24;border-radius:16px;padding:15px;box-shadow:0 18px 44px #000c;color:#f8fafc;display:flex;flex-direction:column;gap:10px}
+.tg-dp-sub{font-size:12px;color:#cbd5e1;line-height:1.35;margin:0}
+.tg-dp-list{display:flex;flex-direction:column;gap:7px}
+.tg-dp-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);border:1.5px solid rgba(167,139,250,.38);color:#f8fafc;cursor:pointer;text-align:left;transition:transform .1s,border-color .12s,background .12s}
+.tg-dp-opt:hover{border-color:#fde047;background:rgba(253,224,71,.12);transform:translateY(-1px)}
+.tg-dp-meta{display:flex;flex-direction:column;gap:2px;min-width:92px}
+.tg-dp-meta b{font-size:12px;color:#fde68a;white-space:nowrap}
+.tg-dp-meta small{font-size:10.5px;color:#94a3b8}
+.tg-dp-cards{display:flex;align-items:center;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+.tg-dp-cards .c.mini{--cw:30px;margin:0}
 .timer-pill.paused{border-color:#fcd34d;color:#fef08a;background:rgba(30,27,75,.9)}
 .timer-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:#000b;border:1.5px solid var(--gold);font:800 12px Nunito,sans-serif;font-variant-numeric:tabular-nums;color:#ffe58f}
 .timer-pill.urgent{background:#7d1128;border-color:#ff7d93;color:#fff;animation:urgentPulse .55s ease-in-out infinite}
@@ -2901,15 +2911,92 @@ function canTakeDiscard(hand,melds,top){
   if(len>=3)return true;
   return (melds||[]).some(m=>!m.includes(top)&&meld([...m,top]));
 }
+let tgDiscardPickOpen=false;
+function getDiscardMeldOptions(hand,melds,top){
+  const opts=[],seen=new Set();
+  if(top==null)return opts;
+  const h=(hand||[]).filter(c=>c!==top);
+  const tr=top%13,ts=(top/13)|0;
+  const sortC=arr=>[...arr].sort((a,b)=>(a%13)-(b%13)||((a/13|0)-(b/13|0)));
+  const addNew=(cards,kind)=>{
+    const s=sortC(cards),key='n:'+s.join(',');
+    if(seen.has(key)||!meld(s))return;
+    seen.add(key);
+    opts.push({mode:'new',label:`${kind} · ${s.length} cards`,cards:s});
+  };
+  // Set options (all valid 3- and 4-card subsets containing top)
+  const sameRank=h.filter(c=>c%13===tr);
+  if(sameRank.length>=2){
+    for(let i=0;i<sameRank.length;i++){
+      for(let j=i+1;j<sameRank.length;j++){
+        addNew([top,sameRank[i],sameRank[j]],'New Set');
+      }
+    }
+    if(sameRank.length>=3){
+      addNew([top,...sameRank.slice(0,3)],'New Set');
+    }
+  }
+  // Run options (every contiguous sub-run of length >= 3 containing top)
+  const byRank=new Map();
+  for(const c of h)if(((c/13)|0)===ts&&!byRank.has(c%13))byRank.set(c%13,c);
+  let minR=tr,maxR=tr;
+  while(minR>0&&byRank.has(minR-1))minR--;
+  while(maxR<12&&byRank.has(maxR+1))maxR++;
+  for(let lo=minR;lo<=tr;lo++){
+    for(let hi=tr;hi<=maxR;hi++){
+      if(hi-lo+1<3)continue;
+      const run=[];
+      for(let r=lo;r<=hi;r++)run.push(r===tr?top:byRank.get(r));
+      addNew(run,'New Run');
+    }
+  }
+  // Extend player's own exposed melds
+  (melds||[]).forEach((m,mi)=>{
+    if(!m.includes(top)&&meld([...m,top])){
+      opts.push({mode:'extend',meldIndex:mi,label:`Extend Meld #${mi+1}`,cards:sortC([...m,top]),prev:m});
+    }
+  });
+  return opts;
+}
+function tgCloseDiscardPicker(){tgDiscardPickOpen=false;render()}
+function tgChooseDiscardOption(i){
+  const g=G;if(!g||g.phase!=='playing'||g.paused||g.drawChallenge||g.turn!==g.you||g.drew)return tgCloseDiscardPicker();
+  const p=g.seats[g.you];
+  const opts=getDiscardMeldOptions(p?.hand||[],p?.melds||[],g.discard);
+  const opt=opts[i];
+  tgDiscardPickOpen=false;
+  if(!opt)return render();
+  picked.clear();
+  if(opt.mode==='extend')emit('draw',{fromDiscard:true,mode:'extend',meldIndex:opt.meldIndex});
+  else emit('draw',{fromDiscard:true,mode:'new',cards:opt.cards});
+}
 function tgDiscardClick(){
-  const g=G;if(!g||g.phase!=='playing'||g.drawChallenge||g.turn!==g.you)return;
+  const g=G;if(!g||g.phase!=='playing'||g.paused||g.drawChallenge||g.turn!==g.you)return;
   const p=g.seats[g.you];
   if(p?.burned)return notify('You are burned and eliminated for this round.');
   if(!g.drew){
     if(g.discard==null)return notify('No card in discard pile.');
-    if(!canTakeDiscard(p.hand||[],p.melds||[],g.discard))return notify('You can only take the discard if it completes or joins a meld.');
-    picked.clear();
-    emit('draw',true);
+    // Shortcut: if player already selected hand cards that form a valid meld with the top discard, take it directly
+    if(picked.size>=2){
+      const chosen=[...picked,g.discard];
+      if(chosen.every(c=>c===g.discard||(p.hand||[]).includes(c))&&meld(chosen)){
+        picked.clear();
+        tgDiscardPickOpen=false;
+        emit('draw',{fromDiscard:true,mode:'new',cards:chosen});
+        return;
+      }
+    }
+    const opts=getDiscardMeldOptions(p.hand||[],p.melds||[],g.discard);
+    if(!opts.length)return notify('You can only take the discard if it completes or joins a meld.');
+    if(opts.length===1){
+      picked.clear();
+      const opt=opts[0];
+      if(opt.mode==='extend')emit('draw',{fromDiscard:true,mode:'extend',meldIndex:opt.meldIndex});
+      else emit('draw',{fromDiscard:true,mode:'new',cards:opt.cards});
+      return;
+    }
+    tgDiscardPickOpen=true;
+    render();
     return;
   }
   if(picked.size)return tgDiscard();
@@ -3125,9 +3212,17 @@ function uiTongits(){
   }
   const hi=(dc!=null&&!paused&&!picked.size)?drawnMeldHints(hand,dc):new Set();
   const ranked=[...g.seats].map((s,i)=>({s,i})).sort((a,b)=>(b.s.wins||0)-(a.s.wins||0)||a.i-b.i);
+  const discardOpts=(actOk&&!g.drew&&g.discard!=null)?getDiscardMeldOptions(rawHand,p.melds||[],g.discard):[];
+  if(!discardOpts.length||discardOpts.length<2)tgDiscardPickOpen=false;
+  const discardPickerModal=tgDiscardPickOpen?`<div class="tg-standings-overlay" onclick="if(event.target===this)tgCloseDiscardPicker()"><div class="tg-dp-card" role="dialog" aria-modal="true" aria-label="Choose meld for discard card"><div class="tg-standings-head"><b>Take ${esc(face(g.discard))} — Choose Meld</b><button type="button" onclick="tgCloseDiscardPicker()">Cancel</button></div><p class="tg-dp-sub">Pick the exact meld and cards to expose. Any other matching cards stay in your hand.</p><div class="tg-dp-list">${discardOpts.map((opt,oi)=>{
+    const kept=(rawHand||[]).filter(c=>opt.mode==='new'&&!opt.cards.includes(c));
+    const near=(opt.mode==='new'?kept.filter(c=>((c/13)|0)===((g.discard/13)|0)||c%13===g.discard%13):[]);
+    const hint=opt.mode==='extend'?'Adds to your exposed meld':(near.length?`Keeps ${near.map(face).join(' ')}`:'Exposes this meld');
+    return `<button type="button" class="tg-dp-opt" onclick="tgChooseDiscardOption(${oi})"><span class="tg-dp-meta"><b>${esc(opt.label)}</b><small>${esc(hint)}</small></span><span class="tg-dp-cards">${opt.cards.map(show).join('')}</span></button>`;
+  }).join('')}</div></div></div>`:'';
   const standingsModal=tgStandingsOpen?`<div class="tg-standings-overlay" onclick="if(event.target===this)toggleTgStandings()"><div class="tg-standings-card"><div class="tg-standings-head"><b>🏆 Table Standings</b><button type="button" onclick="toggleTgStandings()">Close</button></div><div class="tg-standings-list">${ranked.map((r,idx)=>`<div class="tg-standings-row ${idx===0&&(r.s.wins||0)>0?'top':''}"><div class="tg-standings-left"><span class="tg-standings-rank">#${idx+1}</span>${avatar(clean(r.s.av))}<b>${esc(r.s.name)}</b>${r.i===g.you?'<span class="tg-you-tag">YOU</span>':''}</div><span class="tg-standings-wins">${r.s.wins||0} ${(r.s.wins||0)===1?'win':'wins'}</span></div>`).join('')}</div></div></div>`:'';
   const pausedBanner=paused?`<div class="tg-paused-banner">⏸ Paused by ${esc(g.pausedBy||'player')}<button type="button" onclick="emit('togglePause')">▶ Resume</button></div>`:'';
-  app.innerHTML=`${roomPill()}${standingsModal}<div class="side tongits"><div class="tg-felt-wrap">
+  app.innerHTML=`${roomPill()}${standingsModal}${discardPickerModal}<div class="side tongits"><div class="tg-felt-wrap">
     <div class="tg-top-plate">
       <div class="tg-top-plate-row">${timerBar}<span class="tg-top-msg">${esc(paused?'Game paused':mine?'Your turn':(g.msg||g.phase))}</span></div>
       ${pausedBanner}${myBanners}${challengeBox}
