@@ -2047,10 +2047,10 @@ const piece=(t,w)=>`<svg viewBox="0 0 45 45" aria-label="${w?'White':'Black'} ${
 
 /* ---------- lobby ---------- */
 const RULES_TABS=[
-  {id:'unonomercy',label:'UNO No Mercy',meta:'6–14 Players • 3 Decks (504 Cards)',cards:[
-    {h:'25-Card Knockout & Winning',p:'Players holding 25 or more cards at any moment are immediately eliminated and their cards are shuffled back into the draw pile. Empty your hand first or be the last player standing to win.'},
-    {h:'Special Power Cards & Stacking',p:'Match color, number, or symbol (or play a Wild). Incoming draw penalties (+2, +4, +6, +10, Wild Reverse +4) can be stacked with an equal or higher draw card—otherwise you take the whole stack. 7 Swaps hands with any chosen player, 0 Rotates all hands in play direction, Discard All dumps every card of that color, and Skip Everyone grants another turn.'},
-    {h:'Auto-Draw, Turn Timer & UNO Callout',p:'If you have no match, click the Draw Pile—you automatically draw until a playable card appears (or hit 25 KO). Turn limit is 15s / 30s / 45s; timing out adds +1 card (or stack + 1). With 1 card left, hit UNO! before someone clicks your pod (+2 penalty). Clicking a protected or 2+-card pod gives you a +1 penalty.'}
+  {id:'unonomercy',label:'UNO No Mercy',meta:'6–14 Players • 3× Official 168-Card Decks (504 Cards)',cards:[
+    {h:'Official Deck & 25-Card Knockout',p:'Uses 3× official 168-card decks (504 cards total): per color 2× 0–9, 3× Skip, 3× Reverse, 2× Skip Everyone, 3× Discard All, 3× Draw 2, 2× Draw 4; plus Wilds: 8× Wild Color Roulette, 8× Wild Reverse +4, 4× Wild +6, 4× Wild +10. Holding 25+ cards at any moment is an instant KO—your hand is set aside until the draw pile runs out and reshuffles. Empty your hand first or be the last player standing to win.'},
+    {h:'Special Cards, Stacking & 2P Bounce',p:'Match color, number, or symbol (or play a Wild). Draw penalties (+2, +4, Wild Reverse +4, +6, +10) stack with any equal or higher draw card regardless of color—otherwise you take the whole stack and lose your turn. Wild Color Roulette is NOT stackable: the next player chooses a color, draws until hitting a non-wild card of that color, keeps every revealed card, and loses their turn. With only 2 players left, Reverse acts as a Skip and Wild Reverse +4 bounces the +4 penalty back onto you (stackable!). 7 Swaps hands with any opponent, 0 Rotates all hands in play direction, Discard All dumps every card of that color underneath it, and Skip Everyone grants another turn.'},
+    {h:'Strict Draw Rule, Penalties & Controls',p:'Drawing is only allowed when you have NO playable card (or to accept a stack)—if you draw, keep drawing until a playable card appears and it plays immediately. When down to 1 card, hit UNO! before another player clicks your pod (+2). False UNO (2+ cards) and False Callout (clicking a safe pod) both give +2 penalty cards; timing out (15s/30s/45s) adds +1 (or stack + 1). All cards fan across screen with no scrolling—use ⇅ Sort or drag cards to reorder, toggle optional UNO Glow for a 1-card reminder, wait for every human player to ready up before starting, and late joiners spectate mid-round before joining next round.'}
   ]},
   {id:'tongits',label:'Tongits',meta:'Up to 3 Players • Bots Fill Empty Seats',cards:[
     {h:'Setup & Dealing',p:'A 52-card deck is dealt: the starting player receives 13 cards and discards first; other players receive 12 cards.'},
@@ -3834,34 +3834,35 @@ function uiUnoNoMercy(){
     </div></div>`;
   }else if(unoTutorialOpen){
     const refCards=[
-      {card:{color:'W',kind:'wild_roulette',value:'Roulette',drawValue:0},title:'Wild Color Roulette',desc:'Next player picks a color & draws until hitting that color (wilds do not count), then loses turn.'},
-      {card:{color:'W',kind:'wild_draw',value:'W+6',drawValue:6},title:'Wild Draw 6 (+6)',desc:'Next player draws 6 cards & skips turn. Pick any color.'},
-      {card:{color:'W',kind:'wild_draw',value:'W+10',drawValue:10},title:'Wild Draw 10 (+10)',desc:'Next player draws 10 cards & skips turn. Pick any color.'},
-      {card:{color:'W',kind:'wild_rev_draw',value:'WR+4',drawValue:4},title:'Wild Reverse Draw 4 (⇄ +4)',desc:'Flips direction & hits next player with +4. In 2P final, bounces back onto YOU (stackable!).'},
-      {card:{color:'B',kind:'skipall',value:'SkipAll',drawValue:0},title:'Skip Everyone',desc:'Skips every opponent; take another turn immediately.'},
-      {card:{color:'G',kind:'draw',value:'+4',drawValue:4},title:'Colored Draw 4 (+4)',desc:'Next player draws 4 cards & skips turn. Color match.'},
-      {card:{color:'Y',kind:'num',value:7,drawValue:0},title:'7 — Swap Hands',desc:'Trade your entire hand with any player you choose.'},
-      {card:{color:'B',kind:'draw',value:'+2',drawValue:2},title:'Colored Draw 2 (+2)',desc:'Next player draws 2 cards & skips turn. Stacks on +2.'},
-      {card:{color:'R',kind:'num',value:0,drawValue:0},title:'0 — Rotate Hands',desc:'All players pass their entire hand in play direction.'},
-      {card:{color:'R',kind:'discardall',value:'DiscardAll',drawValue:0},title:'Discard All',desc:'Drop every card of that matching color underneath it.'},
-      {card:{color:'B',kind:'skip',value:'Skip',drawValue:0},pair:{color:'Y',kind:'rev',value:'Reverse',drawValue:0},title:'Skip & Reverse',desc:'Skip blocks next seat; Reverse flips ➡ CW / ⬅ CCW (acts as Skip in 2P).'}
+      {card:{color:'W',kind:'wild_roulette',value:'Roulette',drawValue:0},title:'Wild Color Roulette (8×/deck)',desc:'Not stackable. Next player picks a color & draws until hitting a non-wild card of that color (keeps all), then loses turn.'},
+      {card:{color:'W',kind:'wild_rev_draw',value:'WR+4',drawValue:4},title:'Wild Reverse +4 (8×/deck)',desc:'Flips direction & hits next seat with +4. In 2P final, bounces back onto YOU unless you counter-stack!'},
+      {card:{color:'W',kind:'wild_draw',value:'W+6',drawValue:6},title:'Wild Draw 6 (4×/deck)',desc:'Pick any color. Next player draws 6 or stacks +6 / +10.'},
+      {card:{color:'W',kind:'wild_draw',value:'W+10',drawValue:10},title:'Wild Draw 10 (4×/deck)',desc:'Pick any color. Next player draws 10 or stacks another +10.'},
+      {card:{color:'G',kind:'draw',value:'+4',drawValue:4},title:'Colored Draw 4 (2×/color)',desc:'Match color or +4. Next player draws 4 or stacks +4 / +6 / +10.'},
+      {card:{color:'B',kind:'draw',value:'+2',drawValue:2},title:'Colored Draw 2 (3×/color)',desc:'Match color or +2. Stacks with +2 / +4 / WR+4 / +6 / +10.'},
+      {card:{color:'R',kind:'discardall',value:'DiscardAll',drawValue:0},title:'Discard All (3×/color)',desc:'Dump every other card in your hand matching that color underneath it.'},
+      {card:{color:'B',kind:'skipall',value:'SkipAll',drawValue:0},title:'Skip Everyone (2×/color)',desc:'Skips every other seat so you take another turn immediately.'},
+      {card:{color:'B',kind:'skip',value:'Skip',drawValue:0},title:'Skip (3×/color)',desc:'Blocks the next player in turn order so they lose their turn.'},
+      {card:{color:'Y',kind:'rev',value:'Reverse',drawValue:0},title:'Reverse (3×/color)',desc:'Flips play ➡ CW / ⬅ CCW. With 2 players left, acts as a Skip.'},
+      {card:{color:'Y',kind:'num',value:7,drawValue:0},title:'7 — Swap Hands (2×/color)',desc:'Must trade your entire hand with any active opponent you choose.'},
+      {card:{color:'R',kind:'num',value:0,drawValue:0},title:'0 — Pass All (2×/color)',desc:'Every active player passes their whole hand in play direction.'}
     ];
-    const refGridHTML=refCards.map(r=>`<div class="uno-ref-item">${r.pair?`<div class="uno-mini-pair" aria-hidden="true">${unoMiniCard(r.card,'sm')}${unoMiniCard(r.pair,'sm')}</div>`:unoMiniCard(r.card)}<div class="uno-ref-meta"><b>${esc(r.title)}</b><span>${esc(r.desc)}</span></div></div>`).join('');
+    const refGridHTML=refCards.map(r=>`<div class="uno-ref-item">${unoMiniCard(r.card)}<div class="uno-ref-meta"><b>${esc(r.title)}</b><span>${esc(r.desc)}</span></div></div>`).join('');
     modal=`<div class="uno-modal-bg" onclick="if(event.target===this&&${playing})unoToggleTutorial(false)"><div class="uno-modal wide">
       <div class="uno-tut-head">
         <h2 class="uno-tut-title">UNO NO MERCY</h2>
-        <div class="uno-tut-sub">Special Cards &amp; Turn Flow Guide</div>
-        <span class="uno-tut-pill">25-Card Knockout Limit • Stack Equal or Higher Draw Cards</span>
+        <div class="uno-tut-sub">Official Cards, Rules &amp; Table Controls</div>
+        <span class="uno-tut-pill">3× 168-Card Decks (504) • 25-Card KO • Stack Equal or Higher</span>
       </div>
       <div class="uno-flow-strip">
         <div class="uno-flow-step"><span class="uno-flow-num">1</span><b>Check Stack</b><span>+2/+4/+6/+10 active? Stack equal/higher or take all.</span></div>
-        <div class="uno-flow-step"><span class="uno-flow-num">2</span><b>Match &amp; Play</b><span>Lit cards are playable. Dimmed cards are blocked.</span></div>
-        <div class="uno-flow-step"><span class="uno-flow-num">3</span><b>Draw / UNO!</b><span>No match → click Draw Pile. 1 left → hit <b>UNO!</b></span></div>
-        <div class="uno-flow-step"><span class="uno-flow-num">4</span><b>25 = KO!</b><span>Hit 25+ cards anytime → instant elimination.</span></div>
+        <div class="uno-flow-step"><span class="uno-flow-num">2</span><b>Match &amp; Play</b><span>Lit cards are playable. Play a match if you have one.</span></div>
+        <div class="uno-flow-step"><span class="uno-flow-num">3</span><b>Draw / UNO!</b><span>Draw only if stuck. 1 card left → hit <b>UNO!</b></span></div>
+        <div class="uno-flow-step"><span class="uno-flow-num">4</span><b>25 = KO!</b><span>Hit 25+ cards → out (hand set aside until reshuffle).</span></div>
       </div>
       <div class="uno-why-grid">
         <div class="uno-why-box">
-          <h3>🚫 Why Can't I Discard a Card?</h3>
+          <h3>🚫 Why Can't I Play or Draw?</h3>
           <div class="uno-why-demo">
             <div class="uno-why-tag">${unoMiniCard({color:'G',kind:'draw',value:'+4',drawValue:4},'sm')}<i>TOP</i></div>
             <span class="uno-why-op">→</span>
@@ -3869,25 +3870,34 @@ function uiUnoNoMercy(){
             <div class="uno-why-tag">${unoMiniCard({color:'R',kind:'draw',value:'+2',drawValue:2},'sm dim')}<i class="no">✗ +2 NO</i></div>
           </div>
           <ul>
-            <li><b>Active Draw Stack:</b> Only an <b>equal or higher</b> draw card can be played—everything else dims.</li>
-            <li><b>Normal Turn:</b> Must match top <b>color</b>, <b>number/symbol</b>, or be a <b>Wild</b>.</li>
+            <li><b>Active Draw Stack:</b> Only an <b>equal or higher</b> draw card can stack (<b>Color Roulette</b> cannot stack).</li>
+            <li><b>Strict Draw Rule:</b> Draw Pile is locked whenever you already have a playable card in hand.</li>
           </ul>
         </div>
         <div class="uno-why-box">
-          <h3>📥 Why Were Cards Auto-Added?</h3>
+          <h3>📥 Penalties &amp; Auto-Draws</h3>
           <ul>
-            <li><b>Draw Pile:</b> Only clickable when you have <b>no playable card</b>. Keeps adding 1 card until you hit a match (plays immediately).</li>
-            <li><b>Color Roulette:</b> Pick a color, then draw until hitting a non-wild card of that color (and lose your turn).</li>
-            <li><b>Stack Penalty:</b> Not stacking a draw card adds the entire accumulated stack (<b>+2, +6, +10...</b>).</li>
-            <li><b>Time's Up (+1):</b> Your ${g.turnSeconds||30}s timer ran out without discarding.</li>
-            <li><b>False Callout / False UNO (+2):</b> Clicking a safe pod or hitting <b>UNO!</b> with 2+ cards.</li>
+            <li><b>Draw Pile:</b> No match → draws 1-by-1 until a playable card appears (plays right away).</li>
+            <li><b>Color Roulette:</b> Target picks color &amp; reveals until a non-wild match (wilds don't count).</li>
+            <li><b>Time's Up (+1):</b> ${g.turnSeconds||30}s timer expires (or <b>stack + 1</b> during stacks).</li>
+            <li><b>False UNO / False Callout (+2):</b> Pressing <b>UNO!</b> at 2+ cards or clicking a safe pod.</li>
+            <li><b>KO'd Cards:</b> Set aside out of play until the draw pile runs out and reshuffles.</li>
           </ul>
         </div>
       </div>
       <div class="uno-ref-grid">${refGridHTML}</div>
+      <div class="uno-rules-sec">
+        <h3>🎮 Hand Fan, Lobby &amp; Table Controls</h3>
+        <ul>
+          <li><b>No-Scroll Fan:</b> All cards fit across the screen automatically. Use <b>⇅ Sort</b> to group by color &amp; type, or drag cards left/right to arrange them manually.</li>
+          <li><b>Optional UNO Glow:</b> Toggle <b>Glow</b> (top bar or lobby) to softly pulse the <b>UNO!</b> button when you have 1 card left. Defaults to OFF for classic silent play.</li>
+          <li><b>All-Ready Lobby:</b> Every connected human must be <b>Ready</b> before the match can start. Empty seats fill with bots (75% auto-UNO rate).</li>
+          <li><b>Mid-Round Spectating:</b> If real players are already mid-round, newcomers watch live and automatically join/replace bots in the next round.</li>
+        </ul>
+      </div>
       <div class="uno-tut-warn">
         <span>⚠️</span>
-        <div><b>OFFICIAL NO MERCY RULES (3× 168-card decks = 504):</b> Stack equal or higher (+6 on +4 OK; +2 on +6 NO) • <b>Color Roulette</b> is not stackable • <b>25+ cards</b> = Instant KO (hand set aside until reshuffle) • <b>2P Wild Rev +4</b> bounces onto you unless stacked • Follow rail arrows: <b style="color:#00d2ff">➡</b> CW / <b style="color:#ff3b5c">⬅</b> CCW.</div>
+        <div><b>OPENING &amp; CORE SUMMARY:</b> Opening flips skip action/wild cards • Win by emptying your hand or being last standing • <b>2P Wild Reverse +4</b> bounces back onto you unless stacked • Follow rail arrows: <b style="color:#00d2ff">➡</b> CW / <b style="color:#ff3b5c">⬅</b> CCW.</div>
       </div>
       <div class="uno-modal-actions"><button class="uno-primary-btn" onclick="unoToggleTutorial(false)">${playing?'Back to Game':'Got It — Enter Lobby'}</button></div>
     </div></div>`;
