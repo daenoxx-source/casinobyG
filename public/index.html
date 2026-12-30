@@ -433,11 +433,11 @@ body:not(.lobby) main .c,.ghost .c{box-shadow:0 1px 0 #fff inset,0 2px 2px #0006
 .piles .spot{background:#0003;border:1px dashed #fff6;border-radius:9px;color:#fff;font-size:13px}
 /* Pusoy — Perspective mahogany & emerald casino table */
 body:not(.lobby) main>.side.pusoy{
-  --pcw:clamp(46px,min(4.4vw,7.9vh),68px);
+  --pcw:clamp(50px,min(4.8vw,8.5vh),74px);
   --pch:calc(var(--pcw)*1.4);
-  --cw:clamp(44px,min(5.2vw,8.6vh),72px);
+  --cw:clamp(64px,min(8.8vw,13.6vh),112px);
   position:relative;flex:1;min-height:0;overflow:hidden;
-  padding:8px 10px 6px;gap:4px;
+  padding:6px 10px 10px;gap:2px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   background:radial-gradient(ellipse at 50% 42%,#1f1546 0%,#0f0a27 56%,#070514 100%)!important;
   background-image:radial-gradient(ellipse at 50% 42%,#1f1546 0%,#0f0a27 56%,#070514 100%)!important;
@@ -508,14 +508,18 @@ body:not(.lobby) main>.side.pusoy{
 .py-round-box .timer-pill{font-size:12px;padding:2px 8px;pointer-events:auto}
 /* Seats */
 .py-seat{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:clamp(6px,1vw,14px)}
-.py-seat-top{grid-area:top;flex-direction:row;align-items:center;margin-top:-2px}
+.py-seat-top{grid-area:top;flex-direction:row;align-items:center;margin-top:8px}
 .py-seat-left{grid-area:left;flex-direction:row;align-items:center;justify-self:start;margin-left:clamp(-2px,0.5vw,8px)}
 .py-seat-right{grid-area:right;flex-direction:row-reverse;align-items:center;justify-self:end;margin-right:clamp(-2px,0.5vw,8px)}
 .py-seat-bot{
   grid-area:bot;width:100%;display:flex;align-items:flex-end;justify-content:center;
-  gap:clamp(8px,1.8vw,28px);padding-bottom:8px;position:relative;z-index:3;
+  gap:clamp(8px,1.8vw,28px);padding-bottom:10px;position:relative;z-index:3;
 }
-.py-seat-bot.editing{justify-content:center}
+.py-seat-bot.editing{justify-content:center;padding-bottom:2px}
+.py-seat-bot.editing .py-badge{width:72px}
+.py-seat-bot.editing .py-av-wrap{width:40px;height:40px}
+.py-seat-bot.editing .py-av-wrap .av{font-size:20px}
+.py-seat-bot.editing .py-plate{margin-top:-8px;padding:9px 4px 3px}
 /* Gold-rimmed circular avatar & dark score plate */
 .py-badge{
   position:relative;display:flex;flex-direction:column;align-items:center;
@@ -538,7 +542,12 @@ body:not(.lobby) main>.side.pusoy{
 .py-av-wrap .av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 .py-badge.is-win .py-av-wrap{
   border-color:#fde047;
-  box-shadow:0 0 0 3px rgba(250,204,21,.55),0 0 22px rgba(250,204,21,.75),0 6px 16px rgba(0,0,0,.7);
+  animation:pyWinGlow 1.6s ease-in-out infinite;
+}
+.py-badge.is-foul .py-av-wrap{
+  border-color:#ef4444;
+  box-shadow:0 0 0 3px rgba(239,68,68,.55),0 0 18px rgba(239,68,68,.65),0 6px 16px rgba(0,0,0,.7);
+  animation:pyFoulShake .45s ease-out;
 }
 .py-host-dot{
   position:absolute;right:-6px;bottom:0;width:20px;height:20px;border-radius:50%;
@@ -546,13 +555,60 @@ body:not(.lobby) main>.side.pusoy{
   display:flex;align-items:center;justify-content:center;z-index:4;
 }
 .py-win-ribbon{
-  position:absolute;top:-11px;left:50%;transform:translateX(-50%);
-  padding:1px 9px;border-radius:6px;
+  position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+  padding:1px 7px;border-radius:5px;
   background:linear-gradient(180deg,#fef08a 0%,#eab308 55%,#a16207 100%);
   border:1px solid #fffbeb;
-  color:#1f1300;font:900 11px/1.25 Nunito,sans-serif;letter-spacing:.06em;
-  box-shadow:0 3px 10px rgba(0,0,0,.65),0 0 12px rgba(250,204,21,.65);
+  color:#1f1300;font:900 9.5px/1.2 Nunito,sans-serif;letter-spacing:.06em;
+  box-shadow:0 2px 8px rgba(0,0,0,.6),0 0 10px rgba(250,204,21,.75);
   z-index:5;white-space:nowrap;
+  animation:pyBannerPop .45s cubic-bezier(.18,1.4,.35,1) both;
+}
+.py-status-pill{
+  position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+  padding:1px 6px;border-radius:5px;
+  font:900 9px/1.15 Nunito,sans-serif;letter-spacing:.03em;
+  white-space:nowrap;z-index:5;color:#fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.32);
+  animation:pyBannerPop .32s cubic-bezier(.2,1.35,.35,1) both;
+}
+.py-status-pill.done{
+  background:linear-gradient(180deg,#4ade80,#16a34a);
+  border:1px solid #bbf7d0;
+  text-shadow:0 1px 2px rgba(0,0,0,.45);
+}
+.py-status-pill.sorting{
+  background:linear-gradient(180deg,#fb7185,#dc2626);
+  border:1px solid #fecdd3;
+  animation:pySortingPulse 1.5s ease-in-out infinite;
+}
+.py-status-pill.waiting{
+  background:linear-gradient(180deg,#64748b,#334155);
+  border:1px solid #cbd5e1;
+}
+.py-status-pill.foul{
+  background:linear-gradient(180deg,#ef4444,#7f1d1d);
+  border:1px solid #fca5a5;
+  animation:pyFoulShake .45s ease-out;
+}
+.py-timer-pills{
+  display:flex;align-items:center;gap:2px;pointer-events:auto;
+  padding:2px 4px;border-radius:999px;
+  background:rgba(16,13,30,.88);border:1px solid rgba(232,192,102,.48);
+  box-shadow:0 4px 12px rgba(0,0,0,.45);
+}
+.py-timer-pills button{
+  margin:0;padding:1.5px 6px;border-radius:999px;border:0;
+  background:transparent;color:#cbd5e1;font:800 10px/1.2 Nunito,sans-serif;
+  cursor:pointer;min-width:0;
+}
+.py-timer-pills button.on{
+  background:linear-gradient(180deg,#fde047,#d97706);color:#1f1300;
+}
+.py-timer-pills button:disabled{opacity:.65;cursor:default}
+.py-timer-lock{
+  font:700 10px/1.15 Nunito,sans-serif;color:#fde68a;padding:1px 6px;
+  border-radius:999px;background:rgba(16,13,30,.82);border:1px solid rgba(232,192,102,.4);
 }
 .py-plate{
   margin-top:-10px;padding:11px 6px 4px;width:100%;box-sizing:border-box;
@@ -569,47 +625,150 @@ body:not(.lobby) main>.side.pusoy{
   font-size:clamp(10px,0.85vw,11px);font-weight:800;color:#fde047;
   font-variant-numeric:tabular-nums;
 }
-.py-state{
-  display:block;margin-top:1px;font-size:10px;font-weight:700;color:#94a3b8;
-  letter-spacing:.02em;
-}
-.py-state.ready{color:#6ee7b7}
 .py-delta{
   margin-top:3px;font-size:clamp(12px,1.08vw,15px);font-weight:900;
   font-variant-numeric:tabular-nums;text-shadow:0 2px 6px rgba(0,0,0,.95);
   line-height:1.1;white-space:nowrap;
+  animation:pyDeltaPop .55s cubic-bezier(.18,1.4,.35,1) both;
 }
-.py-delta.up{color:#fde047}
+.py-delta.up{color:#86efac}
 .py-delta.down{color:#ff5a5f}
 .py-delta.flat{color:#cbd5e1}
 /* Signature overlapping 3-5-5 card pyramid */
-.py-pyr-wrap{position:relative;display:flex;flex-direction:column;align-items:center}
+.py-pyr-wrap{position:relative;display:flex;align-items:center;justify-content:center;gap:6px}
+.py-pyr-wrap.leg-left{flex-direction:row-reverse}
+.py-pyr-col{position:relative;display:flex;flex-direction:column;align-items:center}
 .py-pyr{display:flex;flex-direction:column;align-items:center;gap:0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.52))}
 .py-row{display:flex;justify-content:center;align-items:flex-start;flex-wrap:nowrap;position:relative}
 .py-row.r0{z-index:1}
-.py-row.r1{z-index:2;margin-top:calc(var(--pch)*-0.54)}
-.py-row.r2{z-index:3;margin-top:calc(var(--pch)*-0.54)}
+.py-row.r1{z-index:2;margin-top:calc(var(--pch)*-0.56)}
+.py-row.r2{z-index:3;margin-top:calc(var(--pch)*-0.56)}
 .pusoy .py-row .c,.pusoy .py-row .back{
   width:var(--pcw)!important;height:var(--pch)!important;margin:0!important;padding:0!important;
-  flex:none;border-radius:5px!important;box-sizing:border-box;
+  flex:none;border-radius:6px!important;box-sizing:border-box;
 }
 .pusoy .py-row .c{
   background:#fff!important;border:1px solid #cbd5e1!important;
-  box-shadow:0 1px 3px rgba(0,0,0,.28)!important;
+  box-shadow:-2px 1px 5px rgba(0,0,0,.28)!important;
 }
 .pusoy .py-row .back{
   border:1px solid rgba(255,233,168,.55)!important;
-  box-shadow:0 1px 3px rgba(0,0,0,.45)!important;
+  box-shadow:-2px 1px 4px rgba(0,0,0,.42)!important;
 }
-.pusoy .py-row .c+.c,.pusoy .py-row .back+.back{margin-left:calc(var(--pcw)*-0.06)!important}
-.py-seat-bot .py-pyr{--pcw:clamp(50px,min(4.9vw,8.6vh),74px);--pch:calc(var(--pcw)*1.4)}
+.pusoy .py-row .c+.c{margin-left:calc(var(--pcw)*-0.24)!important}
+.pusoy .py-row .back+.back{margin-left:calc(var(--pcw)*-0.28)!important}
+.py-seat-bot .py-pyr{--pcw:clamp(54px,min(5.4vw,9.4vh),82px);--pch:calc(var(--pcw)*1.4)}
+.py-pyr.is-back{--pcw:clamp(28px,min(2.7vw,4.7vh),40px);--pch:calc(var(--pcw)*1.4)}
+.py-pyr-wrap.is-special .py-pyr-col::before{
+  content:"";position:absolute;inset:-6px -10px;border-radius:14px;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse at center,rgba(253,224,71,.38) 0%,rgba(245,158,11,.14) 55%,transparent 78%);
+  animation:pySpAura 1.8s ease-in-out infinite;
+}
+.py-pyr-wrap.is-special .py-pyr{position:relative;z-index:2;filter:drop-shadow(0 0 12px rgba(250,204,21,.55)) drop-shadow(0 8px 14px rgba(0,0,0,.52))}
+.py-pyr.reveal .py-row{animation:pyRowReveal .42s cubic-bezier(.18,1.2,.35,1) both}
+.py-pyr.reveal .py-row.r0{animation-delay:.06s}
+.py-pyr.reveal .py-row.r1{animation-delay:.22s}
+.py-pyr.reveal .py-row.r2{animation-delay:.38s}
+.py-row-legend{
+  display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;
+  gap:3px;align-self:stretch;padding:4px 0;z-index:7;
+}
+.py-pyr-wrap.leg-left .py-row-legend{align-items:flex-end}
+.py-row-tag{
+  display:inline-flex;align-items:center;
+  padding:1.5px 5px;border-radius:4px;
+  font:900 7.5px/1.15 Nunito,sans-serif;letter-spacing:.035em;text-transform:uppercase;
+  white-space:nowrap;pointer-events:none;color:#fff;
+  box-shadow:0 2px 5px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.3);
+}
+.py-row-legend.reveal .py-row-tag{animation:pyBannerPop .35s cubic-bezier(.18,1.35,.35,1) both}
+.py-row-legend.reveal .py-row-tag.rl0{animation-delay:.14s}
+.py-row-legend.reveal .py-row-tag.rl1{animation-delay:.3s}
+.py-row-legend.reveal .py-row-tag.rl2{animation-delay:.46s}
+.py-row-tag.t-high{background:rgba(30,41,59,.88);border:1px solid rgba(148,163,184,.55);color:#e2e8f0}
+.py-row-tag.t-pair{background:linear-gradient(180deg,#3b82f6,#1d4ed8);border:1px solid #93c5fd}
+.py-row-tag.t-twopair{background:linear-gradient(180deg,#6366f1,#4338ca);border:1px solid #c7d2fe}
+.py-row-tag.t-trips{background:linear-gradient(180deg,#f59e0b,#b45309);border:1px solid #fde68a}
+.py-row-tag.t-straight{background:linear-gradient(180deg,#06b6d4,#0e7490);border:1px solid #a5f3fc}
+.py-row-tag.t-flush{background:linear-gradient(180deg,#10b981,#047857);border:1px solid #a7f3d0}
+.py-row-tag.t-full{background:linear-gradient(180deg,#a855f7,#6b21a8);border:1px solid #e9d5ff}
+.py-row-tag.t-quads{background:linear-gradient(180deg,#ec4899,#9d174d);border:1px solid #fbcfe8;box-shadow:0 0 10px rgba(236,72,153,.65)}
+.py-row-tag.t-sf{background:linear-gradient(90deg,#f59e0b,#ec4899,#8b5cf6);border:1px solid #fef08a;box-shadow:0 0 12px rgba(250,204,21,.75)}
+.py-row-tag.t-royal{background:linear-gradient(90deg,#fde047,#f59e0b,#fef08a);color:#291400;border:1px solid #fffbeb;box-shadow:0 0 14px rgba(250,204,21,.9)}
 .py-special-tag{
-  position:absolute;bottom:4px;left:50%;transform:translateX(-50%);z-index:6;
-  font:900 clamp(11px,1.15vw,16px)/1 'Playfair Display',Georgia,serif;
+  position:absolute;bottom:1px;left:50%;transform:translateX(-50%);z-index:8;
+  display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none;
+  animation:pySpecialPop .55s cubic-bezier(.16,1.45,.32,1) both,pyShimmer 2.2s ease-in-out infinite .55s;
+}
+.py-special-tag b{
+  font:900 clamp(10px,1.05vw,15px)/1 'Playfair Display',Georgia,serif;
   letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;
-  color:#fde047;
-  text-shadow:0 2px 0 #451a03,0 0 10px rgba(0,0,0,.95),0 0 14px rgba(250,204,21,.5);
+  background:linear-gradient(180deg,#fffbeb 0%,#fde047 38%,#f59e0b 75%,#b45309 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 #3f1800) drop-shadow(0 0 6px rgba(0,0,0,.95)) drop-shadow(0 0 10px rgba(250,204,21,.75));
+}
+.py-special-tag em{
+  font:900 7.5px/1 Nunito,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;
+  padding:1px 5px;border-radius:999px;
+  background:linear-gradient(90deg,#fde047,#f59e0b);color:#241100;
+  border:1px solid #fffbeb;box-shadow:0 2px 6px rgba(0,0,0,.6);
+}
+.py-special-tag.is-foul b{
+  background:linear-gradient(180deg,#fee2e2 0%,#f87171 50%,#991b1b 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 #2a0606) drop-shadow(0 0 6px rgba(0,0,0,.95)) drop-shadow(0 0 8px rgba(239,68,68,.75));
+}
+.py-special-tag.is-foul{animation:pyFoulShake .48s ease-out both}
+.py-center-delta{
+  padding:3px 14px;border-radius:8px;
+  background:linear-gradient(180deg,#2e1318,#1a0a0d);
+  border:1.5px solid #d4af37;
+  box-shadow:0 4px 14px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,232,163,.35);
+  font:900 clamp(16px,1.7vw,22px)/1 Nunito,sans-serif;font-variant-numeric:tabular-nums;
+  animation:pyDeltaPop .55s cubic-bezier(.16,1.45,.32,1) both;
+}
+.py-center-delta.up{color:#4ade80;text-shadow:0 0 12px rgba(74,222,128,.65),0 1px 3px #000}
+.py-center-delta.down{color:#ff5a5f;text-shadow:0 0 12px rgba(255,90,95,.65),0 1px 3px #000}
+.py-center-delta.flat{color:#e2e8f0;text-shadow:0 1px 3px #000}
+.py-edit-head{display:flex;align-items:center;justify-content:center;gap:5px;width:100%}
+.py-edit-head .py-row-tag{position:static;animation:none}
+.py-edit-banner{
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  padding:2px 10px;border-radius:999px;font:900 10px/1.2 Nunito,sans-serif;
+  letter-spacing:.05em;text-transform:uppercase;
+  animation:pyBannerPop .35s cubic-bezier(.18,1.35,.35,1) both;
+}
+.py-edit-banner.special{
+  background:linear-gradient(180deg,#fde047,#d97706);color:#241100;
+  border:1px solid #fffbeb;box-shadow:0 0 14px rgba(250,204,21,.65),0 3px 8px rgba(0,0,0,.45);
+}
+.py-edit-banner.foul{
+  background:linear-gradient(180deg,#dc2626,#7f1d1d);color:#fee2e2;
+  border:1px solid #fca5a5;box-shadow:0 0 12px rgba(239,68,68,.65),0 3px 8px rgba(0,0,0,.45);
+  animation:pyFoulShake .42s ease-out;
+}
+.py-foul-toast{
+  position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:95;
+  padding:8px 18px;border-radius:10px;
+  background:linear-gradient(180deg,#b91c1c,#7f1d1d);
+  border:2px solid #fca5a5;color:#fff;
+  font:900 14px/1.2 Nunito,sans-serif;letter-spacing:.05em;text-transform:uppercase;
+  box-shadow:0 10px 28px rgba(0,0,0,.75),0 0 22px rgba(239,68,68,.75);
   pointer-events:none;
+  animation:pyFoulShake .45s ease-out,pyFadeOut 1.8s ease forwards;
+}
+@keyframes pySpAura{0%,100%{opacity:.65;transform:scale(.96)}50%{opacity:1;transform:scale(1.06)}}
+@keyframes pyRowReveal{from{opacity:0;transform:translateY(-14px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes pyBannerPop{from{opacity:0;transform:scale(.68) translateY(4px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes pySpecialPop{0%{opacity:0;transform:translateX(-50%) scale(.5) translateY(10px)}70%{opacity:1;transform:translateX(-50%) scale(1.12) translateY(-2px)}100%{opacity:1;transform:translateX(-50%) scale(1) translateY(0)}}
+@keyframes pyShimmer{0%,100%{filter:drop-shadow(0 0 6px rgba(250,204,21,.55))}50%{filter:drop-shadow(0 0 18px rgba(254,240,138,.98))}}
+@keyframes pyDeltaPop{0%{opacity:0;transform:scale(.5) translateY(8px)}65%{opacity:1;transform:scale(1.14) translateY(-2px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes pyWinGlow{0%,100%{box-shadow:0 0 0 3px rgba(250,204,21,.55),0 0 20px rgba(250,204,21,.7),0 6px 16px rgba(0,0,0,.7)}50%{box-shadow:0 0 0 5px rgba(254,240,138,.78),0 0 34px rgba(250,204,21,.95),0 6px 16px rgba(0,0,0,.7)}}
+@keyframes pySortingPulse{0%,100%{opacity:1;box-shadow:0 3px 8px rgba(0,0,0,.55),0 0 6px rgba(239,68,68,.45)}50%{opacity:.88;box-shadow:0 3px 8px rgba(0,0,0,.55),0 0 14px rgba(251,113,133,.85)}}
+@keyframes pyFoulShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-6px)}36%{transform:translateX(6px)}54%{transform:translateX(-4px)}72%{transform:translateX(4px)}}
+@keyframes pyFadeOut{0%,72%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  .py-badge.is-win .py-av-wrap,.py-badge.is-foul .py-av-wrap,.py-win-ribbon,.py-status-pill,.py-delta,.py-pyr.reveal .py-row,.py-row-tag,.py-special-tag,.py-pyr-wrap.is-special .py-pyr-col::before,.py-center-delta,.py-edit-banner,.py-foul-toast{animation:none!important}
 }
 /* Bottom-right Total box (matches reference) */
 .py-total-box{
@@ -628,64 +787,84 @@ body:not(.lobby) main>.side.pusoy{
   width:100%;max-width:440px;padding:4px 8px;box-sizing:border-box;
 }
 .py-edit-board{
-  display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;
-  padding:8px 10px;border-radius:14px;
+  display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;max-width:400px;
+  padding:6px 8px;border-radius:14px;
   background:rgba(5,32,24,.56);border:1.5px solid rgba(232,192,102,.52);
   box-shadow:0 10px 24px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.08);
 }
 .py-edit-board .area{
-  width:100%;box-sizing:border-box;margin:0;padding:3px 8px;
-  min-height:calc(var(--pcw)*1.02 + 16px);
+  width:100%;min-width:0;box-sizing:border-box;margin:0;padding:3px 6px;
+  min-height:calc(var(--pcw)*1.08 + 14px);
   border:1.5px dashed rgba(232,192,102,.55);border-radius:10px;
   background:rgba(0,0,0,.28);cursor:pointer;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
 }
 .py-edit-board .area:hover{background:rgba(232,192,102,.16)}
 .py-edit-board .area small{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#fde68a}
-.py-edit-board .row{display:flex;justify-content:center;flex-wrap:nowrap;gap:2px}
+.py-edit-board .row{display:flex;justify-content:center;flex-wrap:nowrap;gap:0}
 .py-edit-board .area .c{
-  width:calc(var(--pcw)*.78)!important;height:calc(var(--pcw)*1.09)!important;
-  margin:0!important;border-radius:5px!important;cursor:pointer;background:#fff!important;
+  width:calc(var(--pcw)*.82)!important;height:calc(var(--pcw)*1.15)!important;
+  margin:0!important;border-radius:6px!important;cursor:pointer;background:#fff!important;
+  box-shadow:-2px 1px 5px rgba(0,0,0,.3)!important;
 }
-.py-edit-board .area .c.on{transform:translateY(-6px);box-shadow:0 0 0 2.5px #fde047,0 6px 12px #000a!important}
+.py-edit-board .area .c+.c{margin-left:calc(var(--pcw)*-0.18)!important}
+.py-edit-board .area .c.on{transform:translateY(-6px);box-shadow:0 0 0 2.5px #fde047,0 6px 12px #000a!important;z-index:4}
 .py-result-box{
-  width:100%;max-width:340px;padding:6px 10px;border-radius:12px;
-  background:rgba(10,14,22,.76);border:1px solid rgba(232,192,102,.45);
-  box-shadow:0 8px 20px rgba(0,0,0,.45);backdrop-filter:blur(6px);
+  width:100%;max-width:300px;padding:4px 8px;border-radius:10px;
+  background:rgba(10,14,22,.78);border:1px solid rgba(232,192,102,.45);
+  box-shadow:0 6px 16px rgba(0,0,0,.45);backdrop-filter:blur(6px);
 }
-.py-result-box table{width:100%;border-collapse:collapse;font-size:12px;font-variant-numeric:tabular-nums}
-.py-result-box th{color:#fde68a;font-size:10px;text-transform:uppercase;letter-spacing:.07em;padding:2px 4px;border-bottom:1px solid rgba(255,255,255,.12)}
-.py-result-box td{padding:3px 4px;text-align:center;color:#f1f5f9;font-weight:700}
-.py-result-box td:first-child{text-align:left;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.py-result-box table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+.py-result-box th{color:#fde68a;font-size:9px;text-transform:uppercase;letter-spacing:.06em;padding:2px 3px;border-bottom:1px solid rgba(255,255,255,.12)}
+.py-result-box td{padding:2px 3px;text-align:center;color:#f1f5f9;font-weight:700}
+.py-result-box td:first-child{text-align:left;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .py-result-box tr.win td{background:rgba(250,204,21,.16);color:#fef08a}
 .py-result-box .up{color:#86efac}
 .py-result-box .down{color:#fda4af}
-.py-mid-cta{margin-top:4px;display:flex;gap:8px;justify-content:center}
+.py-mid-cta{margin-top:3px;display:flex;gap:8px;justify-content:center}
 .py-mid-cta button{
-  font-size:13px;font-weight:800;padding:8px 22px;border-radius:999px;
+  font-size:11.5px;font-weight:800;padding:5px 16px;border-radius:999px;
   background:linear-gradient(180deg,#fde047,#ca8a04);color:#1c1200;
-  border:1.5px solid #fef9c3;box-shadow:0 6px 16px rgba(0,0,0,.5);cursor:pointer;
+  border:1.5px solid #fef9c3;box-shadow:0 5px 14px rgba(0,0,0,.5);cursor:pointer;
 }
 /* Bottom editing dock */
 .pusoy .dock{
-  flex:none;width:100%;max-width:980px;gap:2px;margin:0;padding:0;position:relative;z-index:5;
+  flex:none;width:100%;max-width:min(820px,96vw);gap:3px;margin:0;padding:0;position:relative;z-index:5;
 }
 .pusoy .dock .bar{
-  background:rgba(12,10,24,.72);border-radius:999px;padding:3px 8px;
+  background:rgba(12,10,24,.72);border-radius:999px;padding:2px 6px;gap:3px;
   width:auto;max-width:96vw;border:1px solid rgba(232,192,102,.32);
 }
-.pusoy .dock .bar button{font-size:12px;padding:5px 11px;min-width:0}
-.pusoy .hand-row{height:calc(var(--cw)*1.4 + 10px);padding:8px 4px 0}
+.pusoy .dock .bar button{
+  font-size:10.5px;font-weight:700;padding:3px 8px;min-width:0;line-height:1.25;border-radius:999px;
+}
+.pusoy .dock .bar button.py-ready-btn{
+  background:linear-gradient(180deg,#fde047,#ca8a04)!important;
+  color:#1c1200!important;border:1px solid #fef9c3!important;font-weight:800;
+}
+.pusoy .hand-row{
+  width:100%;max-width:min(760px,94vw);
+  height:calc(var(--cw)*1.4 + 10px);padding:10px 8px 0;overflow:visible;
+}
+.pusoy .hand-row>.h{flex:0 1 calc(var(--cw) + 2px);min-width:0;position:relative}
+.pusoy .hand-row>.h .c{box-shadow:-3px 1px 8px rgba(0,0,0,.38),0 1px 0 #fff inset!important}
+.pusoy .hand-row>.h:last-child{flex-shrink:0}
 @media(max-height:700px){
-  body:not(.lobby) main>.side.pusoy{--pcw:clamp(36px,min(3.8vw,6.9vh),50px);--cw:clamp(38px,min(4.4vw,7.6vh),56px);padding:4px 8px 4px}
-  .py-seat-bot .py-pyr{--pcw:clamp(40px,min(4.2vw,7.5vh),54px)}
+  body:not(.lobby) main>.side.pusoy{--pcw:clamp(38px,min(4.1vw,7.4vh),54px);--cw:clamp(54px,min(7.4vw,12.2vh),84px);padding:3px 8px 2px}
+  .py-seat-bot .py-pyr{--pcw:clamp(42px,min(4.5vw,8vh),58px)}
+  .py-pyr.is-back{--pcw:clamp(24px,min(2.4vw,4.2vh),32px)}
   .py-badge{width:76px}
   .py-av-wrap{width:44px;height:44px}
+  .py-seat-bot.editing .py-badge{width:64px}
+  .py-seat-bot.editing .py-av-wrap{width:34px;height:34px}
   .py-table-bg{inset:24px clamp(14px,3.8vw,56px) 22px}
 }
 @media(max-width:720px){
-  body:not(.lobby) main>.side.pusoy{--pcw:clamp(26px,5.8vw,38px);--cw:clamp(30px,8vw,44px);padding:6px 4px}
-  .py-seat-bot .py-pyr{--pcw:clamp(30px,6.4vw,44px)}
+  body:not(.lobby) main>.side.pusoy{--pcw:clamp(28px,6.2vw,42px);--cw:clamp(46px,11.8vw,68px);padding:6px 4px}
+  .py-seat-bot .py-pyr{--pcw:clamp(32px,6.8vw,46px)}
+  .py-pyr.is-back{--pcw:clamp(20px,4.4vw,28px)}
+  .pusoy .hand-row{max-width:96vw;padding:12px 4px 0}
+  .pusoy .dock .bar button{font-size:10px;padding:3px 7px}
   .py-table-bg{inset:30px 10px 30px;border-radius:26px;padding:8px}
   .py-table-felt{border-radius:20px}
   .py-seat-left,.py-seat-right{flex-direction:column;gap:4px}
@@ -695,6 +874,9 @@ body:not(.lobby) main>.side.pusoy{
   .py-av-wrap{width:38px;height:38px}
   .py-total-box{display:none}
   .py-round-box{top:4px;right:4px}
+  .py-pyr-wrap{flex-direction:column!important;gap:3px}
+  .py-row-legend{flex-direction:row!important;flex-wrap:wrap;justify-content:center;padding:0;gap:2px}
+  .py-row-tag{font-size:7.5px;padding:1px 4px}
   .py-round-card{font-size:10px;padding:3px 6px}
 }
 /* poker history and slider */
@@ -1626,12 +1808,14 @@ const TABLES={Emerald:['#17694a','#06241a','#228b60'],Burgundy:['#6d1430','#2404
 const BACKS={Burgundy:['#7d1128','#a8233d'],Blue:['#16356b','#2a579f'],Black:['#111','#333'],Gold:['#8a6a1f','#c49a45'],Emerald:['#0b5d3b','#148a58'],Violet:['#3d1a6e','#6a3bb5'],Sunset:['#a33d0c','#e0691f'],Rose:['#8a1f4d','#c44a7d']};
 const FACES={Ivory:'#fbf6e9',White:'#fff',Parchment:'#efdcae',Blush:'#fbe4e8'};
 const TONGITS_TIMERS=[15,30,60];
-let me={name:'',av:'🐯',tag:'Casual / Recreational',table:'Emerald',back:'Burgundy',face:'Ivory',faceStyle:'Classic',turnTimer:30,tongitsTimer:30,...store('me',{})};
+const PUSOY_TIMERS=[5,8,10];
+let me={name:'',av:'🐯',tag:'Casual / Recreational',table:'Emerald',back:'Burgundy',face:'Ivory',faceStyle:'Classic',turnTimer:30,tongitsTimer:30,pusoyTimer:5,...store('me',{})};
 if(!TABLES[me.table])me.table='Emerald';
 if(!PLAY_TAGS.includes(me.tag))me.tag=PLAY_TAGS[0];
 if(!FACE_STYLES.some(f=>f.id===me.faceStyle))me.faceStyle='Classic';
 if(!TURN_TIMERS.includes(+me.turnTimer))me.turnTimer=30;
 if(!TONGITS_TIMERS.includes(+me.tongitsTimer))me.tongitsTimer=30;
+if(!PUSOY_TIMERS.includes(+me.pusoyTimer))me.pusoyTimer=5;
 me.av=clean(me.av);
 function theme(){
   const set=(k,v)=>document.documentElement.style.setProperty(k,v);
@@ -1642,6 +1826,7 @@ function theme(){
 }
 function setFelt(name){if(!TABLES[name])return;me.table=name;keep('me',me);theme();if(document.body.className==='lobby')home();else render()}
 function setTongitsTimerPref(sec){const n=+sec;if(!TONGITS_TIMERS.includes(n))return;me.tongitsTimer=n;keep('me',me);if(game==='tongits'&&G&&G.phase!=='playing')emit('setTimer',n);if(document.body.className==='lobby')home();else render()}
+function setPusoyTimerPref(mins){const n=+mins;if(!PUSOY_TIMERS.includes(n))return;me.pusoyTimer=n;keep('me',me);if(game==='pusoy'&&G&&G.phase!=='arranging')emit('setTimer',n);if(document.body.className==='lobby')home();else render()}
 /* ---------- 7-Stage Elo Progression & Bank ---------- */
 const STAGES=[
   {id:'beginner',name:'Beginner / Novice',desc:'Learning piece movement and basic rules; frequent blunders.',chessLabel:'400–1000',checkersLabel:'800–1200',chessTarget:750,checkersTarget:1000},
@@ -1836,10 +2021,10 @@ const RULES_TABS=[
     {h:'Turn Flow & Melds',p:'Draw 1 card from the stock or take the top discard, lay down valid melds (3+ cards of the same rank or 3+ consecutive cards of the same suit), then discard 1 card to end your turn.'},
     {h:'Winning & Round Timer',p:'Empty your hand completely to win with Tongits! When the stock runs out, the player with the lowest deadwood point total wins. Choose a 15s, 30s, or 60s turn timer before starting (locked mid-round); timing out auto-draws and discards.'}
   ]},
-  {id:'pusoy',label:'Pusoy',meta:'Chinese Poker • 13 Cards',cards:[
-    {h:'Three-Row Arrangement',p:'Each player arranges 13 cards into 3 hands: Front (3 cards), Middle (5 cards), and Back (5 cards). The host taps Start when ready; bots fill empty seats.'},
-    {h:'Strict Ordering & Fouled Hands',p:'Your Back hand must beat or tie your Middle hand, and your Middle hand must beat or tie your Front hand. Fouled normal hands lose all 3 rows (−3) against non-fouled normal hands and tie other fouled hands.'},
-    {h:'Special Hands & Scoring',p:'A 13-card Straight (Dragon, priority 2) beats Three Straights (priority 1), and both beat normal hands for ±3 per opponent. Only the highest positive round scorer(s) earn +1 Win.'}
+  {id:'pusoy',label:'Pusoy',meta:'Chinese Poker • 13 Cards (5-5-3)',cards:[
+    {h:'Rankings & Ace Rule',p:'Ace is always highest (13), K=12 down to 2=1. Ace acts low (1) only inside A-2-3-4-5 (5-card straight) or Front special A-2-3 — no wraparounds. Back & Middle rank Royal Flush → Straight Flush → Four of a Kind → Full House → Flush → Straight → Three of a Kind → Two Pair → One Pair → High Card. Ordinary Front hands rank only Three of a Kind, One Pair, and High Card.'},
+    {h:'Arrangement & Fouling',p:'Split all 13 cards exactly into Back (5), Middle (5), and Front (3) with Back ≥ Middle ≥ Front. Violating this order is a Foul (automatic round loss of −3 per non-fouled opponent). Suit tie-break (Spades > Hearts > Clubs > Diamonds) is optional and off by default.'},
+    {h:'Special Hands (Priority 6 → 1)',p:'Bypass normal foul checks and win ±3 per opponent: 6. Dragon (A–K complete straight), 5. Three Straight Flushes, 4. Three Straights, 3. Three Flushes, 2. Six Pairs (6 distinct pairs + 1 unmatched), 1. No Face Cards (no J/Q/K; Ace allowed). Same-category specials tie-break by Back, Middle, then Front (or 6 pairs high-to-low + kicker; Dragon ties).'}
   ]},
   {id:'poker',label:"Texas Hold'em",meta:'Starting Chips 1,000 • Blinds 5 / 10',cards:[
     {h:'Blinds & Streets',p:'Every player is dealt 2 private hole cards. Five shared community cards are revealed across Flop (3), Turn (1), and River (1). Bots fill empty seats.'},
@@ -2250,11 +2435,11 @@ function connect(g,code,create,missing){
   app.innerHTML=`<div class="loading-screen"><div class="spin"></div><p>Opening ${esc(TITLE[g])}…</p><p>Room ${esc(code)}</p></div>`;
   const s=sock=io(g==='bj'?'/':'/'+g,{forceNew:true,transports:['polling','websocket'],timeout:10000});
   const alive=()=>s===sock&&myNav===navToken;
-  s.on('connect',()=>{if(alive())s.emit('join',{token,av:me.av,name:me.name,code,level,stage:selectedStage,timer:g==='unonomercy'?(+me.turnTimer||30):(+me.tongitsTimer||30),create})});
+  s.on('connect',()=>{if(alive())s.emit('join',{token,av:me.av,name:me.name,code,level,stage:selectedStage,timer:g==='pusoy'?(+me.pusoyTimer||5):g==='unonomercy'?(+me.turnTimer||30):(+me.tongitsTimer||30),create})});
   s.on('connect_error',()=>{if(alive())app.innerHTML=`<div class="loading-screen"><div class="spin"></div><p>Connecting to room ${esc(code)}…</p><button type="button" onclick="home()">← Lobby</button></div>`});
   s.on('missing',()=>{if(!alive())return;s.removeAllListeners?.();s.disconnect();missing?.()});
   s.on('full',()=>{if(!alive())return;home();notify('That table is full or already playing.')});
-  s.on('foul',()=>{if(alive())notify('Foul: Back must be strongest, then Middle, then Front.')});
+  s.on('foul',()=>{if(alive()){notify('Foul: Back must be ≥ Middle ≥ Front.');const old=document.querySelector('.py-foul-toast');if(old)old.remove();const el=document.createElement('div');el.className='py-foul-toast';el.textContent='FOULED! Back ≥ Middle ≥ Front';document.body.appendChild(el);setTimeout(()=>el.remove(),1900)}});
   s.on('note',txt=>{if(alive()&&txt)notify(txt)});
   s.on('react',(e,n)=>{if(alive())float(e+' '+n)});
   s.on('say',(txt,n)=>{if(alive())float(n+': '+txt,true)});
@@ -2969,55 +3154,153 @@ function uiTongits(){
 }
 
 /* ---------- pusoy ---------- */
+const PY_NAMES=['High Card','One Pair','Two Pair','Three of a Kind','Straight','Flush','Full House','Four of a Kind','Straight Flush','Royal Flush'];
+const PY_SP_LABEL={dragon:'Dragon',threeStraightFlushes:'Three Straight Flushes',threeStraights:'Three Straights',threeFlushes:'Three Flushes',sixPairs:'Six Pairs',noFaceCards:'No Face Cards'};
+const pyCv=c=>(c>>2)===12?1:(c>>2)+2;
+const pySu=c=>c&3;
+const pyFlush=cs=>cs.length>0&&cs.every(c=>pySu(c)===pySu(cs[0]));
+function pyLowAce(cs){
+  const vs=cs.map(pyCv);
+  if(new Set(vs).size!==vs.length)return false;
+  if(cs.length===5)return [13,1,2,3,4].every(r=>vs.includes(r));
+  if(cs.length===3)return [13,1,2].every(r=>vs.includes(r));
+  return false;
+}
+function pyStrHi(cs){
+  const n=cs.length;if(n!==3&&n!==5&&n!==13)return 0;
+  const vs=cs.map(pyCv);if(new Set(vs).size!==n)return 0;
+  const hi=Math.max(...vs),lo=Math.min(...vs);
+  if(hi-lo===n-1)return hi;
+  if((n===3||n===5)&&pyLowAce(cs))return n===5?4:2;
+  return 0;
+}
+function pyRate(cs){
+  const cnt={};for(const c of cs){const v=pyCv(c);cnt[v]=(cnt[v]||0)+1}
+  let k=Object.keys(cnt).map(Number).sort((a,b)=>cnt[b]-cnt[a]||b-a);
+  const a=cnt[k[0]]||0,b=cnt[k[1]]||0,five=cs.length===5;
+  const sh=five?pyStrHi(cs):0,run=five&&sh>0,fl=five&&pyFlush(cs);
+  let cat=0;
+  if(five){
+    if(run&&fl){cat=sh===13?9:8;k=[sh]}
+    else if(a===4)cat=7;
+    else if(a===3&&b===2)cat=6;
+    else if(fl)cat=5;
+    else if(run){cat=4;k=[sh]}
+    else if(a===3)cat=3;
+    else if(a===2&&b===2)cat=2;
+    else if(a===2)cat=1;
+  }else{cat=a===3?3:a===2?1:0}
+  let v=cat;for(let i=0;i<5;i++)v=v*15+(k[i]||0);
+  return {cat,v};
+}
+function pySpecial(rs){
+  const ok=rs.length===3&&rs[0].length===3&&rs[1].length===5&&rs[2].length===5;
+  const all=rs.flat();
+  if(!ok||all.length!==13||new Set(all).size!==13)return null;
+  if(new Set(all.map(pyCv)).size===13)return 'dragon';
+  if(rs.every(r=>pyFlush(r)&&pyStrHi(r)>0))return 'threeStraightFlushes';
+  if(rs.every(r=>pyStrHi(r)>0))return 'threeStraights';
+  if(rs.every(pyFlush))return 'threeFlushes';
+  const cnt={};for(const c of all){const v=pyCv(c);cnt[v]=(cnt[v]||0)+1}
+  const freq=Object.values(cnt).sort((a,b)=>b-a);
+  if(freq.length===7&&freq[0]===2&&freq[5]===2&&freq[6]===1)return 'sixPairs';
+  if(all.every(c=>{const v=pyCv(c);return v<10||v>12}))return 'noFaceCards';
+  return null;
+}
+function pyTagCls(lbl){
+  const s=String(lbl||'').toLowerCase();
+  if(s.includes('royal'))return 't-royal';
+  if(s.includes('straight flush'))return 't-sf';
+  if(s.includes('four'))return 't-quads';
+  if(s.includes('full house'))return 't-full';
+  if(s.includes('flush'))return 't-flush';
+  if(s.includes('straight'))return 't-straight';
+  if(s.includes('three'))return 't-trips';
+  if(s.includes('two pair'))return 't-twopair';
+  if(s.includes('pair'))return 't-pair';
+  return 't-high';
+}
+let pyLastRound=0;
 function pusoy(){
   const g=G,done=g.phase==='results';if(g.round!==round){round=g.round;rows=[[],[],[]];past=[];sel=new Set();order=[];picked.clear()}
   const top=done?Math.max(...g.seats.map(x=>x.points)):0,editing=g.phase==='arranging'&&!g.mine&&!g.waiting;
   const isWin=s=>done&&top>0&&s.points===top;
   const me_=g.seats[g.you],shown=g.waiting?null:done?me_.rows:g.mine||rows,sign=n=>(n>0?'+':'')+n;
   const left=editing?arranged(g.hand.filter(c=>!rows.flat().includes(c))):[];
+  const revealCls=done&&pyLastRound!==g.round?'reveal':'';
+  if(done)pyLastRound=g.round;
   picked=sel;
   handCfg={drop:(cards,target)=>{const area=target?.closest('[data-row]');if(!area)return false;const arr=Array.isArray(cards)?cards:[cards];sel.clear();arr.forEach(x=>sel.add(x));place(+area.dataset.row);return true}};
   const showRowCols=done&&g.seats.some(x=>x.byRow);
-  const pyrRows=(rs,labels)=>`<div class="py-pyr">${rs.map((h,k)=>`<div class="py-row r${k}"${labels?.[k]?` title="${esc(labels[k])}"`:''}>${h.map(card).join('')}</div>`).join('')}</div>`;
-  const pyrBack=()=>`<div class="py-pyr">${[3,5,5].map((n,k)=>`<div class="py-row r${k}">${'<i class="back"></i>'.repeat(n)}</div>`).join('')}</div>`;
+  const pyrRows=(rs,labels,showTags)=>`<div class="py-pyr ${showTags?revealCls:''}">${rs.map((h,k)=>`<div class="py-row r${k}"${labels?.[k]?` title="${esc(labels[k])}"`:''}>${h.map(card).join('')}</div>`).join('')}</div>`;
+  const rowLegend=(labels)=>`<div class="py-row-legend ${revealCls}">${(labels||[]).map((lb,k)=>`<span class="py-row-tag rl${k} ${pyTagCls(lb)}">${esc(lb)}</span>`).join('')}</div>`;
+  const pyrBack=()=>`<div class="py-pyr is-back">${[3,5,5].map((n,k)=>`<div class="py-row r${k}">${'<i class="back"></i>'.repeat(n)}</div>`).join('')}</div>`;
   const badge=s=>{
-    const win=isWin(s),stTxt=done?'':g.phase==='waiting'?'Waiting':s.ready?'Done':'Sorting';
+    const win=isWin(s),foul=done&&s.fouled;
     const dCls=done?(s.points>0?'up':s.points<0?'down':'flat'):'';
-    return `<div class="py-badge ${win?'is-win':''}">
+    const topPill=done
+      ?(win?'<span class="py-win-ribbon">WIN</span>':foul?'<span class="py-status-pill foul">FOULED</span>':'')
+      :(g.phase==='waiting'?'<span class="py-status-pill waiting">Waiting</span>':s.ready?'<span class="py-status-pill done">Done</span>':'<span class="py-status-pill sorting">Sorting</span>');
+    return `<div class="py-badge ${win?'is-win':''} ${foul?'is-foul':''}">
       <div class="py-av-wrap">
-        ${win?'<span class="py-win-ribbon">WIN</span>':''}
+        ${topPill}
         ${avatar(clean(s.av))}
         ${s.host?'<span class="py-host-dot" title="Host">👑</span>':''}
       </div>
       <div class="py-plate">
         <span class="py-name">${esc(s.name)}</span>
         <span class="py-meta">🪙 ${s.score} · ${s.wins||0}W</span>
-        ${stTxt?`<span class="py-state ${s.ready?'ready':''}">${stTxt}</span>`:''}
       </div>
       ${done?`<span class="py-delta ${dCls}">${sign(s.points)} pts</span>`:''}
     </div>`;
   };
-  const specialTxt=s=>s.fouled?'FOULED':s.specialType==='dragon'?'DRAGON':s.specialType==='straights'?'THREE STRAIGHTS':s.special?'SPECIAL HAND':'';
+  const specialTxt=s=>s.fouled?'FOULED':s.specialLabel||PY_SP_LABEL[s.specialType]||(s.special?'SPECIAL HAND':'');
+  const specialBanner=s=>s.fouled
+    ?`<span class="py-special-tag is-foul"><b>FOULED</b></span>`
+    :s.special
+      ?`<span class="py-special-tag"><b>${esc(specialTxt(s))}</b><em>AUTO WIN</em></span>`
+      :'';
   const oppSeat=(i,pos)=>{
     const s=g.seats[i];
     if(!s)return `<div class="py-seat py-seat-${pos}"></div>`;
+    const legLeft=pos==='right'||pos==='top';
     const cardsHtml=done&&s.rows
-      ?`<div class="py-pyr-wrap">${pyrRows(s.rows,s.labels)}${s.special||s.fouled?`<span class="py-special-tag">${specialTxt(s)}</span>`:''}</div>`
+      ?`<div class="py-pyr-wrap ${legLeft?'leg-left':''} ${s.special?'is-special':''}"><div class="py-pyr-col">${pyrRows(s.rows,s.labels,true)}${specialBanner(s)}</div>${rowLegend(s.labels)}</div>`
       :g.phase==='arranging'?`<div class="py-pyr-wrap">${pyrBack()}</div>`:'';
     return `<div class="py-seat py-seat-${pos}">${pos==='top'?cardsHtml+badge(s):badge(s)+cardsHtml}</div>`;
   };
   const seatR=(g.you+1)%4,seatT=(g.you+2)%4,seatL=(g.you+3)%4;
   const sg=n=>`<td class="${n>0?'up':n<0?'down':''}">${sign(n)}</td>`;
   const leader=[...g.seats].sort((a,b)=>(b.wins||0)-(a.wins||0)||b.score-a.score)[0];
+  const curMins=PUSOY_TIMERS.includes(+g.arrangeMins)?+g.arrangeMins:5;
+  const timerUi=g.phase==='arranging'&&g.deadline
+    ?`<span class="py-timer-lock">🔒 ${curMins}m</span><span id="live-timer" class="timer-pill">${String(curMins).padStart(2,'0')}:00</span>`
+    :`<div class="py-timer-pills" title="Arrangement time limit">${PUSOY_TIMERS.map(m=>`<button type="button" class="${curMins===m?'on':''}" ${me_.host?'':'disabled'} onclick="setPusoyTimerPref(${m})">${m}m</button>`).join('')}</div>`;
   const roundBox=`<div class="py-round-box">
     <div class="py-round-card"><div><span class="py-kicker">Pusoy</span>Round ${g.round}</div>${leader?`<span>👑 ${esc(leader.name)} (${leader.wins||0}W)</span>`:''}</div>
-    ${g.phase==='arranging'&&g.deadline?`<span id="live-timer" class="timer-pill">05:00</span>`:''}
+    <div style="display:flex;align-items:center;gap:4px">${timerUi}</div>
   </div>`;
   let midInner='';
   if(editing){
-    midInner=`<div class="py-edit-board">${ROWS.map((n,i)=>`<div class="area" data-row="${i}" onclick="place(${i})"><small>${n} · ${rows[i].length}/${SIZE[i]}</small><div class="row">${rows[i].map(c=>`<button class="c ${sel.has(c)?'on':''}" onclick="event.stopPropagation();toggle(${c})" aria-label="${face(c)}">${art(c)}</button>`).join('')}</div></div>`).join('')}</div>`;
+    const fullAll=rows.flat().length===13;
+    const liveSp=fullAll?pySpecial(rows):null;
+    const liveFoul=fullAll&&!liveSp&&(pyRate(rows[0]).v>pyRate(rows[1]).v||pyRate(rows[1]).v>pyRate(rows[2]).v);
+    const liveLbl=i=>{
+      if(rows[i].length!==SIZE[i])return '';
+      if(liveSp==='threeStraightFlushes')return i===0?'Straight Flush':(pyStrHi(rows[i])===13?'Royal Flush':'Straight Flush');
+      if(liveSp==='threeStraights')return i===0?'Straight':(pyFlush(rows[i])?(pyStrHi(rows[i])===13?'Royal Flush':'Straight Flush'):'Straight');
+      if(liveSp==='threeFlushes')return i===0?'Flush':(pyStrHi(rows[i])>0?(pyStrHi(rows[i])===13?'Royal Flush':'Straight Flush'):'Flush');
+      return PY_NAMES[pyRate(rows[i]).cat];
+    };
+    const topAlert=liveSp
+      ?`<span class="py-edit-banner special">★ ${esc(PY_SP_LABEL[liveSp])} · Auto Win</span>`
+      :liveFoul
+        ?`<span class="py-edit-banner foul">⚠ Foul: Back ≥ Middle ≥ Front</span>`
+        :'';
+    midInner=`${topAlert}<div class="py-edit-board">${ROWS.map((n,i)=>{const lb=liveLbl(i);return `<div class="area" data-row="${i}" onclick="place(${i})"><div class="py-edit-head"><small>${n} · ${rows[i].length}/${SIZE[i]}</small>${lb?`<span class="py-row-tag ${pyTagCls(lb)}">${esc(lb)}</span>`:''}</div><div class="row">${rows[i].map(c=>`<button class="c ${sel.has(c)?'on':''}" onclick="event.stopPropagation();toggle(${c})" aria-label="${face(c)}">${art(c)}</button>`).join('')}</div></div>`}).join('')}</div>`;
   }else if(done){
-    midInner=`<div class="py-result-box"><table><tr><th>Player</th>${showRowCols?ROWS.map(n=>`<th>${n}</th>`).join(''):''}<th>Total</th></tr>${g.seats.map(s=>`<tr class="${isWin(s)?'win':''}"><td>${esc(s.name)}</td>${showRowCols?(s.byRow?s.byRow.map(sg).join(''):'<td>—</td><td>—</td><td>—</td>'):''}${sg(s.points)}</tr>`).join('')}</table></div>`;
+    const myDeltaCls=me_.points>0?'up':me_.points<0?'down':'flat';
+    midInner=`<div class="py-center-delta ${myDeltaCls}">${sign(me_.points)}</div><div class="py-result-box"><table><tr><th>Player</th>${showRowCols?ROWS.map(n=>`<th>${n}</th>`).join(''):''}<th>Total</th></tr>${g.seats.map(s=>`<tr class="${isWin(s)?'win':''}"><td>${esc(s.name)}</td>${showRowCols?(s.byRow?s.byRow.map(sg).join(''):'<td>—</td><td>—</td><td>—</td>'):''}${sg(s.points)}</tr>`).join('')}</table></div>`;
     if(me_.host)midInner+=`<div class="py-mid-cta"><button data-next onclick="emit('deal')">Next Round</button></div>`;
   }else if(g.phase==='waiting'){
     midInner=me_.host?`<div class="py-mid-cta"><button data-next onclick="emit('deal')">Start</button></div>`:`<span class="msgpill">Waiting for host to start…</span>`;
@@ -3025,11 +3308,11 @@ function pusoy(){
     midInner=`<span class="msgpill">${g.waiting?'You join next round':'Waiting for players to finish sorting…'}</span>`;
   }
   const myCards=done&&me_.rows
-    ?`<div class="py-pyr-wrap">${pyrRows(me_.rows,me_.labels)}${me_.special||me_.fouled?`<span class="py-special-tag">${specialTxt(me_)}</span>`:''}</div>`
-    :!editing&&shown&&!g.waiting?`<div class="py-pyr-wrap">${pyrRows(shown)}</div>`:'';
+    ?`<div class="py-pyr-wrap ${me_.special?'is-special':''}"><div class="py-pyr-col">${pyrRows(me_.rows,me_.labels,true)}${specialBanner(me_)}</div>${rowLegend(me_.labels)}</div>`
+    :!editing&&shown&&!g.waiting?`<div class="py-pyr-wrap">${pyrRows(shown,null,false)}</div>`:'';
   const totalBox=`<div class="py-total-box"><span>Total</span><b class="${me_.score<0?'down':''}">${sign(me_.score)}</b></div>`;
   const botHtml=`<div class="py-seat-bot ${editing?'editing':''}">${badge(me_)}${myCards}${editing?'':totalBox}</div>`;
-  const a=editing?btn('Sort suit','sortHand(1)')+btn('Sort value','sortHand(0)')+btn('Auto','auto()')+btn('Undo','undo()')+btn('Return','place(-1)')+btn('Clear','arrangeTo([[],[],[]])')+(rows.flat().length===13?btn('Ready',"emit('submit',rows)"):'')
+  const a=editing?btn('Sort suit','sortHand(1)')+btn('Sort value','sortHand(0)')+btn('Auto','auto()')+btn('Undo','undo()')+btn('Return','place(-1)')+btn('Clear','arrangeTo([[],[],[]])')+(rows.flat().length===13?`<button type="button" class="py-ready-btn" onclick="emit('submit',rows)">Ready</button>`:'')
     :'';
   const dockHtml=editing?`<div class="dock">${bar(a)}${left.length?handRow(left,c=>c):''}</div>`:'';
   app.innerHTML=`${roomPill()}${roundBox}<div class="side pusoy">
