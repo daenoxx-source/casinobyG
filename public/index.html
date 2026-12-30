@@ -591,27 +591,90 @@ body:not(.lobby) main .c,.ghost .c{
 /* ===== GPU-accelerated Solitaire drag ghost ===== */
 .ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:60;opacity:.95;will-change:transform;transform:translate3d(0,0,0);filter:drop-shadow(0 16px 20px #000a)}
 
-/* ===== Tongits: Player 2 far left-middle, Player 3 far right-middle + meld trays ===== */
+/* ===== Tongits: Player 2 far left-middle, Player 3 far right-middle + bigger cards/melds, compact bar, no scroll ===== */
+body:not(.lobby) main:has(.tongits){overflow:hidden}
+body:not(.lobby) main>.side.tongits{--cw:clamp(54px,min(10.5vw,12.5vh),110px);overflow:hidden}
 body:not(.lobby) main>.side.tongits .arena{
-  grid-template-columns:minmax(112px,20vw) minmax(0,1fr) minmax(112px,20vw);
-  grid-template-rows:1fr;
+  grid-template-columns:minmax(130px,22vw) minmax(0,1fr) minmax(130px,22vw);
+  grid-template-rows:minmax(0,1fr);
   grid-template-areas:"left mid right";
   align-items:center;
-  padding:8px 10px;
+  gap:6px;
+  padding:6px 8px;
+  overflow:hidden;
 }
-.tongits .zone.z-left{align-items:flex-start;justify-content:center;padding-left:2px}
-.tongits .zone.z-right{align-items:flex-end;justify-content:center;padding-right:2px}
-.tongits .who{background:#0006;border:1.5px solid #d8b76a66;border-radius:14px;padding:8px 10px;max-width:100%}
-.tg-meld-tray{margin-top:6px;padding:5px 6px;border:1.5px dashed #d8b76a77;border-radius:10px;background:#0004;min-height:42px;min-width:74px;display:flex;flex-direction:column;align-items:center;gap:3px}
-.tg-meld-tray small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#ffe28a}
-.tg-timer-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:4px}
-.tg-timer-bar button{padding:5px 11px;font-size:12px;border-radius:8px;margin:0;background:#1f140d;color:#f5e6c8;border:1.5px solid #b8902f}
+.tongits .zone.z-left{align-items:flex-start;justify-content:center;padding-left:2px;min-width:0}
+.tongits .zone.z-right{align-items:flex-end;justify-content:center;padding-right:2px;min-width:0}
+.tongits .zone.z-mid{gap:4px;min-height:0}
+.tongits .who{background:#0006;border:1.5px solid #d8b76a66;border-radius:14px;padding:7px 9px;max-width:100%;box-sizing:border-box}
+.tongits .piles{gap:10px;align-items:flex-end}
+.tongits .piles .spot,.tongits .piles .c{width:clamp(46px,calc(var(--cw)*.82),86px);height:clamp(64px,calc(var(--cw)*1.15),120px)}
+.tongits .discspot.can-eat{box-shadow:0 0 0 3px #ffe27a,0 0 18px #ffd45a88;border-color:#ffe27a}
+.tongits .dock{gap:4px;width:100%;max-width:100%;overflow:hidden}
+.tongits .dock .bar{padding:3px 6px;gap:4px;background:#0007}
+.tongits .dock .bar button{font-size:12px;padding:4px 9px;min-width:0;border-radius:7px;line-height:1.2}
+.tongits .hand-row{width:100%;max-width:100%;padding:18px 8px 0;height:calc(var(--cw)*1.4 + 18px);overflow:visible}
+.tongits .hand-row>.h{flex:0 1 calc(var(--cw) + 2px);min-width:0;position:relative}
+.tongits .hand-row>.h:last-child{flex-shrink:0}
+.tongits .hand-row>.h.drawn:last-child:not(.sel){margin-left:clamp(6px,1.2vw,14px)}
+.tongits .hand-row>.h.drawn::after{
+  content:'DRAWN';position:absolute;top:-15px;left:50%;transform:translateX(-50%);
+  background:#ffe27a;color:#241a05;font:800 9px/1 Nunito,sans-serif;letter-spacing:.06em;
+  padding:2px 5px;border-radius:99px;box-shadow:0 2px 6px #0009;pointer-events:none;white-space:nowrap;z-index:2;
+}
+.tg-meld-tray{margin-top:6px;padding:8px 10px;border:1.5px dashed #d8b76a99;border-radius:12px;background:#0005;min-height:68px;min-width:128px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:5px}
+.tg-meld-tray small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffe28a}
+.tg-meld-tray .row{gap:3px;flex-wrap:wrap;justify-content:center}
+.tg-meld-list{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;width:100%}
+.tg-meld-item{background:#0004;border:1.5px solid #d8b76a44;border-radius:9px;padding:3px 5px;margin:0;cursor:default;display:inline-flex;align-items:center;justify-content:center}
+.tg-meld-item.sapaw-ready{border:2px dashed #ffe27a;background:#ffe27a22;box-shadow:0 0 12px #ffd45a55;cursor:pointer;animation:urgentPulse .9s ease-in-out infinite}
+.tongits .who .tg-meld-tray .c{width:clamp(30px,calc(var(--cw)*.68),56px);height:clamp(42px,calc(var(--cw)*.95),78px);margin:0}
+.tongits .z-mid .tg-meld-tray{min-width:min(360px,96%);min-height:74px;padding:7px 10px}
+.tongits .z-mid .tg-meld-tray .c{width:clamp(36px,calc(var(--cw)*.78),66px);height:clamp(50px,calc(var(--cw)*1.09),92px);margin:0}
+.tg-banners{display:flex;flex-direction:column;align-items:center;gap:3px;margin:3px 0;width:100%}
+.tg-banner{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font:800 10.5px/1.2 Nunito,sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 2px 8px #0008;max-width:100%;text-align:center}
+.tg-banner.countdown{background:#78350f;border:1.5px solid #fbbf24;color:#fef3c7}
+.tg-banner.burned{background:#7f1d1d;border:1.5px solid #f87171;color:#fee2e2}
+.tg-banner.secret{background:#064e3b;border:1.5px solid #34d399;color:#d1fae5}
+.tg-banner.draw{background:linear-gradient(#fde047,#d97706);border:1.5px solid #fef08a;color:#241a05}
+.tg-banner.fight{background:#1e3a8a;border:1.5px solid #60a5fa;color:#dbeafe}
+.tg-banner.fold{background:#334155;border:1.5px solid #94a3b8;color:#e2e8f0}
+.tg-banner.sapaw{background:#7c2d12;border:1.5px solid #fb923c;color:#ffedd5}
+.tg-banner.tongits,.tg-banner.win{background:linear-gradient(#fde047,#ca8a04);border:1.5px solid #fff;color:#241a05;box-shadow:0 0 14px #fde04788}
+.tg-challenge-box{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 14px;border-radius:14px;background:#140c07e6;border:2px solid #ffe27a;box-shadow:0 8px 22px #000a;max-width:96%}
+.tg-challenge-box .row{gap:8px}
+.tg-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(680px,98%);background:#000a;border:1.5px solid #d8b76a99;border-radius:12px;padding:8px;box-sizing:border-box;text-align:left;font-size:11px;max-height:220px;overflow-y:auto}
+.tg-bd-seat{background:#ffffff0d;border:1px solid #d8b76a44;border-radius:9px;padding:6px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.tg-bd-seat.win{border-color:#ffe27a;background:#ffe27a18}
+.tg-bd-seat .c{width:22px;height:31px;margin:0}
+.tg-bd-seat .row{justify-content:flex-start;gap:2px;flex-wrap:wrap}
+.tg-timer-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:2px}
+.tg-timer-bar button{padding:4px 10px;font-size:12px;border-radius:8px;margin:0;background:#1f140d;color:#f5e6c8;border:1.5px solid #b8902f}
 .tg-timer-bar button.on{background:linear-gradient(#f3dc9a,#c49a45);color:#241a05;border-color:#ffe58f}
-.timer-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;background:#000b;border:1.5px solid var(--gold);font:800 14px Nunito,sans-serif;font-variant-numeric:tabular-nums;color:#ffe58f}
+.timer-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#000b;border:1.5px solid var(--gold);font:800 13px Nunito,sans-serif;font-variant-numeric:tabular-nums;color:#ffe58f}
 .timer-pill.urgent{background:#7d1128;border-color:#ff7d93;color:#fff;animation:urgentPulse .55s ease-in-out infinite}
 @keyframes urgentPulse{50%{transform:scale(1.08)}}
-@media(max-width:640px){
-  body:not(.lobby) main>.side.tongits .arena{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;grid-template-areas:"left right" "mid mid"}
+@media(max-width:700px){
+  body:not(.lobby) main:has(.tongits){padding-top:112px!important}
+  body:not(.lobby) main>.side.tongits{--cw:clamp(48px,min(13.5vw,10.5vh),72px)}
+  body:not(.lobby) main>.side.tongits .arena{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"left right" "mid mid";gap:4px;padding:4px}
+  .tongits .who{padding:4px 6px;font-size:11px;width:100%}
+  .tongits .who .stackb .back{width:14px;height:20px}
+  .tongits .piles .spot,.tongits .piles .c{width:clamp(40px,calc(var(--cw)*.74),56px);height:clamp(56px,calc(var(--cw)*1.04),78px)}
+  .tg-meld-tray{min-height:54px;min-width:0;padding:5px 6px}
+  .tongits .who .tg-meld-tray .c{width:clamp(26px,7vw,38px);height:clamp(36px,9.8vw,53px)}
+  .tongits .z-mid .tg-meld-tray{min-width:min(280px,96%);min-height:58px;padding:5px 8px}
+  .tongits .z-mid .tg-meld-tray .c{width:clamp(30px,8vw,44px);height:clamp(42px,11.2vw,62px)}
+  .tongits .dock .bar{padding:2px 4px;gap:3px}
+  .tongits .dock .bar button{font-size:11px;padding:4px 7px}
+  .tg-banner{font-size:9.5px;padding:2px 7px}
+  .tg-breakdown{grid-template-columns:1fr;max-height:165px}
+}
+@media(max-height:720px){
+  body:not(.lobby) main>.side.tongits{--cw:clamp(46px,min(10vw,10.2vh),78px)}
+  .tongits .piles .spot,.tongits .piles .c{width:clamp(40px,calc(var(--cw)*.75),64px);height:clamp(56px,calc(var(--cw)*1.05),90px)}
+  .tg-meld-tray{min-height:54px;padding:5px 8px}
+  .tongits .z-mid .tg-meld-tray{min-height:60px}
 }
 
 /* ===== Chess & Checkers progression stage panel & rating pill ===== */
@@ -916,10 +979,17 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const face=c=>R[c>>2]+S[c&3];
 const memo=[];
 const art=c=>memo[c]??=draw(c);
+const SUIT_PATH={
+  '♥':'<path d="M0 42C-16 26-46 6-46-18C-46-35-32-46-16-46C-6-46 0-38 0-30C0-38 6-46 16-46C32-46 46-35 46-18C46 6 16 26 0 42Z"/>',
+  '♦':'<path d="M0-46L38 0L0 46L-38 0Z"/>',
+  '♠':'<path d="M0-46C14-24 44-4 44 16C44 30 33 38 20 38C11 38 6 33 4 27L14 46L-14 46L-4 27C-6 33-11 38-20 38C-33 38-44 30-44 16C-44-4-14-24 0-46Z"/>',
+  '♣':'<circle cx="0" cy="-23" r="18"/><circle cx="-23" cy="11" r="18"/><circle cx="23" cy="11" r="18"/><path d="M-9 5L9 5L5 26L16 46L-16 46L-5 26Z"/>'
+};
+const suitSvg=(u,cx,cy,sz,col)=>`<g transform="translate(${cx} ${cy}) scale(${sz/100})" fill="${col}">${SUIT_PATH[u]}</g>`;
 function draw(c){
   const r=R[c>>2],u=S[c&3],col=(c&3)>1?'#c4122f':'#111';
-  const t=(x,y,z,v)=>`<text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" fill="${col}">${v}</text>`;
-  const corner=t(15,27,r==='10'?23:28,r)+t(15,51,26,u);
+  const t=(x,y,z,v)=>`<text x="${x}" y="${y}" font-size="${z}" font-weight="800" text-anchor="middle" fill="${col}">${v}</text>`;
+  const corner=t(16,25,r==='10'?21:25,r)+suitSvg(u,16,41,18,col);
   let mid='';
   if('JQK'.includes(r)){
     const hat={K:'<path d="M32 44V20l9 11 9-15 9 15 9-11v24Z" fill="#e8b830" stroke="#6b4a00"/>',
@@ -929,14 +999,14 @@ function draw(c){
     <path d="M29 127q2-48 21-48t21 48Z" fill="${col==='#111'?'#263a7a':'#b3122d'}"/><path d="M44 82l6 45 6-45Z" fill="#e8b830"/>
     <circle cx="50" cy="57" r="15" fill="#f6cfa8"/><path d="M42 54h5m6 0h5" stroke="#222" stroke-width="3"/><path d="M45 65q5 4 10 0" fill="none" stroke="#a3342f" stroke-width="2"/>
     ${r==='K'?'<path d="M36 60q14 10 28 0-2 27-14 29-12-2-14-29Z" fill="#8a8a8a"/><path d="M44 66h12" stroke="#fff" stroke-width="2"/>':''}
-    ${r==='Q'?'<circle cx="65" cy="96" r="7" fill="#e85d8a"/><circle cx="65" cy="96" r="3" fill="#ffd23f"/>':''}${t(50,122,20,u)}`;
-  }else if(r==='A') mid=t(52,94,66,u);
+    ${r==='Q'?'<circle cx="65" cy="96" r="7" fill="#e85d8a"/><circle cx="65" cy="96" r="3" fill="#ffd23f"/>':''}${suitSvg(u,50,114,18,col)}`;
+  }else if(r==='A') mid=suitSvg(u,50,70,56,col);
   else{
-    const L=39,M=52,X=65,a=38,b=62,d=88,e=112;
-    const P={2:[M,a,M,e],3:[M,a,M,75,M,e],4:[L,a,X,a,L,e,X,e],5:[L,a,X,a,M,75,L,e,X,e],6:[L,a,X,a,L,75,X,75,L,e,X,e],
-      7:[L,a,X,a,M,56,L,75,X,75,L,e,X,e],8:[L,a,X,a,M,56,L,75,X,75,M,94,L,e,X,e],9:[L,a,X,a,L,b,X,b,M,75,L,d,X,d,L,e,X,e],
-      10:[L,a,X,a,M,50,L,b,X,b,L,d,X,d,M,100,L,e,X,e]}[r];
-    for(let i=0;i<P.length;i+=2)mid+=t(P[i],P[i+1]+8,24,u);
+    const L=38,M=50,X=62,a=32,b=55,d=85,e=108;
+    const P={2:[M,a,M,e],3:[M,a,M,70,M,e],4:[L,a,X,a,L,e,X,e],5:[L,a,X,a,M,70,L,e,X,e],6:[L,a,X,a,L,70,X,70,L,e,X,e],
+      7:[L,a,X,a,M,51,L,70,X,70,L,e,X,e],8:[L,a,X,a,M,51,L,70,X,70,M,89,L,e,X,e],9:[L,a,X,a,L,b,X,b,M,70,L,d,X,d,L,e,X,e],
+      10:[L,a,X,a,M,44,L,b,X,b,L,d,X,d,M,96,L,e,X,e]}[r];
+    for(let i=0;i<P.length;i+=2)mid+=suitSvg(u,P[i],P[i+1],20,col);
   }
   return `<svg viewBox="0 0 100 140" role="img" aria-label="${r}${u}">${mid}${corner}<g transform="rotate(180 50 70)">${corner}</g></svg>`;
 }
@@ -1576,7 +1646,7 @@ function connect(g,code,create,missing){
     return;
   }
   const level=store('level','Normal');
-  game=g;round=0;myCode=code;solSel=null;heard=null;ended=false;greeted='';overAt=0;betAmt=0;chatOpen=false;lastRatingUpdate=null;scoredRoundKey='';lastTickSec=-1;clearToasts();order=[];picked=new Set();sel=new Set();rows=[[],[],[]];boardSel=null;document.body.className='';
+  game=g;round=0;myCode=code;solSel=null;heard=null;ended=false;greeted='';overAt=0;betAmt=0;chatOpen=false;lastRatingUpdate=null;scoredRoundKey='';lastTickSec=-1;tgDrawnKey='';clearToasts();order=[];picked=new Set();sel=new Set();rows=[[],[],[]];boardSel=null;document.body.className='';
   app.innerHTML=`<div class="loading-screen"><div class="spin"></div><p>Opening ${esc(TITLE[g])}…</p><p>Room ${esc(code)}</p></div>`;
   const s=sock=io(g==='bj'?'/':'/'+g,{forceNew:true,transports:['polling','websocket'],timeout:10000});
   const alive=()=>s===sock&&myNav===navToken;
@@ -1585,6 +1655,7 @@ function connect(g,code,create,missing){
   s.on('missing',()=>{if(!alive())return;s.removeAllListeners?.();s.disconnect();missing?.()});
   s.on('full',()=>{if(!alive())return;home();notify('That table is full or already playing.')});
   s.on('foul',()=>{if(alive())notify('Foul: Back must be strongest, then Middle, then Front.')});
+  s.on('note',txt=>{if(alive()&&txt)notify(txt)});
   s.on('react',(e,n)=>{if(alive())float(e+' '+n)});
   s.on('say',(txt,n)=>{if(alive())float(n+': '+txt,true)});
   s.on('state',x=>{if(!alive())return;G=x;myCode=x.code||myCode;render()});
@@ -1826,20 +1897,42 @@ function undo(){if(past.length){rows=past.pop();sel.clear();if(game==='pusoy'&&G
 function auto(){sock.emit('auto',r=>arrangeTo(r))}
 /* ---------- GPU-accelerated drag and drop (mouse and touch) ---------- */
 let dragging=false,pending=false;
-function drag(e,nodes,onDrop,onTap){
+function drag(e,nodes,onDrop,onTap,opts){
   if(e.button)return;
   e.preventDefault();
-  const x0=e.clientX,y0=e.clientY,box=nodes[0].getBoundingClientRect(),dx=x0-box.left,dy=y0-box.top;
+  const compact=!!opts?.compact;
+  const grabIdx=compact?Math.max(0,nodes.indexOf(e.currentTarget)):0;
+  const anchor=nodes[grabIdx]||nodes[0];
+  const anchorEl=compact?(anchor.querySelector('.c')||anchor):anchor;
+  const x0=e.clientX,y0=e.clientY,box=anchorEl.getBoundingClientRect(),dx0=x0-box.left,dy0=y0-box.top;
   const myNav=navToken;
-  let ghost=null,raf=0,lx=x0,ly=y0;dragging=true;
+  let ghost=null,raf=0,lx=x0,ly=y0,dx=dx0,dy=dy0;dragging=true;
   const paint=()=>{raf=0;if(ghost)ghost.style.transform=`translate3d(${lx-dx}px,${ly-dy}px,0)`};
   const move=ev=>{
     lx=ev.clientX;ly=ev.clientY;
     if(!ghost){
       if(Math.hypot(lx-x0,ly-y0)<6)return;
       ghost=document.createElement('div');ghost.className='ghost';
-      for(const n of nodes){const b=n.getBoundingClientRect(),c=(n.querySelector('.c')||n).cloneNode(true);
-        Object.assign(c.style,{position:'absolute',left:b.left-box.left+'px',top:b.top-box.top+'px',width:(n.querySelector('.c')||n).offsetWidth+'px',height:(n.querySelector('.c')||n).offsetHeight+'px'});ghost.append(c);n.style.opacity=.22}
+      if(compact){
+        const row=anchor.parentElement,kids=row?[...row.children]:[];
+        const card0=nodes[0].querySelector('.c')||nodes[0];
+        const cw=card0.offsetWidth||72;
+        let step=cw+2;
+        if(kids.length>=2){
+          const gap=Math.round(kids[1].getBoundingClientRect().left-kids[0].getBoundingClientRect().left);
+          if(gap>0)step=Math.max(24,Math.min(cw+2,gap));
+        }
+        dx=dx0+grabIdx*step;dy=dy0;
+        nodes.forEach((n,idx)=>{
+          const card=n.querySelector('.c')||n,c=card.cloneNode(true);
+          Object.assign(c.style,{position:'absolute',left:(idx*step)+'px',top:'0px',width:card.offsetWidth+'px',height:card.offsetHeight+'px'});
+          ghost.append(c);
+          n.style.display='none';
+        });
+      }else{
+        for(const n of nodes){const b=n.getBoundingClientRect(),c=(n.querySelector('.c')||n).cloneNode(true);
+          Object.assign(c.style,{position:'absolute',left:b.left-box.left+'px',top:b.top-box.top+'px',width:(n.querySelector('.c')||n).offsetWidth+'px',height:(n.querySelector('.c')||n).offsetHeight+'px'});ghost.append(c);n.style.opacity=.22}
+      }
       ghost.style.transform=`translate3d(${lx-dx}px,${ly-dy}px,0)`;
       document.body.append(ghost);
     }
@@ -1848,12 +1941,13 @@ function drag(e,nodes,onDrop,onTap){
   const end=ev=>{
     if(raf)cancelAnimationFrame(raf);
     removeEventListener('pointermove',move);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
-    dragging=false;const moved=!!ghost;ghost?.remove();nodes.forEach(n=>n.style.opacity='');
-    if(myNav!==navToken){pending=false;return}
+    dragging=false;const moved=!!ghost;ghost?.remove();
+    if(myNav!==navToken){nodes.forEach(n=>{n.style.opacity='';n.style.display=''});pending=false;return}
     if(ev.type==='pointerup'){
       if(moved)onDrop(ev.clientX,ev.clientY,document.elementFromPoint(ev.clientX,ev.clientY));
       else onTap();
     }
+    nodes.forEach(n=>{n.style.opacity='';n.style.display=''});
     if(pending){pending=false;render()}
   };
   addEventListener('pointermove',move,{passive:true});addEventListener('pointerup',end);addEventListener('pointercancel',end);
@@ -1863,8 +1957,8 @@ function drag(e,nodes,onDrop,onTap){
 let order=[],picked=new Set(),handCfg={};
 function arranged(cards){order=order.filter(c=>cards.includes(c));order.push(...cards.filter(c=>!order.includes(c)));return [...order]}
 function handRow(cards,toArt,opts={}){
-  const hi=opts.highlight||new Set(),fly=opts.flyIn;
-  return `<div class="hand-row">${cards.map(c=>`<div class="h ${picked.has(c)?'sel':''} ${hi.has(c)?'hintcard':''} ${fly===c?'card-fly-in':''}" data-c="${c}" tabindex="0" role="button" aria-pressed="${picked.has(c)}" onpointerdown="handDown(event,${c})" onkeydown="if(event.key==='Enter')handTap(${c})"><span class="c">${art(toArt(c))}</span></div>`).join('')}</div>`;
+  const hi=opts.highlight||new Set(),fly=opts.flyIn,drawn=opts.drawn;
+  return `<div class="hand-row">${cards.map(c=>`<div class="h ${picked.has(c)?'sel':''} ${hi.has(c)?'hintcard':''} ${drawn===c?'drawn':''} ${fly===c?'card-fly-in':''}" data-c="${c}" tabindex="0" role="button" aria-pressed="${picked.has(c)}" onpointerdown="handDown(event,${c})" onkeydown="if(event.key==='Enter')handTap(${c})"><span class="c">${art(toArt(c))}</span></div>`).join('')}</div>`;
 }
 function handTap(c){picked.has(c)?picked.delete(c):picked.add(c);render()}
 function handDown(e,c){
@@ -1879,7 +1973,7 @@ function handDown(e,c){
     if(i<0)i=others.length;
     const next=others.map(n=>+n.dataset.c);next.splice(i,0,...dragged);
     order=[...next,...order.filter(v=>!next.includes(v))];handCfg.arranged?.(next);render();
-  },()=>handTap(c));
+  },()=>handTap(c),{compact:true});
 }
 
 /* ---------- layouts ---------- */
@@ -1983,7 +2077,27 @@ function uiUnggoy(){
   sideScreen(i=>{const s=g.seats[i];return who(i,`${s.count} cards${s.unggoy?' · UNGGOY!':s.done?' · safe':''}`,g.phase==='results'&&s.hand.length?row(s.hand.map(show).join('')):stackB(Math.min(s.count,9)),g.turn===i)},mid,
     bar(playing?off('Throw pair',"emit('throw',[...picked]);picked.clear()",pair):`<button data-next onclick="emit('start')">${g.phase==='results'?'Next Round':'Start (bots fill empty seats)'}</button>`)+handRow(hand,conv,{highlight:playing?pairHints(hand):new Set(),flyIn:playing?p.drew:null}));
 }
-const meld=cs=>{if(cs.length<3)return false;const r=cs.map(c=>c%13).sort((a,b)=>a-b);return r.every(v=>v===r[0])||(cs.every(c=>(c/13|0)===(cs[0]/13|0))&&r.every((v,i)=>!i||v===r[i-1]+1))};
+const meld=cs=>{if(!cs||cs.length<3||new Set(cs).size!==cs.length)return false;const r=cs.map(c=>c%13).sort((a,b)=>a-b);return r.every(v=>v===r[0])||(cs.every(c=>(c/13|0)===(cs[0]/13|0))&&r.every((v,i)=>!i||v===r[i-1]+1))};
+function canTakeDiscard(hand,melds,top){
+  if(top==null)return false;
+  const r=top%13,s=(top/13)|0;
+  if(hand.filter(c=>c!==top&&c%13===r).length>=2)return true;
+  const ranks=new Set(hand.filter(c=>c!==top&&((c/13)|0)===s).map(c=>c%13));
+  let len=1;
+  for(let k=r-1;k>=0&&ranks.has(k);k--)len++;
+  for(let k=r+1;k<=12&&ranks.has(k);k++)len++;
+  if(len>=3)return true;
+  return (melds||[]).some(m=>!m.includes(top)&&meld([...m,top]));
+}
+function tgDiscardClick(){
+  const g=G;if(!g||g.phase!=='playing'||g.turn!==g.you)return;
+  if(picked.size)return tgDiscard();
+  if(g.drew)return notify('Select 1 card to discard.');
+  if(g.discard==null)return notify('No card in discard pile.');
+  const p=g.seats[g.you];
+  if(!canTakeDiscard(p.hand||[],p.melds||[],g.discard))return notify('You can only take the discard if it completes or joins a meld.');
+  emit('draw',true);
+}
 function tgMeld(){const set=[...picked];if(!meld(set))return notify('Pick 3 or more cards of one rank, or a run in one suit.');picked.clear();emit('meld',set)}
 function tgDiscard(){if(picked.size!==1)return notify('Select one card to discard.');emit('discard',[...picked][0]);picked.clear()}
 function tgHint(){
@@ -1993,13 +2107,105 @@ function tgHint(){
   if(!m)return notify('No meld in your hand yet.');
   picked=new Set(m);render();
 }
-function tgSort(){order.sort((x,y)=>(x/13|0)-(y/13|0)||x%13-y%13);render()}
+let tgDrawnKey='';
+function drawnMeldHints(hand,drawn){
+  const hi=new Set();
+  if(drawn==null||!hand.includes(drawn))return hi;
+  const dr=drawn%13,ds=(drawn/13)|0;
+  const sameRank=hand.filter(c=>c%13===dr);
+  if(sameRank.length>=3)sameRank.forEach(c=>hi.add(c));
+  const sameSuit=hand.filter(c=>((c/13)|0)===ds).sort((a,b)=>(a%13)-(b%13));
+  let run=[];
+  for(let i=0;i<sameSuit.length;i++){
+    if(!run.length||(sameSuit[i]%13)===(run[run.length-1]%13)+1)run.push(sameSuit[i]);
+    else{
+      if(run.length>=3&&run.includes(drawn))run.forEach(c=>hi.add(c));
+      run=[sameSuit[i]];
+    }
+  }
+  if(run.length>=3&&run.includes(drawn))run.forEach(c=>hi.add(c));
+  return hi;
+}
+function tgSort(){
+  order.sort((x,y)=>(x/13|0)-(y/13|0)||x%13-y%13);
+  const dc=G?.drew?G.drawnCard:null;
+  if(dc!=null&&order.includes(dc))order=[...order.filter(x=>x!==dc),dc];
+  render();
+}
+function canSapawMeld(meldCards,addCards){
+  if(!meldCards||!addCards||!addCards.length)return false;
+  if(new Set(addCards).size!==addCards.length)return false;
+  if(addCards.some(c=>meldCards.includes(c)))return false;
+  return meld([...meldCards,...addCards]);
+}
+function tgSapaw(owner,meldIndex,cards){
+  const g=G;if(!g||g.phase!=='playing'||g.drawChallenge||g.turn!==g.you)return;
+  if(!g.drew)return notify('Draw a card first before performing Sapaw.');
+  const arr=Array.isArray(cards)?cards:[...picked];
+  if(!arr.length)return notify('Select card(s) to Sapaw onto a meld.');
+  const target=g.seats[owner]?.melds?.[meldIndex];
+  if(!target||!canSapawMeld(target,arr))return notify('Selected card does not fit this exposed meld.');
+  picked.clear();
+  emit('sapaw',{owner,meldIndex,cards:arr});
+}
+function tgPlayerBanners(s,i,g){
+  const list=[];
+  if(g.phase==='results'){
+    if(s.result==='Tongits!')list.push({type:'tongits',text:`TONGITS! — ${s.name}`});
+    else if(s.burnExempt||(s.hasSpecialSecret&&!s.hasExposedMeld))list.push({type:'secret',text:'SPECIAL SECRET — BURN EXEMPTION'});
+    else if(s.burned)list.push({type:'burned',text:'BURNED! — OPENING MELD DEADLINE EXPIRED'});
+    else if(s.banner)list.push(s.banner);
+  }else if(g.phase==='playing'){
+    if(g.drawChallenge){
+      if(i===g.drawChallenge.caller)list.push({type:'draw',text:`DRAW! — ${s.name}`});
+      else if(g.drawChallenge.responses[i]==='fight')list.push({type:'fight',text:`FIGHT! — ${s.name}`});
+      else if(g.drawChallenge.responses[i]==='fold')list.push({type:'fold',text:`FOLDED — ${s.name}`});
+    }else if(s.banner&&s.banner.type==='sapaw'){
+      list.push(s.banner);
+    }
+    if(s.showSecretBanner)list.push({type:'secret',text:'SPECIAL SECRET — BURN EXEMPTION'});
+    else if(s.burned)list.push({type:'burned',text:'BURNED! — OPENING MELD DEADLINE EXPIRED'});
+    else if(g.deadlineActive&&!s.hasExposedMeld&&s.meldRoundsLeft>0){
+      list.push({type:'countdown',text:`MELD REQUIRED — ${s.meldRoundsLeft} ${s.meldRoundsLeft===1?'ROUND':'ROUNDS'} LEFT`});
+    }
+  }
+  return list.length?`<div class="tg-banners">${list.map(b=>`<span class="tg-banner ${esc(b.type)}">${esc(b.text)}</span>`).join('')}</div>`:'';
+}
+function tgBreakdownHtml(g){
+  if(g.phase!=='results'||!g.breakdown)return '';
+  const mini=cs=>cs.map(show).join('');
+  return `<div class="tg-breakdown">${g.breakdown.map(b=>`<div class="tg-bd-seat ${/Tongits|Win/.test(b.result)?'win':''}">
+    <div><b>${esc(b.name)}</b> · <b>${b.deadwood} pts</b></div>
+    <small style="color:#ffe28a">${esc(b.result)}${b.specialSecret?' · Special Secret':''}</small>
+    ${b.exposedMelds.length?`<div><small>Exposed:</small><div class="row">${b.exposedMelds.map(mini).join(' ')}</div></div>`:''}
+    ${b.concealedMelds.length?`<div><small>Concealed:</small><div class="row">${b.concealedMelds.map(mini).join(' ')}</div></div>`:''}
+    ${b.unmatchedCards.length?`<div><small>Unmatched (${b.deadwood}):</small><div class="row">${mini(b.unmatchedCards)}</div></div>`:'<small style="opacity:.7">No unmatched cards</small>'}
+  </div>`).join('')}</div>`;
+}
 function uiTongits(){
-  const g=G,p=g.seats[g.you],playing=g.phase==='playing',mine=playing&&g.turn===g.you;
-  const hand=arranged(p.hand||[]);
-  if(!playing)picked.clear();
+  const g=G,p=g.seats[g.you],playing=g.phase==='playing',ch=playing?g.drawChallenge:null,mine=playing&&!ch&&g.turn===g.you;
+  const rawHand=p.hand||[];
+  const dc=(mine&&g.drew&&g.drawnCard!=null&&rawHand.includes(g.drawnCard))?g.drawnCard:null;
+  let hand=arranged(rawHand),justDrew=false;
+  if(dc!=null){
+    const dk=`${g.code}:${g.opening?.id||''}:${g.turn}:${g.stock}:${dc}`;
+    if(dk!==tgDrawnKey){
+      tgDrawnKey=dk;justDrew=true;
+      order=[...order.filter(x=>x!==dc),dc];
+      hand=[...order];
+    }
+  }else{
+    tgDrawnKey='';
+  }
+  if(!playing||ch)picked.clear();
   for(const c of picked)if(!hand.includes(c))picked.delete(c);
   handCfg={drop:(cards,el)=>{
+    const sap=el?.closest('[data-sapaw-owner]');
+    if(sap&&mine&&g.drew){
+      const arr=Array.isArray(cards)?cards:[cards];
+      tgSapaw(+sap.dataset.sapawOwner,+sap.dataset.sapawMeld,arr);
+      return true;
+    }
     const d=el?.closest('[data-drop]')?.dataset.drop;
     if(!d||!mine)return false;
     const arr=Array.isArray(cards)?cards:[cards];
@@ -2015,28 +2221,47 @@ function uiTongits(){
     return false;
   }};
   const curSecs=g.turnSeconds||(+me.tongitsTimer)||30;
-  // Timer can only be chosen BEFORE a round starts — locked during active play
   const timerBar=!playing
     ?`<div class="tg-timer-bar pre-settings"><small>Round timer (locked once started):</small>${TONGITS_TIMERS.map(sec=>`<button class="${curSecs===sec?'on':''}" onclick="setTongitsTimerPref(${sec})">${sec}s</button>`).join('')}</div>`
-    :`<div class="tg-timer-bar"><span class="timer-lock" title="Locked until round ends">🔒 ${curSecs}s / turn</span>${g.turnDeadline?`<span id="live-timer" class="timer-pill">${curSecs}s</span>`:''}</div>`;
+    :`<div class="tg-timer-bar"><span class="timer-lock" title="Locked until round ends">🔒 ${curSecs}s / turn</span>${!ch&&g.turnDeadline?`<span id="live-timer" class="timer-pill">${curSecs}s</span>`:''}</div>`;
+  const canEat=mine&&!g.drew&&g.discard!=null&&canTakeDiscard(rawHand,p.melds,g.discard);
+  const canCallDraw=mine&&!g.drew&&p.hasExposedMeld&&!p.burned&&!p.drawBlocked;
+  const needRespond=ch&&g.you!==ch.caller&&!ch.responses[g.you];
+  const canFight=needRespond&&!p.burned&&(p.hasExposedMeld||p.hasSpecialSecret);
   const a=!playing?`<button data-next onclick="emit('start',${curSecs})">${g.phase==='results'?'Next Round':'Start'}</button>`
-    :off('Draw stock',"emit('draw',false)",mine&&!g.drew)+off('Take discard',"emit('draw',true)",mine&&!g.drew&&g.discard!=null)+off('Meld',"tgMeld()",mine)+off('Discard',"tgDiscard()",mine&&g.drew)+btn('Sort','tgSort()')+off('Hint','tgHint()',mine);
-  const melds=s=>(s.melds||[]).map(m=>row(m.map(show).join(''))).join('');
-  // Player 2 anchored far left-middle, Player 3 anchored far right-middle with dedicated inner meld trays
+    :ch?(needRespond?off('FIGHT!',"emit('drawResponse','fight')",canFight)+btn('FOLD',"emit('drawResponse','fold')"):'')
+    :off('Call Draw',"emit('callDraw')",canCallDraw)+off('Draw stock',"emit('draw',false)",mine&&!g.drew)+off('Take discard',"emit('draw',true)",canEat)+off('Meld',"tgMeld()",mine&&g.drew)+off('Discard',"tgDiscard()",mine&&g.drew)+btn('Sort','tgSort()')+off('Hint','tgHint()',mine);
+  const pickedArr=[...picked];
+  const melds=(s,ownerIdx)=>{
+    const list=s.melds||[];
+    if(!list.length)return '';
+    return `<div class="tg-meld-list">${list.map((m,mi)=>{
+      const ready=mine&&g.drew&&pickedArr.length&&canSapawMeld(m,pickedArr);
+      return `<button type="button" class="tg-meld-item ${ready?'sapaw-ready':''}" data-sapaw-owner="${ownerIdx}" data-sapaw-meld="${mi}" onclick="tgSapaw(${ownerIdx},${mi})" title="${ready?'Click to Sapaw selected card(s)':'Exposed meld'}"><span class="row">${m.map(show).join('')}</span></button>`;
+    }).join('')}</div>`;
+  };
   const n=g.seats.length,others=g.seats.map((_,i)=>(g.you+1+i)%n).filter(i=>i!==g.you);
   const leftSeat=others.length?others[0]:null,rightSeat=others.length>1?others[1]:null;
   const oppCard=i=>{
     const s=g.seats[i];
     return who(i,`${s.count} cards${s.dead!=null?' · deadwood '+s.dead:''} ${esc(s.result||'')}`,
-      (g.phase==='results'&&s.hand.length?row(s.hand.map(show).join('')):stackB(Math.min(s.count,9)))+
-      `<div class="tg-meld-tray"><small>Melds</small>${melds(s)||'<small style="opacity:.4">None</small>'}</div>`,
-      g.turn===i);
+      tgPlayerBanners(s,i,g)
+      +(g.phase==='results'&&s.hand.length?row(s.hand.map(show).join('')):stackB(Math.min(s.count,9)))
+      +`<div class="tg-meld-tray"><small>Melds</small>${melds(s,i)||'<small style="opacity:.4">None</small>'}</div>`,
+      g.turn===i&&!ch);
   };
-  const mid=`${timerBar}<div class="piles"><button class="spot meldslot" data-drop="meld" onclick="tgMeld()">Meld<br>here</button><div class="deckbox"><button class="c back stockdeck" aria-label="Draw stock" onclick="emit('draw',false)"></button><span class="deckn">${g.stock}</span><small>Stock</small></div><div class="discardbox"><button class="spot discspot" data-drop="discard" onclick="picked.size?tgDiscard():emit('draw',true)">${g.discard!=null?showToss(g.discard):''}</button><small>Discard</small></div></div>`
-    +status(mine?'Your turn · '+(g.drew?'meld or discard':'draw a card'):g.msg||g.phase)
-    +`<div class="tg-meld-tray"><small>Your Melds</small>${melds(p)||'<small style="opacity:.45">None yet</small>'}</div>`
-    +`<small class="${/Tongits/.test(p.result||'')?'big-win':''}">Your deadwood ${p.dead??'–'} ${esc(p.result||'')}</small>`;
-  app.innerHTML=`${roomPill()}<div class="side tongits"><div class="arena"><div class="zone z-left">${leftSeat!=null?oppCard(leftSeat):''}</div><div class="zone z-mid">${mid}</div><div class="zone z-right">${rightSeat!=null?oppCard(rightSeat):''}</div></div><div class="dock">${bar(a)+handRow(hand,conv)}</div></div>`;
+  const challengeBox=ch?`<div class="tg-challenge-box"><b>${esc(g.seats[ch.caller].name)} declared DRAW!</b><small>${needRespond?(canFight?'Choose FIGHT (compare unmatched points) or FOLD.':(p.burned?'You are BURNED and must FOLD.':'You have no eligible meld — you must FOLD.')):'Waiting for opponents to respond…'}</small>${needRespond?`<div class="row">${off('FIGHT!',"emit('drawResponse','fight')",canFight)}${btn('FOLD',"emit('drawResponse','fold')")}</div>`:''}</div>`:'';
+  const myBanners=tgPlayerBanners(p,g.you,g);
+  const pilesHtml=g.phase==='results'&&g.breakdown?'':`<div class="piles"><button class="spot meldslot" data-drop="meld" onclick="tgMeld()">Meld<br>here</button><div class="deckbox"><button class="c back stockdeck" aria-label="Draw stock" onclick="emit('draw',false)"></button><span class="deckn">${g.stock}</span><small>Stock</small></div><div class="discardbox"><button class="spot discspot ${canEat?'can-eat':''}" data-drop="discard" onclick="tgDiscardClick()">${g.discard!=null?showToss(g.discard):''}</button><small>Discard</small></div></div>`;
+  const mid=`${timerBar}${pilesHtml}`
+    +challengeBox
+    +status(mine?'Your turn · '+(g.drew?'meld, Sapaw, or discard':'draw a card or Call Draw'):g.msg||g.phase)
+    +myBanners
+    +tgBreakdownHtml(g)
+    +`<div class="tg-meld-tray"><small>Your Melds</small>${melds(p,g.you)||'<small style="opacity:.45">None yet</small>'}</div>`
+    +`<small class="${/Tongits/.test(p.result||'')?'big-win':''}">Your unmatched pts ${p.dead??'–'}${p.drawBlocked&&playing?' · Draw blocked (Sapaw)':''} ${esc(p.result||'')}</small>`;
+  const hi=(dc!=null&&!picked.size)?drawnMeldHints(hand,dc):new Set();
+  app.innerHTML=`${roomPill()}<div class="side tongits"><div class="arena"><div class="zone z-left">${leftSeat!=null?oppCard(leftSeat):''}</div><div class="zone z-mid">${mid}</div><div class="zone z-right">${rightSeat!=null?oppCard(rightSeat):''}</div></div><div class="dock">${bar(a)+handRow(hand,conv,{highlight:hi,drawn:dc,flyIn:justDrew?dc:null})}</div></div>`;
 }
 
 /* ---------- pusoy ---------- */
