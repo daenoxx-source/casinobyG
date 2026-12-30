@@ -1432,6 +1432,12 @@ body:not(.lobby) main>.side.tongits{
 .tg-timer-bar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center}
 .tg-timer-bar button{padding:3px 8px;font-size:11px;border-radius:7px;margin:0;background:#1f140d;color:#f5e6c8;border:1px solid #b8902f}
 .tg-timer-bar button.on{background:linear-gradient(#f3dc9a,#c49a45);color:#241a05;border-color:#ffe58f}
+.tg-pause-btn{display:inline-flex;align-items:center;gap:4px;padding:3px 10px!important;font-size:11px!important;font-weight:800;border-radius:999px!important;background:rgba(19,21,48,.85)!important;color:#f8fafc!important;border:1.5px solid rgba(167,139,250,.55)!important;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.tg-pause-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(167,139,250,.35)}
+.tg-pause-btn.paused{background:linear-gradient(180deg,#fcd34d,#f59e0b)!important;color:#1e1605!important;border-color:#fef08a!important}
+.tg-paused-banner{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:rgba(30,27,75,.92);border:1.5px solid rgba(252,211,77,.65);color:#fef3c7;font:700 11.5px Nunito,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.38);margin-top:4px}
+.tg-paused-banner button{padding:3px 10px;font-size:11px;border-radius:999px;margin:0;background:linear-gradient(180deg,#fcd34d,#f59e0b);color:#1e1605;border:1px solid #fef08a;font-weight:800;cursor:pointer}
+.timer-pill.paused{border-color:#fcd34d;color:#fef08a;background:rgba(30,27,75,.9)}
 .timer-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:#000b;border:1.5px solid var(--gold);font:800 12px Nunito,sans-serif;font-variant-numeric:tabular-nums;color:#ffe58f}
 .timer-pill.urgent{background:#7d1128;border-color:#ff7d93;color:#fff;animation:urgentPulse .55s ease-in-out infinite}
 @keyframes urgentPulse{50%{transform:scale(1.08)}}
@@ -2999,7 +3005,7 @@ function tgBreakdownHtml(g){
   </div>`).join('')}</div>`;
 }
 function uiTongits(){
-  const g=G,p=g.seats[g.you],playing=g.phase==='playing',ch=playing?g.drawChallenge:null,mine=playing&&!ch&&!p.burned&&g.turn===g.you;
+  const g=G,p=g.seats[g.you],playing=g.phase==='playing',paused=playing&&!!g.paused,ch=playing?g.drawChallenge:null,mine=playing&&!ch&&!p.burned&&g.turn===g.you,actOk=mine&&!paused;
   const rawHand=p.hand||[];
   const privMelds=(playing&&Array.isArray(p.concealedMelds))?p.concealedMelds:[];
   const privCards=privMelds.flat().filter(c=>rawHand.includes(c));
@@ -3028,18 +3034,18 @@ function uiTongits(){
   }else{
     tgDrawnKey='';
   }
-  if(!playing||ch||p.burned)picked.clear();
+  if(!playing||paused||ch||p.burned)picked.clear();
   for(const c of picked)if(!hand.includes(c))picked.delete(c);
   handCfg={drop:(cards,el)=>{
-    if(p.burned)return false;
+    if(paused||p.burned)return false;
     const sap=el?.closest('[data-sapaw-owner]');
-    if(sap&&mine&&g.drew){
+    if(sap&&actOk&&g.drew){
       const arr=Array.isArray(cards)?cards:[cards];
       tgSapaw(+sap.dataset.sapawOwner,+sap.dataset.sapawMeld,arr);
       return true;
     }
     const d=el?.closest('[data-drop]')?.dataset.drop;
-    if(!d||!mine)return false;
+    if(!d||!actOk)return false;
     const arr=Array.isArray(cards)?cards:[cards];
     if(d==='meld'){
       if(arr.length>=3)picked=new Set(arr);
@@ -3055,15 +3061,15 @@ function uiTongits(){
   const curSecs=g.turnSeconds||(+me.tongitsTimer)||30;
   const timerBar=!playing
     ?`<div class="tg-timer-bar pre-settings"><small>Round timer (locked once started):</small>${TONGITS_TIMERS.map(sec=>`<button class="${curSecs===sec?'on':''}" onclick="setTongitsTimerPref(${sec})">${sec}s</button>`).join('')}</div>`
-    :`<div class="tg-timer-bar"><span class="timer-lock" title="Locked until round ends">🔒 ${curSecs}s / turn</span>${!ch&&g.turnDeadline?`<span id="live-timer" class="timer-pill">${curSecs}s</span>`:''}</div>`;
-  const canEat=mine&&!g.drew&&g.discard!=null&&canTakeDiscard(rawHand,p.melds,g.discard);
-  const canCallDraw=mine&&!g.drew&&p.hasExposedMeld&&!p.burned&&!p.drawBlocked;
+    :`<div class="tg-timer-bar"><span class="timer-lock" title="Locked until round ends">🔒 ${curSecs}s / turn</span>${paused?`<span class="timer-pill paused">⏸ Paused${g.pausedRem!=null?` (${g.pausedRem}s)`:''}</span>`:(!ch&&g.turnDeadline?`<span id="live-timer" class="timer-pill">${curSecs}s</span>`:'')}<button type="button" class="tg-pause-btn ${paused?'paused':''}" onclick="emit('togglePause')">${paused?'▶ Resume':'⏸ Pause'}</button></div>`;
+  const canEat=actOk&&!g.drew&&g.discard!=null&&canTakeDiscard(rawHand,p.melds,g.discard);
+  const canCallDraw=actOk&&!g.drew&&p.hasExposedMeld&&!p.burned&&!p.drawBlocked;
   const needRespond=ch&&!p.burned&&g.you!==ch.caller&&!ch.responses[g.you];
-  const canFight=needRespond&&!p.burned&&(p.hasExposedMeld||p.hasSpecialSecret);
+  const canFight=needRespond&&!paused&&!p.burned&&(p.hasExposedMeld||p.hasSpecialSecret);
   const a=!playing?`<button data-next onclick="emit('start',${curSecs})">${g.phase==='results'?'Next Round':'Start'}</button>`
-    :off('Draw',"emit('draw',false)",mine&&!g.drew)+off('Meld',"tgMeld()",mine)+off('Discard',"tgDiscard()",mine&&g.drew)+btn('Sort','tgSort()')+off('Hint','tgHint()',mine);
+    :off('Draw',"emit('draw',false)",actOk&&!g.drew)+off('Meld',"tgMeld()",actOk)+off('Discard',"tgDiscard()",actOk&&g.drew)+btn('Sort','tgSort()')+off('Hint','tgHint()',actOk);
   const leftAct=!playing?''
-    :ch?(needRespond?`<button class="tg-fight-btn" ${canFight?'':'disabled'} onclick="emit('drawResponse','fight')">🔥 FIGHT!</button><button class="tg-fold-btn" onclick="emit('drawResponse','fold')">FOLD</button>`:`<small class="tg-top-msg">${p.burned?'Burned':'Waiting…'}</small>`)
+    :ch?(needRespond?`<button class="tg-fight-btn" ${canFight?'':'disabled'} onclick="emit('drawResponse','fight')">🔥 FIGHT!</button><button class="tg-fold-btn" ${paused?'disabled':''} onclick="emit('drawResponse','fold')">FOLD</button>`:`<small class="tg-top-msg">${p.burned?'Burned':'Waiting…'}</small>`)
     :`<button class="tg-fight-btn" ${canCallDraw?'':'disabled'} onclick="emit('callDraw')">🔥 Fight</button>`;
   const pickedArr=[...picked];
   const melds=(s,ownerIdx)=>{
@@ -3099,31 +3105,32 @@ function uiTongits(){
   const centerPiles=`<div class="tg-center-piles">
     <div class="tg-pile-col">
       <span class="tg-arrow ${mine&&!g.drew?'on':''}">▼</span>
-      <button class="c back stockdeck" aria-label="Draw stock" onclick="emit('draw',false)"></button>
+      <button class="c back stockdeck" aria-label="Draw stock" onclick="${paused?'':"emit('draw',false)"}"></button>
       <span class="tg-pile-pill">${g.stock}</span>
     </div>
     <div class="tg-pile-col">
       <span class="tg-arrow ${canEat?'on':''}">▼</span>
-      <button class="spot discspot ${canEat?'can-eat':''}" data-drop="discard" onclick="tgDiscardClick()" title="${canEat?'Click to take discard and auto-meld':(mine&&g.drew?'Click to discard selected card':'Discard pile')}">${g.discard!=null?showToss(g.discard):''}</button>
+      <button class="spot discspot ${canEat?'can-eat':''}" data-drop="discard" onclick="${paused?'':'tgDiscardClick()'}" title="${canEat?'Click to take discard and auto-meld':(mine&&g.drew?'Click to discard selected card':'Discard pile')}">${g.discard!=null?showToss(g.discard):''}</button>
       <span class="tg-pile-pill">${canEat?'Take':'Discard'}</span>
     </div>
   </div>`;
   const leftDropHtml=leftSeat!=null?`<div class="tg-drop-zone left" data-drop-owner="${leftSeat}"><span class="tg-drop-wm">DROP AREA</span><span class="tg-zone-owner">${esc(g.seats[leftSeat].name)} ${g.seats[leftSeat].burned?'· BURNED':''}</span>${melds(g.seats[leftSeat],leftSeat)}</div>`:`<div class="tg-drop-zone left"></div>`;
   const rightDropHtml=rightSeat!=null?`<div class="tg-drop-zone right" data-drop-owner="${rightSeat}"><span class="tg-drop-wm">DROP AREA</span><span class="tg-zone-owner">${esc(g.seats[rightSeat].name)} ${g.seats[rightSeat].burned?'· BURNED':''}</span>${melds(g.seats[rightSeat],rightSeat)}</div>`:`<div class="tg-drop-zone right"></div>`;
-  const myDropHtml=`<div class="tg-my-drop" data-drop="meld" onclick="if(!event.target.closest('.tg-meld-item'))tgMeld()"><span class="tg-drop-wm">DROP AREA</span>${melds(p,g.you)}</div>`;
+  const myDropHtml=`<div class="tg-my-drop" data-drop="meld" onclick="if(!event.target.closest('.tg-meld-item'))${paused?'':'tgMeld()'}"><span class="tg-drop-wm">DROP AREA</span>${melds(p,g.you)}</div>`;
   const privEnd=new Set();
   for(const m of privMelds){
     const idxs=m.map(c=>hand.indexOf(c)).filter(i=>i>=0).sort((a,b)=>a-b);
     if(!idxs.length||!idxs.every((v,k)=>k===0||v===idxs[k-1]+1))continue;
     privEnd.add(hand[idxs[idxs.length-1]]);
   }
-  const hi=(dc!=null&&!picked.size)?drawnMeldHints(hand,dc):new Set();
+  const hi=(dc!=null&&!paused&&!picked.size)?drawnMeldHints(hand,dc):new Set();
   const ranked=[...g.seats].map((s,i)=>({s,i})).sort((a,b)=>(b.s.wins||0)-(a.s.wins||0)||a.i-b.i);
   const standingsModal=tgStandingsOpen?`<div class="tg-standings-overlay" onclick="if(event.target===this)toggleTgStandings()"><div class="tg-standings-card"><div class="tg-standings-head"><b>🏆 Table Standings</b><button type="button" onclick="toggleTgStandings()">Close</button></div><div class="tg-standings-list">${ranked.map((r,idx)=>`<div class="tg-standings-row ${idx===0&&(r.s.wins||0)>0?'top':''}"><div class="tg-standings-left"><span class="tg-standings-rank">#${idx+1}</span>${avatar(clean(r.s.av))}<b>${esc(r.s.name)}</b>${r.i===g.you?'<span class="tg-you-tag">YOU</span>':''}</div><span class="tg-standings-wins">${r.s.wins||0} ${(r.s.wins||0)===1?'win':'wins'}</span></div>`).join('')}</div></div></div>`:'';
+  const pausedBanner=paused?`<div class="tg-paused-banner">⏸ Paused by ${esc(g.pausedBy||'player')}<button type="button" onclick="emit('togglePause')">▶ Resume</button></div>`:'';
   app.innerHTML=`${roomPill()}${standingsModal}<div class="side tongits"><div class="tg-felt-wrap">
     <div class="tg-top-plate">
-      <div class="tg-top-plate-row">${timerBar}<span class="tg-top-msg">${esc(mine?'Your turn':(g.msg||g.phase))}</span></div>
-      ${myBanners}${challengeBox}
+      <div class="tg-top-plate-row">${timerBar}<span class="tg-top-msg">${esc(paused?'Game paused':mine?'Your turn':(g.msg||g.phase))}</span></div>
+      ${pausedBanner}${myBanners}${challengeBox}
     </div>
     <div class="tg-table-mid">
       ${seatPanel(leftSeat,'left')}

@@ -262,18 +262,20 @@ module.exports = io => {
       const mySecret = hasSpecialSecretMeld(me);
       nsp.to(me.id).emit('state', {
         code: t.code, opening: t.opening, phase: t.phase, turn: t.turn, msg: t.msg, you,
+        paused: !!t.paused, pausedBy: t.pausedBy || null,
+        pausedRem: t.paused ? (t.drawChallenge ? (t.challengeRemainingMs ? Math.ceil(t.challengeRemainingMs / 1000) : null) : (t.turnRemainingMs ? Math.ceil(t.turnRemainingMs / 1000) : null)) : null,
         drew: !!me._drew,
         drawnCard: me._drawnCard ?? null,
         drewDiscard: !!me._drewDiscard,
         deadlineActive: !!t.deadlineActive,
         turnSeconds: t.turnSeconds || 30,
-        turnDeadline: t.phase === 'playing' ? (t.turnDeadline || null) : null,
+        turnDeadline: t.phase === 'playing' && !t.paused ? (t.turnDeadline || null) : null,
         discard: t.discard.at(-1) ?? null,
         stock: t.stock.length,
         drawChallenge: t.drawChallenge ? {
           caller: t.drawChallenge.caller,
           responses: { ...t.drawChallenge.responses },
-          deadline: t.drawChallenge.deadline || null
+          deadline: !t.paused ? (t.drawChallenge.deadline || null) : null
         } : null,
         breakdown: t.phase === 'results' ? (t.breakdown || null) : null,
         seats: t.seats.map((s, i) => {
@@ -316,7 +318,16 @@ module.exports = io => {
 
   function clearTurn(t) {
     clearTimeout(t.turnTimer); t.turnTimer = null; t.turnDeadline = null;
+    clearTimeout(t.botTimer); t.botTimer = null;
     clearTimeout(t.challengeTimer); t.challengeTimer = null;
+    if (Array.isArray(t.challengeBotTimers)) {
+      for (const id of t.challengeBotTimers) clearTimeout(id);
+      t.challengeBotTimers = [];
+    }
+  }
+
+  function resetPause(t) {
+    t.paused = false; t.pausedBy = null; t.turnRemainingMs = null; t.challengeRemainingMs = null;
   }
 
   function buildBreakdown(t) {
@@ -342,6 +353,7 @@ module.exports = io => {
 
   function finishByStock(t) {
     clearTurn(t);
+    resetPause(t);
     t.drawChallenge = null;
     t.phase = 'results'; t.ended = Date.now();
     // Apply Special Secret Meld exemption BEFORE burned-player checks
@@ -368,6 +380,7 @@ module.exports = io => {
       const d = deadwood(t.seats[i].hand);
       if (d < best) { best = d; win = i; }
     });
+    t.lastWinner = t.seats[win].token;
     t.seats[win].wins = (t.seats[win].wins || 0) + 1;
     t.seats.forEach((x, i) => {
       const d = deadwood(x.hand);
@@ -385,8 +398,10 @@ module.exports = io => {
     // Burned players are permanently eliminated and can never win through Tongits.
     if (!winner || winner.burned) return false;
     clearTurn(t);
+    resetPause(t);
     t.drawChallenge = null;
     t.phase = 'results'; t.ended = Date.now();
+    t.lastWinner = winner.token;
     winner.wins = (winner.wins || 0) + 1;
     t.seats.forEach((x, i) => {
       const d = deadwood(x.hand);
@@ -401,12 +416,28 @@ module.exports = io => {
     return true;
   }
 
+  function checkTongitsAfterDiscard(t, winIdx, message) {
+    const s = t.seats[winIdx];
+    if (!s || s.burned) return false;
+    if (!s.hand.length) return finishByTongits(t, winIdx, message);
+    const analysis = analyzeHand(s.hand);
+    if (analysis.unmatchedCards.length === 0 && analysis.concealedMelds.length > 0) {
+      for (const m of analysis.concealedMelds) s.melds.push(sortMeld(m));
+      s.hand = [];
+      markOpeningMeldExposed(s);
+      return finishByTongits(t, winIdx, message);
+    }
+    return false;
+  }
+
   function finishByLastEligible(t, winIdx) {
     const winner = t.seats[winIdx];
     if (!winner || winner.burned) return false;
     clearTurn(t);
+    resetPause(t);
     t.drawChallenge = null;
     t.phase = 'results'; t.ended = Date.now();
+    t.lastWinner = winner.token;
     winner.wins = (winner.wins || 0) + 1;
     t.seats.forEach((x, i) => {
       const d = deadwood(x.hand);
@@ -464,6 +495,8 @@ module.exports = io => {
       if (d < best) { best = d; winIdx = idx; }
     }
 
+    t.lastWinner = t.seats[winIdx].token;
+    resetPause(t);
     t.seats[winIdx].wins = (t.seats[winIdx].wins || 0) + 1;
     t.seats.forEach((x, i) => {
       const d = deadwood(x.hand);
@@ -520,24 +553,27 @@ module.exports = io => {
     return true;
   }
 
-  function scheduleChallengeBotsAndTimer(t) {
-    if (!t.drawChallenge || t.phase !== 'playing') return;
+  function scheduleChallengeBotsAndTimer(t, overrideMs) {
+    if (!t.drawChallenge || t.phase !== 'playing' || t.paused) return;
+    t.challengeBotTimers = [];
     t.seats.forEach((s, i) => {
       if (i === t.drawChallenge.caller || s.burned || t.drawChallenge.responses[i]) return;
       if (s.bot || !s.id) {
-        setTimeout(() => {
-          if (!t.drawChallenge || t.phase !== 'playing' || s.burned || t.drawChallenge.responses[i]) return;
+        const id = setTimeout(() => {
+          if (!t.drawChallenge || t.phase !== 'playing' || t.paused || s.burned || t.drawChallenge.responses[i]) return;
           const canFight = canOpponentFight(t, i);
           const d = deadwood(s.hand);
           const choice = canFight && d <= 14 ? 'fight' : 'fold';
           submitDrawResponse(t, i, choice);
         }, think());
+        t.challengeBotTimers.push(id);
       }
     });
     const secs = Math.min(30, t.turnSeconds || 30);
-    t.drawChallenge.deadline = Date.now() + secs * 1000;
+    const delayMs = overrideMs != null && overrideMs > 0 ? overrideMs : secs * 1000;
+    t.drawChallenge.deadline = Date.now() + delayMs;
     t.challengeTimer = setTimeout(() => {
-      if (!t.drawChallenge || t.phase !== 'playing') return;
+      if (!t.drawChallenge || t.phase !== 'playing' || t.paused) return;
       t.seats.forEach((seat, i) => {
         if (i !== t.drawChallenge.caller && !seat.burned && !t.drawChallenge.responses[i]) {
           t.drawChallenge.responses[i] = 'fold';
@@ -545,7 +581,7 @@ module.exports = io => {
         }
       });
       resolveDrawChallenge(t);
-    }, secs * 1000);
+    }, delayMs);
   }
 
   function endSeatTurn(t, s) {
@@ -562,16 +598,17 @@ module.exports = io => {
     }
   }
 
-  function startTurnTimer(t) {
+  function startTurnTimer(t, overrideMs) {
     clearTurn(t);
-    if (t.phase !== 'playing' || t.drawChallenge) return;
+    if (t.phase !== 'playing' || t.paused || t.drawChallenge) return;
     const secs = [15, 30, 60].includes(t.turnSeconds) ? t.turnSeconds : 30;
     t.turnSeconds = secs;
     const s = t.seats[t.turn];
     if (!s || s.bot || !s.id || s.burned) return;
-    t.turnDeadline = Date.now() + secs * 1000;
+    const delayMs = overrideMs != null && overrideMs > 0 ? overrideMs : secs * 1000;
+    t.turnDeadline = Date.now() + delayMs;
     t.turnTimer = setTimeout(() => {
-      if (t.phase !== 'playing' || t.drawChallenge || t.seats[t.turn] !== s || s.burned) return;
+      if (t.phase !== 'playing' || t.paused || t.drawChallenge || t.seats[t.turn] !== s || s.burned) return;
       if (!s._drew) {
         if (t.stock.length) s.hand.push(t.stock.pop());
         else return finishByStock(t);
@@ -585,16 +622,17 @@ module.exports = io => {
       t.msg = s.burned
         ? `${s.name} missed the opening-meld deadline and is BURNED!`
         : `${s.name} timed out — discarded a card.`;
-      if (!s.burned && !s.hand.length) return finishByTongits(t, t.turn, `${s.name} wins with Tongits!`);
+      if (checkTongitsAfterDiscard(t, t.turn, `${s.name} wins with Tongits!`)) return;
       const alive = t.seats.map((seat, idx) => ({ seat, idx })).filter(({ seat }) => !seat.burned);
       if (alive.length === 1) return finishByLastEligible(t, alive[0].idx);
       if (!alive.length || !t.stock.length) return finishByStock(t);
       nextTurn(t);
-    }, secs * 1000);
+    }, delayMs);
   }
 
   function start(t) {
     clearTurn(t);
+    resetPause(t);
     fillBots(t);
     const deck = shuffle([...Array(52).keys()]);
     for (const s of t.seats) {
@@ -605,8 +643,15 @@ module.exports = io => {
       s._drawBlocked = false; s._sapawedSelfThisTurn = false;
       s.banner = null;
     }
-    t.opening = opening(everyone(t.seats));
-    const first = t.opening.seat;
+    const winnerIdx = t.lastWinner != null ? t.seats.findIndex(s => s.token === t.lastWinner) : -1;
+    let first;
+    if (winnerIdx >= 0) {
+      first = winnerIdx;
+      t.opening = { seat: first, name: t.seats[first].name, id: Date.now() };
+    } else {
+      t.opening = opening(everyone(t.seats));
+      first = t.opening.seat;
+    }
     t.seats.forEach((s, i) => { s.hand = deck.splice(0, i === first ? 13 : 12); });
     t.stock = deck;
     t.discard = [];
@@ -616,8 +661,10 @@ module.exports = io => {
     t.firstMelderSeat = null;
     t.drawChallenge = null;
     t.breakdown = null;
-    t.seats[first]._drew = true; // dealer receives 13 cards and discards first
-    t.msg = 'Dealer starts with 13 cards — meld or discard.';
+    t.seats[first]._drew = true; // winner/dealer receives 13 cards and discards first
+    t.msg = winnerIdx >= 0
+      ? `${t.seats[first].name} won last round — starts with 13 cards!`
+      : 'Dealer starts with 13 cards — meld or discard.';
     startTurnTimer(t);
     send(t);
     botAct(t);
@@ -639,12 +686,14 @@ module.exports = io => {
   }
 
   function botAct(t) {
-    if (t.phase !== 'playing' || t.drawChallenge) return;
+    if (t.phase !== 'playing' || t.paused || t.drawChallenge) return;
     const turnIdx = t.turn;
     const s = t.seats[turnIdx];
     if (!s || (!s.bot && s.id) || s.burned) return;
-    setTimeout(() => {
-      if (t.phase !== 'playing' || t.drawChallenge || t.seats[t.turn] !== s || s.burned) return;
+    clearTimeout(t.botTimer);
+    t.botTimer = setTimeout(() => {
+      t.botTimer = null;
+      if (t.phase !== 'playing' || t.paused || t.drawChallenge || t.seats[t.turn] !== s || s.burned) return;
       // Optional Bot Call Draw before drawing if eligible with very low deadwood
       if (!s._drew && s.hasExposedMeld && !s._drawBlocked) {
         evaluateBurnOrExempt(t, s);
@@ -745,7 +794,7 @@ module.exports = io => {
       const di = s.hand.indexOf(dumpCard);
       t.discard.push(s.hand.splice(di >= 0 ? di : 0, 1)[0]);
       endSeatTurn(t, s);
-      if (!s.burned && !s.hand.length) return finishByTongits(t, turnIdx, `${s.name} wins with Tongits!`);
+      if (checkTongitsAfterDiscard(t, turnIdx, `${s.name} wins with Tongits!`)) return;
       const alive = t.seats.map((seat, idx) => ({ seat, idx })).filter(({ seat }) => !seat.burned);
       if (alive.length === 1) return finishByLastEligible(t, alive[0].idx);
       if (!alive.length || !t.stock.length) return finishByStock(t);
@@ -764,7 +813,8 @@ module.exports = io => {
       if (!table) {
         const initSecs = [15, 30, 60].includes(Number(m.timer)) ? Number(m.timer) : 30;
         table = {
-          code, seats: [], phase: 'waiting', turn: 0, turnSeconds: initSecs, turnDeadline: null,
+          code, seats: [], phase: 'waiting', turn: 0, paused: false, pausedBy: null,
+          turnRemainingMs: null, challengeRemainingMs: null, turnSeconds: initSecs, turnDeadline: null,
           stock: [], discard: [], deadlineActive: false, firstMelderSeat: null, drawChallenge: null, breakdown: null,
           msg: 'Invite friends, or start now and bots fill the empty seats.'
         };
@@ -803,8 +853,45 @@ module.exports = io => {
       send(t);
     });
 
+    sock.on('togglePause', () => {
+      if (!t || t.phase !== 'playing') return;
+      const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
+      if (you < 0) return;
+      const byName = t.seats[you].name;
+      if (!t.paused) {
+        t.paused = true;
+        t.pausedBy = byName;
+        if (t.drawChallenge) {
+          t.challengeRemainingMs = t.drawChallenge.deadline ? Math.max(1000, t.drawChallenge.deadline - Date.now()) : null;
+          t.turnRemainingMs = null;
+        } else {
+          t.turnRemainingMs = t.turnDeadline ? Math.max(1000, t.turnDeadline - Date.now()) : null;
+          t.challengeRemainingMs = null;
+        }
+        clearTurn(t);
+        t.msg = `${byName} paused the game.`;
+        send(t);
+      } else {
+        t.paused = false;
+        t.pausedBy = null;
+        const remTurn = t.turnRemainingMs;
+        const remCh = t.challengeRemainingMs;
+        t.turnRemainingMs = null;
+        t.challengeRemainingMs = null;
+        t.msg = `${byName} resumed the game.`;
+        if (t.drawChallenge) {
+          scheduleChallengeBotsAndTimer(t, remCh);
+          send(t);
+        } else {
+          startTurnTimer(t, remTurn);
+          send(t);
+          botAct(t);
+        }
+      }
+    });
+
     sock.on('draw', fromDiscard => {
-      if (!t || t.phase !== 'playing' || t.drawChallenge) return;
+      if (!t || t.phase !== 'playing' || t.paused || t.drawChallenge) return;
       const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
       if (you < 0) return;
       const s = t.seats[you];
@@ -843,7 +930,7 @@ module.exports = io => {
     });
 
     sock.on('meld', cards => {
-      if (!t || t.phase !== 'playing' || t.drawChallenge) return;
+      if (!t || t.phase !== 'playing' || t.paused || t.drawChallenge) return;
       const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
       if (you < 0) return;
       const s = t.seats[you];
@@ -867,7 +954,7 @@ module.exports = io => {
     });
 
     sock.on('sapaw', payload => {
-      if (!t || t.phase !== 'playing' || t.drawChallenge || !payload) return;
+      if (!t || t.phase !== 'playing' || t.paused || t.drawChallenge || !payload) return;
       const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
       if (you < 0) return;
       const s = t.seats[you];
@@ -910,7 +997,7 @@ module.exports = io => {
     });
 
     sock.on('callDraw', () => {
-      if (!t || t.phase !== 'playing' || t.drawChallenge) return;
+      if (!t || t.phase !== 'playing' || t.paused || t.drawChallenge) return;
       const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
       if (you < 0) return;
       const s = t.seats[you];
@@ -938,7 +1025,7 @@ module.exports = io => {
     });
 
     sock.on('drawResponse', choice => {
-      if (!t || t.phase !== 'playing' || !t.drawChallenge) return;
+      if (!t || t.phase !== 'playing' || t.paused || !t.drawChallenge) return;
       const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
       if (you < 0 || you === t.drawChallenge.caller) return;
       const s = t.seats[you];
@@ -953,7 +1040,7 @@ module.exports = io => {
     });
 
     sock.on('discard', card => {
-      if (!t || t.phase !== 'playing' || t.drawChallenge) return;
+      if (!t || t.phase !== 'playing' || t.paused || t.drawChallenge) return;
       const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
       if (you < 0) return;
       const s = t.seats[you];
@@ -965,7 +1052,7 @@ module.exports = io => {
       s.hand.splice(i, 1);
       t.discard.push(c);
       endSeatTurn(t, s);
-      if (!s.burned && !s.hand.length) return finishByTongits(t, you, `${s.name} wins with Tongits!`);
+      if (checkTongitsAfterDiscard(t, you, `${s.name} wins with Tongits!`)) return;
       const alive = t.seats.map((seat, idx) => ({ seat, idx })).filter(({ seat }) => !seat.burned);
       if (alive.length === 1) return finishByLastEligible(t, alive[0].idx);
       if (!alive.length || !t.stock.length) return finishByStock(t);
@@ -978,12 +1065,12 @@ module.exports = io => {
       if (s) s.id = null;
       if (t.seats.every(x => !x.id)) {
         t.empty = setTimeout(() => { clearTurn(t); tables.delete(t.code); }, 60000);
-      } else if (t.drawChallenge && s && !s.burned) {
+      } else if (!t.paused && t.drawChallenge && s && !s.burned) {
         const idx = t.seats.indexOf(s);
         if (idx >= 0 && idx !== t.drawChallenge.caller && !t.drawChallenge.responses[idx]) {
           submitDrawResponse(t, idx, 'fold');
         }
-      } else if (t.seats[t.turn] === s && !s.burned) {
+      } else if (!t.paused && t.seats[t.turn] === s && !s.burned) {
         clearTurn(t); botAct(t);
       }
     });
