@@ -80,11 +80,11 @@ main{max-width:1180px}
 
 /* poker hints */
 .pkwrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:8px;align-items:start}
-.hints{background:#000a;border:1px solid var(--gold);border-radius:14px;padding:8px 10px;text-align:left;font-size:13px;margin-top:8px}
+.hints{align-self:end;position:relative;z-index:4;background:#000a;border:1px solid var(--gold);border-radius:14px;padding:8px 10px;text-align:left;font-size:13px;margin:0 -6px 102px 12px}
 .hints summary{cursor:pointer;color:var(--gold);font-weight:700;font-size:15px}
 .hints p{margin:8px 0}.hints ol{margin:4px 0;padding-left:28px;line-height:1.55}.hints li.on{background:#e0a91b;color:#1d1400;font-weight:700;border-radius:4px;padding-left:4px}
 .meter{height:7px;background:#fff2;border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--gold)}
-@media(max-width:900px){.pkwrap{display:block}.hints{position:fixed;left:4px;top:52px;z-index:8;max-width:230px;max-height:70vh;overflow:auto;background:#000e;margin:0}}
+@media(max-width:900px){.pkwrap{display:block}.hints{position:fixed;left:8px;top:auto;bottom:76px;z-index:8;max-width:230px;max-height:70vh;overflow:auto;background:#000e;margin:0}}
 .tb.ps{height:800px}.ps .p0{bottom:56px}
 @media(max-width:600px){.emo{position:static;justify-content:center;margin:6px auto;width:max-content;max-width:100%}.lb:before{display:none}}
 dialog{background:#1f120a;color:var(--ivory);border:2px solid var(--gold);border-radius:16px;max-width:520px;text-align:left}dialog::backdrop{background:#000b}
