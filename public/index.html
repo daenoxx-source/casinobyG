@@ -606,11 +606,13 @@ body:not(.lobby) main>.side.tongits .arena{
 .tongits .zone.z-left{align-items:flex-start;justify-content:center;padding-left:2px;min-width:0}
 .tongits .zone.z-right{align-items:flex-end;justify-content:center;padding-right:2px;min-width:0}
 .tongits .zone.z-mid{gap:4px;min-height:0}
-.tongits .who{background:#0006;border:1.5px solid #d8b76a66;border-radius:14px;padding:7px 9px;max-width:100%;box-sizing:border-box}
+.tongits .who{background:#0006;border:1.5px solid #d8b76a66;border-radius:14px;padding:7px 9px;max-width:100%;box-sizing:border-box;transition:box-shadow .2s,border-color .2s,background .2s}
+.tongits .who.on{border-color:#ffe27a;background:rgba(255,226,122,.16);box-shadow:0 0 0 3px #ffe27a,0 0 24px #ffd45a99}
 .tongits .piles{gap:10px;align-items:flex-end}
 .tongits .piles .spot,.tongits .piles .c{width:clamp(46px,calc(var(--cw)*.82),86px);height:clamp(64px,calc(var(--cw)*1.15),120px)}
 .tongits .discspot.can-eat{box-shadow:0 0 0 3px #ffe27a,0 0 18px #ffd45a88;border-color:#ffe27a}
-.tongits .dock{gap:4px;width:100%;max-width:100%;overflow:hidden}
+.tongits .dock{gap:4px;width:100%;max-width:100%;overflow:hidden;border-radius:14px;transition:box-shadow .2s,background .2s}
+.tongits .dock.on{background:rgba(255,226,122,.1);box-shadow:inset 0 0 0 2.5px #ffe27a,0 0 24px #ffd45a77}
 .tongits .dock .bar{padding:3px 6px;gap:4px;background:#0007}
 .tongits .dock .bar button{font-size:12px;padding:4px 9px;min-width:0;border-radius:7px;line-height:1.2}
 .tongits .hand-row{width:100%;max-width:100%;padding:18px 8px 0;height:calc(var(--cw)*1.4 + 18px);overflow:visible}
@@ -2248,20 +2250,20 @@ function uiTongits(){
       tgPlayerBanners(s,i,g)
       +(g.phase==='results'&&s.hand.length?row(s.hand.map(show).join('')):stackB(Math.min(s.count,9)))
       +`<div class="tg-meld-tray"><small>Melds</small>${melds(s,i)||'<small style="opacity:.4">None</small>'}</div>`,
-      g.turn===i&&!ch);
+      playing&&!ch&&g.turn===i);
   };
   const challengeBox=ch?`<div class="tg-challenge-box"><b>${esc(g.seats[ch.caller].name)} declared DRAW!</b><small>${needRespond?(canFight?'Choose FIGHT (compare unmatched points) or FOLD.':(p.burned?'You are BURNED and must FOLD.':'You have no eligible meld — you must FOLD.')):'Waiting for opponents to respond…'}</small>${needRespond?`<div class="row">${off('FIGHT!',"emit('drawResponse','fight')",canFight)}${btn('FOLD',"emit('drawResponse','fold')")}</div>`:''}</div>`:'';
   const myBanners=tgPlayerBanners(p,g.you,g);
   const pilesHtml=g.phase==='results'&&g.breakdown?'':`<div class="piles"><button class="spot meldslot" data-drop="meld" onclick="tgMeld()">Meld<br>here</button><div class="deckbox"><button class="c back stockdeck" aria-label="Draw stock" onclick="emit('draw',false)"></button><span class="deckn">${g.stock}</span><small>Stock</small></div><div class="discardbox"><button class="spot discspot ${canEat?'can-eat':''}" data-drop="discard" onclick="tgDiscardClick()">${g.discard!=null?showToss(g.discard):''}</button><small>Discard</small></div></div>`;
   const mid=`${timerBar}${pilesHtml}`
     +challengeBox
-    +status(mine?'Your turn · '+(g.drew?'meld, Sapaw, or discard':'draw a card or Call Draw'):g.msg||g.phase)
+    +status(mine?'Your turn':(g.msg||g.phase))
     +myBanners
     +tgBreakdownHtml(g)
     +`<div class="tg-meld-tray"><small>Your Melds</small>${melds(p,g.you)||'<small style="opacity:.45">None yet</small>'}</div>`
     +`<small class="${/Tongits/.test(p.result||'')?'big-win':''}">Your unmatched pts ${p.dead??'–'}${p.drawBlocked&&playing?' · Draw blocked (Sapaw)':''} ${esc(p.result||'')}</small>`;
   const hi=(dc!=null&&!picked.size)?drawnMeldHints(hand,dc):new Set();
-  app.innerHTML=`${roomPill()}<div class="side tongits"><div class="arena"><div class="zone z-left">${leftSeat!=null?oppCard(leftSeat):''}</div><div class="zone z-mid">${mid}</div><div class="zone z-right">${rightSeat!=null?oppCard(rightSeat):''}</div></div><div class="dock">${bar(a)+handRow(hand,conv,{highlight:hi,drawn:dc,flyIn:justDrew?dc:null})}</div></div>`;
+  app.innerHTML=`${roomPill()}<div class="side tongits"><div class="arena"><div class="zone z-left">${leftSeat!=null?oppCard(leftSeat):''}</div><div class="zone z-mid">${mid}</div><div class="zone z-right">${rightSeat!=null?oppCard(rightSeat):''}</div></div><div class="dock ${mine?'on':''}">${bar(a)+handRow(hand,conv,{highlight:hi,drawn:dc,flyIn:justDrew?dc:null})}</div></div>`;
 }
 
 /* ---------- pusoy ---------- */
