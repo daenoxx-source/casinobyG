@@ -1528,7 +1528,12 @@ body.uno-mode main{max-width:none!important;width:100vw!important;height:100dvh!
 .uno-st-name{font-size:12.5px;font-weight:800;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .uno-st-sub{font-size:10px;color:#94a3b8}
 .uno-st-wins{background:rgba(245,158,11,.18);border:1px solid rgba(245,158,11,.55);color:#fde68a;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:900;white-space:nowrap;flex:none}
-.uno-turn-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(245,158,11,.18);border:1px solid var(--uno-gold);color:#fcd34d;padding:5px 14px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.uno-turn-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(30,41,59,.88);border:1px solid #475569;color:#cbd5e1;padding:5px 14px;border-radius:999px;font-size:13px;font-weight:800;letter-spacing:.4px;white-space:nowrap;font-variant-numeric:tabular-nums;transition:background .2s,border-color .2s,color .2s,box-shadow .2s}
+.uno-turn-pill.is-mine{background:linear-gradient(135deg,rgba(6,78,59,.96),rgba(15,23,42,.95));border:1.5px solid #34d399;color:#ecfdf5;box-shadow:0 0 18px rgba(16,185,129,.52)}
+.uno-turn-pill.is-mine.warn{background:linear-gradient(135deg,rgba(159,18,57,.96),rgba(15,23,42,.95));border-color:#fb7185;color:#fff1f2;box-shadow:0 0 18px rgba(244,63,94,.52)}
+.uno-turn-dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;animation:unoDotPulse 1s ease-in-out infinite;flex-shrink:0}
+.uno-turn-pill.warn .uno-turn-dot,.uno-your-turn.warn .uno-turn-dot{background:#fb7185;box-shadow:0 0 8px #fb7185}
+@keyframes unoDotPulse{0%,100%{transform:scale(.85);opacity:.72}50%{transform:scale(1.22);opacity:1}}
 .uno-top-right{display:flex;align-items:center;gap:8px;justify-content:flex-end}
 .uno-btn-sm{background:#1e293b!important;color:#e2e8f0!important;border:1px solid #475569!important;padding:5px 10px!important;margin:0!important;border-radius:6px!important;font-size:12px!important;font-weight:700!important;cursor:pointer;transition:background .15s,border-color .15s}
 .uno-btn-sm:hover{background:#334155!important;border-color:var(--uno-gold)!important}
@@ -1616,6 +1621,8 @@ body.uno-mode main{max-width:none!important;width:100vw!important;height:100dvh!
 .uno-pod{position:absolute;transform:translate(-50%,-50%);background:var(--uno-panel);border:2px solid #334155;border-radius:12px;padding:6px 9px;margin:0!important;display:flex;align-items:center;gap:7px;width:clamp(124px,11.6vw,158px);z-index:18;transition:transform .16s,border-color .16s,box-shadow .16s;box-sizing:border-box;cursor:pointer;color:#f1f5f9;font-family:inherit;text-align:left}
 .uno-pod:hover{border-color:#64748b;box-shadow:0 6px 18px rgba(0,0,0,.55)}
 .uno-pod.is-active{border-color:var(--uno-gold);box-shadow:0 0 18px rgba(245,158,11,.72);transform:translate(-50%,-50%) scale(1.05);z-index:20}
+.uno-pod.is-swapping{border-color:#c084fc!important;box-shadow:0 0 0 3px rgba(192,132,252,.52),0 0 24px rgba(168,85,247,.82)!important;transform:translate(-50%,-50%) scale(1.07)!important;z-index:24!important;animation:unoSwapPulse .8s ease-in-out infinite alternate}
+@keyframes unoSwapPulse{from{box-shadow:0 0 0 2px rgba(192,132,252,.4),0 0 16px rgba(168,85,247,.6)}to{box-shadow:0 0 0 5px rgba(216,180,254,.65),0 0 28px rgba(192,132,252,.95)}}
 .uno-pod.is-danger:not(.is-eliminated){border-color:var(--neon-red);box-shadow:0 0 14px rgba(255,59,92,.5)}
 .uno-pod.is-eliminated{opacity:.38;filter:grayscale(1);border-color:#475569;cursor:default}
 .uno-pod-av{width:30px;height:30px;border-radius:50%;background:#1e293b;border:2px solid #64748b;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;overflow:hidden}
@@ -1632,7 +1639,21 @@ body.uno-mode main{max-width:none!important;width:100vw!important;height:100dvh!
 
 /* Bottom Local Player Dock (full fan width, zero horizontal scroll) */
 .uno-dock{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:min(1180px,98vw);display:flex;flex-direction:column;align-items:center;z-index:25;pointer-events:none}
-.uno-dock-hud{width:min(800px,92vw);display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:2px;padding:0 10px;box-sizing:border-box;pointer-events:auto}
+.uno-dock::before{content:'';position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);width:min(920px,96vw);height:168px;border-radius:36px 36px 0 0;pointer-events:none;z-index:-1;opacity:0;transition:opacity .25s ease}
+.uno-dock.is-my-turn::before{opacity:1;background:radial-gradient(ellipse at 50% 100%,rgba(16,185,129,.26) 0%,rgba(245,158,11,.1) 48%,transparent 75%);border-top:2px solid rgba(52,211,153,.62);animation:unoTurnHalo 1.7s ease-in-out infinite}
+.uno-dock.is-my-turn.warn::before{background:radial-gradient(ellipse at 50% 100%,rgba(244,63,94,.26) 0%,rgba(245,158,11,.12) 48%,transparent 75%);border-top-color:rgba(251,113,133,.72)}
+.uno-dock.is-swap-target::before{opacity:1;background:radial-gradient(ellipse at 50% 100%,rgba(168,85,247,.34) 0%,rgba(192,132,252,.14) 50%,transparent 76%);border-top:2.5px solid #c084fc;animation:unoTurnHalo .75s ease-in-out infinite}
+@keyframes unoTurnHalo{0%,100%{opacity:.74;filter:brightness(.95)}50%{opacity:1;filter:brightness(1.2)}}
+.uno-dock-hud{width:min(860px,94vw);display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:2px;padding:0 10px;box-sizing:border-box;pointer-events:auto}
+.uno-your-turn{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:linear-gradient(135deg,rgba(6,78,59,.96),rgba(15,23,42,.95));border:1.5px solid #34d399;box-shadow:0 0 16px rgba(16,185,129,.48),0 4px 12px rgba(0,0,0,.45);color:#ecfdf5;font-size:11.5px;font-weight:900;letter-spacing:.45px;white-space:nowrap;animation:unoTurnPop .34s cubic-bezier(.2,.9,.3,1.2) both}
+.uno-your-turn.warn{background:linear-gradient(135deg,rgba(159,18,57,.96),rgba(15,23,42,.95));border-color:#fb7185;color:#fff1f2;box-shadow:0 0 18px rgba(244,63,94,.52),0 4px 12px rgba(0,0,0,.45)}
+@keyframes unoTurnPop{from{transform:scale(.82) translateY(6px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.uno-your-turn-timer{width:46px;height:5px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;flex-shrink:0}
+.uno-your-turn-timer>i{display:block;height:100%;background:#34d399;transition:width .25s linear}
+.uno-your-turn-timer.urgent>i{background:#ff3b5c}
+#uno-local-sec{font-size:10.5px;color:#fde68a;font-variant-numeric:tabular-nums;font-weight:800}
+.uno-wait-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(15,23,42,.66);border:1px solid rgba(71,85,105,.55);color:#94a3b8;font-size:11px;font-weight:700;white-space:nowrap;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.uno-swap-pill{position:absolute;bottom:calc(100% + 22px);left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;padding:6px 15px;border-radius:999px;background:linear-gradient(135deg,rgba(76,29,149,.97),rgba(15,23,42,.97));border:1.5px solid #c4b5fd;color:#f5f3ff;font-size:12px;font-weight:800;letter-spacing:.28px;box-shadow:0 8px 24px rgba(0,0,0,.62),0 0 22px rgba(168,85,247,.58);white-space:nowrap;max-width:min(440px,88vw);overflow:hidden;text-overflow:ellipsis;z-index:32;pointer-events:none;animation:unoSwapPulse .8s ease-in-out infinite alternate}
 .uno-mercy-meter{background:var(--uno-panel);border:1px solid #334155;padding:2px 8px;border-radius:7px;display:flex;flex-direction:column;justify-content:center;gap:2px;width:170px;height:30px;font-size:25px;font-family:Verdana;box-sizing:border-box}
 .uno-mercy-text{font-size:8.5px;font-weight:800;line-height:1;display:flex;justify-content:space-between;color:#f1f5f9;gap:4px;white-space:nowrap}
 .uno-mercy-text .danger{color:#ff6b85}
@@ -1698,9 +1719,11 @@ body.uno-mode main{max-width:none!important;width:100vw!important;height:100dvh!
 .uno-fly-card::before{content:'';width:19px;height:29px;border-radius:50%;background:linear-gradient(135deg,#e11d48 0%,#9f1239 100%);transform:rotate(24deg);border:1.5px solid #fbbf24}
 .uno-fly-card.stack::before,.uno-fly-card.ko::before,.uno-fly-card.penalty::before,.uno-fly-card.timeout::before{background:linear-gradient(135deg,#f43f5e 0%,#881337 100%);border-color:#fda4af}
 .uno-fly-card.roulette::before{background:linear-gradient(135deg,#06b6d4 0%,#1d4ed8 100%);border-color:#67e8f9}
+.uno-fly-card.swap::before{background:linear-gradient(135deg,#a855f7 0%,#4c1d95 100%);border-color:#fde68a}
 .uno-draw-pop{position:fixed;top:0;left:0;pointer-events:none;z-index:92;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:900;letter-spacing:.35px;background:rgba(10,15,28,.94);border:1.5px solid #fbbf24;color:#fde68a;box-shadow:0 6px 18px rgba(0,0,0,.62);white-space:nowrap;will-change:transform,opacity}
 .uno-draw-pop.stack,.uno-draw-pop.ko,.uno-draw-pop.penalty,.uno-draw-pop.timeout{border-color:#fb7185;color:#fecdd3}
 .uno-draw-pop.roulette{border-color:#38bdf8;color:#bae6fd}
+.uno-draw-pop.swap{border-color:#c4b5fd;color:#ede9fe}
 
 /* Compact Rule Event Banner (positioned directly above the deck) */
 .uno-banner{position:absolute;bottom:calc(100% + 22px);left:50%;transform:translateX(-50%);background:linear-gradient(135deg,rgba(30,41,59,.96),rgba(15,23,42,.96));border:1.5px solid var(--neon-yellow);border-radius:10px;padding:5px 13px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(255,209,102,.32);z-index:26;pointer-events:none;white-space:nowrap;max-width:min(330px,82vw);overflow:hidden;text-overflow:ellipsis;animation:unoBannerPop 2.6s ease both}
@@ -1804,6 +1827,10 @@ body.uno-mode main{max-width:none!important;width:100vw!important;height:100dvh!
   .uno-deck-btn{width:68px;height:100px}
   .ucard{width:66px;height:98px}
   .uno-hand{min-height:118px;padding:22px 6px 4px}
+  .uno-dock-hud{flex-wrap:wrap;justify-content:center;gap:6px;padding:0 6px}
+  .uno-your-turn{order:-1;font-size:10.5px;padding:3px 10px;gap:6px}
+  .uno-your-turn-timer{width:34px}
+  .uno-wait-chip{display:none}
 }
 </style>
 </head>
@@ -2361,7 +2388,7 @@ function home(){
   clearInterval(uiTimer);uiTimer=null;
   chatOpen=false;lastRatingUpdate=null;scoredRoundKey='';
   closeGModal();
-  unoPendingWildCard=null;unoStandingsOpen=false;unoActiveBanner=null;unoLastBannerId=0;unoLastDrawFxId=0;unoDrawFxCode='';unoTipLeave();
+  unoPendingWildCard=null;unoStandingsOpen=false;unoActiveBanner=null;unoLastBannerId=0;unoLastDrawFxId=0;unoDrawFxCode='';unoLastSwapFxId=0;unoSwapFxCode='';unoWasMyTurn=false;unoTipLeave();
   if(sock){sock.removeAllListeners?.();sock.disconnect();sock=null}
   G=null;game='';dealt='';overAt=0;heard=null;ended=false;greeted='';dragging=false;pending=false;solSel=null;boardSel=null;
   app.classList.remove('deal');document.querySelector('.shuffle')?.remove();document.querySelectorAll('.float,.ghost,.quick-chat').forEach(e=>e.remove());
@@ -2472,7 +2499,7 @@ function connect(g,code,create,missing){
   clearTimeout(dealTimer);dealTimer=null;
   clearTimeout(unoBannerTimer);unoBannerTimer=null;
   closeGModal();
-  unoPendingWildCard=null;unoActiveBanner=null;unoLastBannerId=0;unoLastDrawFxId=0;unoDrawFxCode='';unoTipLeave();
+  unoPendingWildCard=null;unoActiveBanner=null;unoLastBannerId=0;unoLastDrawFxId=0;unoDrawFxCode='';unoLastSwapFxId=0;unoSwapFxCode='';unoWasMyTurn=false;unoTipLeave();
   if(g==='unonomercy')unoTutorialOpen=true;
   if(sock){sock.removeAllListeners?.();sock.disconnect();sock=null}
   G=null;game='';dealt='';dragging=false;pending=false;
@@ -3562,7 +3589,7 @@ let unoTutorialOpen=true,unoStandingsOpen=false,unoThemeAlt=false,unoPendingWild
 let unoReminderGlow=!!store('unoReminderGlow',false);
 function unoToggleReminderGlow(){unoReminderGlow=!unoReminderGlow;keep('unoReminderGlow',unoReminderGlow);render()}
 let unoHandOrder=[],unoLastDealId=-1,unoResizeRaf=0;
-let unoTipTimer=null,unoTipEl=null,unoLastDrawFxId=0,unoDrawFxCode='';
+let unoTipTimer=null,unoTipEl=null,unoLastDrawFxId=0,unoDrawFxCode='',unoLastSwapFxId=0,unoSwapFxCode='',unoWasMyTurn=false;
 function unoCardTipInfo(c,g){
   const col=c.color==='W'?'':({R:'Red',B:'Blue',G:'Green',Y:'Yellow'}[c.color]||'');
   const playing=g&&g.phase==='playing';
@@ -3694,6 +3721,55 @@ function unoPlayDrawFx(fx,g){
     }
     setTimeout(()=>card.remove(),delay+640);
   }
+}
+function unoPlaySwapFx(fx,g){
+  if(!fx||fx.stage!=='done'||game!=='unonomercy')return;
+  const seatEl=idx=>(idx===g.you&&!g.spectator)
+    ?(app.querySelector('.uno-hand')||app.querySelector('.uno-dock'))
+    :app.querySelector(`.uno-pod[data-seat="${idx}"]`);
+  const aEl=seatEl(fx.from),bEl=seatEl(fx.to);
+  if(!aEl||!bEl)return;
+  const ar=aEl.getBoundingClientRect(),br=bEl.getBoundingClientRect();
+  if(!ar.width||!br.width)return;
+  const ax=ar.left+ar.width/2,ay=ar.top+Math.min(ar.height/2,58);
+  const bx=br.left+br.width/2,by=br.top+Math.min(br.height/2,58);
+  const mx=(ax+bx)/2,my=(ay+by)/2;
+  const pop=document.createElement('div');
+  pop.className='uno-draw-pop swap';
+  pop.textContent='⇄ SWAPPED!';
+  document.body.appendChild(pop);
+  const pw=pop.offsetWidth||84;
+  if(pop.animate){
+    const pa=pop.animate([
+      {transform:`translate3d(${mx-pw/2}px,${my-12}px,0) scale(.7)`,opacity:0},
+      {transform:`translate3d(${mx-pw/2}px,${my-26}px,0) scale(1.12)`,opacity:1,offset:0.25},
+      {transform:`translate3d(${mx-pw/2}px,${my-48}px,0) scale(1)`,opacity:0}
+    ],{duration:950,easing:'cubic-bezier(.22,.9,.32,1)',fill:'forwards'});
+    pa.onfinish=()=>pop.remove();
+  }
+  setTimeout(()=>pop.remove(),1080);
+  const launch=(sx,sy,tx,ty,bend)=>{
+    for(let i=0;i<3;i++){
+      const card=document.createElement('div');
+      card.className='uno-fly-card swap';
+      card.style.opacity='0';
+      document.body.appendChild(card);
+      const midX=(sx+tx)/2+bend*(38+i*14);
+      const midY=(sy+ty)/2-32-i*8;
+      const delay=i*75;
+      if(card.animate){
+        const anim=card.animate([
+          {transform:`translate3d(${sx-16}px,${sy-23}px,0) rotate(${bend*-14}deg) scale(.8)`,opacity:0},
+          {transform:`translate3d(${midX-16}px,${midY-23}px,0) rotate(${bend*22}deg) scale(1.08)`,opacity:1,offset:0.5},
+          {transform:`translate3d(${tx-16}px,${ty-23}px,0) rotate(${bend*10}deg) scale(.72)`,opacity:0}
+        ],{duration:580,delay,easing:'cubic-bezier(.22,.85,.35,1)',fill:'both'});
+        anim.onfinish=()=>card.remove();
+      }
+      setTimeout(()=>card.remove(),delay+700);
+    }
+  };
+  launch(ax,ay,bx,by,1);
+  launch(bx,by,ax,ay,-1);
 }
 function unoSyncHandOrder(hand,dealId){
   const ids=(hand||[]).map(c=>c.id);
@@ -3928,6 +4004,20 @@ function uiUnoNoMercy(){
     unoLastDrawFxId=g.drawFx.id;
     pendingDrawFx=g.drawFx;
   }
+  let pendingSwapFx=null;
+  if(g.code!==unoSwapFxCode){
+    unoSwapFxCode=g.code||'';
+    unoLastSwapFxId=g.swapFx?g.swapFx.id:0;
+  }else if(g.swapFx&&g.swapFx.id>unoLastSwapFxId){
+    unoLastSwapFxId=g.swapFx.id;
+    if(g.swapFx.stage==='done')pendingSwapFx=g.swapFx;
+    else if(g.swapFx.stage==='preview'&&!isSpec&&(g.swapFx.from===g.you||g.swapFx.to===g.you))tune([523,659,523],'triangle',.08);
+  }
+  if(myTurn&&!unoWasMyTurn&&playing&&!g.pending){
+    tune([587,880],'sine',.065);
+  }
+  unoWasMyTurn=!!(myTurn&&playing);
+  const swapPub=playing&&g.pendingPublic?.type==='swap'?g.pendingPublic:null;
   const dirRev=g.direction===-1;
   const arrowPulse=playing&&(g.turn!==unoLastTurn||g.direction!==unoLastDir);
   if(playing){unoLastTurn=g.turn;unoLastDir=g.direction;}
@@ -3936,12 +4026,13 @@ function uiUnoNoMercy(){
   const pods=others.map((si,idx)=>{
     const s=g.seats[si],pt=coords[idx]||{x:50,y:10};
     const isAct=playing&&g.turn===si&&!s.eliminated;
+    const isSwapping=!!(swapPub&&(swapPub.seat===si||(swapPub.stage==='preview'&&swapPub.target===si)));
     const isDanger=!s.eliminated&&s.count>=20;
     const pillCls=s.count>=20?'high':s.count>=10?'mid':'';
     const countText=s.eliminated?'OUT':(s.count>=20?`${s.count}/25`:s.count);
-    const subText=s.eliminated?'KNOCKED OUT':(isAct?'ACTIVE TURN':`Seat ${s.seatNum}`);
+    const subText=s.eliminated?'KNOCKED OUT':(isSwapping?(swapPub.stage==='preview'?'⇄ SWAPPING…':'⇄ PICKING…'):(isAct?'ACTIVE TURN':`Seat ${s.seatNum}`));
     const av=clean(s.av);
-    return `<button type="button" class="uno-pod${isAct?' is-active':''}${isDanger?' is-danger':''}${s.eliminated?' is-eliminated':''}" data-seat="${si}" style="left:${pt.x}%;top:${pt.y}%" ${!isSpec&&playing&&me_&&!me_.eliminated&&!s.eliminated?`onclick="emit('catchUno',${si})"`:'disabled'} aria-label="${esc(s.name)} (${s.count} cards)">
+    return `<button type="button" class="uno-pod${isAct?' is-active':''}${isSwapping?' is-swapping':''}${isDanger?' is-danger':''}${s.eliminated?' is-eliminated':''}" data-seat="${si}" style="left:${pt.x}%;top:${pt.y}%" ${!isSpec&&playing&&me_&&!me_.eliminated&&!s.eliminated?`onclick="emit('catchUno',${si})"`:'disabled'} aria-label="${esc(s.name)} (${s.count} cards)">
       ${s.saidUno&&!s.eliminated&&s.count===1?`<span class="uno-said-badge">UNO ✓</span>`:''}
       <div class="uno-pod-av">${av.startsWith('data:')?`<img src="${av}" alt="">`:av}</div>
       <div class="uno-pod-meta">
@@ -4108,7 +4199,7 @@ function uiUnoNoMercy(){
       </div>
       ${unoPendingWildCard!=null?`<div class="uno-modal-actions"><button class="uno-sec-btn" onclick="unoCancelWild()">Cancel</button></div>`:''}
     </div></div>`;
-  }else if(g.phase==='playing'&&!isSpec&&g.pending?.type==='swap'){
+  }else if(g.phase==='playing'&&!isSpec&&g.pending?.type==='swap'&&g.pending.stage!=='preview'){
     const targets=g.seats.map((s,i)=>({s,i})).filter(x=>x.i!==g.you&&!x.s.eliminated);
     modal=`<div class="uno-modal-bg"><div class="uno-modal" style="max-width:480px;text-align:center">
       <h2>7 Played — Swap Hands!</h2>
@@ -4131,6 +4222,21 @@ function uiUnoNoMercy(){
   const banner=unoActiveBanner?`<div class="uno-banner ${unoActiveBanner.kind}"><b>${esc(unoActiveBanner.title)}</b><span>${esc(unoActiveBanner.subtitle)}</span></div>`:'';
   const curName=g.seats[g.turn]?.name||'Waiting';
   const deckNeedsAction=myTurn&&!g.pending&&(g.stack>0||!playable.size);
+  const myTurnWarn=myTurn&&(g.stack>0||(!g.pending&&!playable.size));
+  const myTurnText=myTurn
+    ?(g.pending?.type==='swap'?(g.pending.stage==='preview'?'SWAPPING…':'PICK SWAP TARGET')
+      :g.pending?.type==='color'?'PICK A COLOR'
+      :g.pending?.type==='roulette'?'PICK ROULETTE COLOR'
+      :g.stack>0?`TAKE +${g.stack} OR STACK`
+      :!playable.size?'DRAW A CARD'
+      :'YOUR TURN')
+    :'';
+  const mySwapActive=!!(swapPub&&swapPub.stage==='preview'&&!isSpec&&(swapPub.seat===g.you||swapPub.target===g.you));
+  const swapPillHTML=swapPub
+    ?(swapPub.stage==='preview'
+      ?`<div class="uno-swap-pill">⇄ Swapping: ${esc(swapPub.seat===g.you&&!isSpec?'You':swapPub.name)} ↔ ${esc(swapPub.target===g.you&&!isSpec?'You':(swapPub.targetName||'Player'))}${g.swapFx&&g.swapFx.stage==='preview'?` (${g.swapFx.fromCount} ↔ ${g.swapFx.toCount})`:''}</div>`
+      :(swapPub.seat!==g.you?`<div class="uno-swap-pill">⇄ ${esc(swapPub.name)} is choosing someone to swap with…</div>`:''))
+    :'';
   const myCount=me_?.count||0;
   const mercyPct=Math.min(100,(myCount/25)*100);
   const mercyCol=myCount>=20?'#ff3b5c':(myCount>=12?'#ffd166':'#2ee59d');
@@ -4142,10 +4248,11 @@ function uiUnoNoMercy(){
         <span class="uno-badge">ROOM #${esc(g.code)}</span>
         <span class="uno-badge danger">NO MERCY • ${g.seats.length||g.targetPlayers}P • 25 KO</span>
       </div>
-      <div class="uno-turn-pill">
+      <div class="uno-turn-pill${myTurn?' is-mine':''}${myTurnWarn?' warn':''}">
         <span class="uno-dir-chip${dirRev?' rev':''}" title="${dirRev?'Counter-clockwise':'Clockwise'}">${unoArrowSVG}</span>
-        <span>${playing?`${esc(curName.toUpperCase())}'S TURN`:'WAITING IN LOBBY'}</span>
-        <span id="uno-turn-sec">${g.turnSeconds}s</span>
+        ${myTurn?'<span class="uno-turn-dot" aria-hidden="true"></span>':''}
+        <span>${playing?(myTurn?myTurnText:`${esc(curName.toUpperCase())}'S TURN`):'WAITING IN LOBBY'}</span>
+        <span id="uno-turn-sec">${g.turnDeadline?`${g.turnSeconds}s`:''}</span>
       </div>
       <div class="uno-top-right">
         <button type="button" class="uno-glow-toggle${unoReminderGlow?' on':''}" onclick="unoToggleReminderGlow()" title="Optional subtle glow on UNO! button when holding 1 card">${unoReminderGlow?'✨ Glow':'Glow'}</button>
@@ -4165,7 +4272,7 @@ function uiUnoNoMercy(){
         <span class="uno-rail-arrow left${dirRev?' rev':''}${arrowPulse?' pulse':''}" aria-hidden="true">${unoArrowSVG}</span>
       </div>
       <div class="uno-center">
-        ${banner}
+        ${swapPillHTML||banner}
         <div class="uno-piles">
           <div class="uno-pile-col">
             <button class="uno-deck-btn${deckNeedsAction?' pulse':''}" ${deckNeedsAction?'':'disabled'} onclick="emit('draw')" title="${deckNeedsAction?(g.stack>0?`Take +${g.stack} penalty stack`:'Draw until you hit a playable card'):(myTurn&&!g.pending?'Play a highlighted card first':'Not your turn')}" aria-label="Draw pile">
@@ -4185,7 +4292,7 @@ function uiUnoNoMercy(){
       </div>
       ${pods}
       <div class="uno-log" aria-label="Live action log">${logHTML||'<div class="uno-log-line">• Waiting for match to start…</div>'}</div>
-      <div class="uno-dock">
+      <div class="uno-dock${myTurn?' is-my-turn':''}${myTurnWarn?' warn':''}${mySwapActive?' is-swap-target':''}">
         ${isSpec
           ?`<div class="uno-spectator-bar"><span>👁</span><span><b>SPECTATING</b> — You will automatically join next round!</span></div>`
           :`<div class="uno-dock-hud">
@@ -4193,6 +4300,13 @@ function uiUnoNoMercy(){
               <div class="uno-mercy-text"><span>MERCY DANGER</span><span class="${myCount>=20?'danger':''}">${myCount}/25</span></div>
               <div class="uno-mercy-track"><div class="uno-mercy-fill" style="width:${mercyPct}%;background:${mercyCol}"></div></div>
             </div>
+            ${myTurn
+              ?`<div class="uno-your-turn${myTurnWarn?' warn':''}" role="status" aria-live="polite">
+                  <span class="uno-turn-dot" aria-hidden="true"></span>
+                  <span>${esc(myTurnText)}</span>
+                  ${g.turnDeadline?`<div class="uno-your-turn-timer"><i id="uno-local-bar" style="width:100%"></i></div><span id="uno-local-sec">${g.turnSeconds}s LEFT</span>`:''}
+                </div>`
+              :(playing?`<div class="uno-wait-chip">Waiting for ${esc(curName)}…</div>`:'')}
             <div class="uno-dock-actions">
               ${myTurn&&g.stack>0?`<button class="uno-take-btn" onclick="emit('draw')">TAKE +${g.stack}</button>`:''}
               <button type="button" class="uno-sort-btn" ${nH<2?'disabled':''} onclick="unoSortHand()" title="Sort hand by color and card type">⇅ Sort</button>
@@ -4206,6 +4320,7 @@ function uiUnoNoMercy(){
   </div>`;
   const logEl=app.querySelector('.uno-log');if(logEl)logEl.scrollTop=logEl.scrollHeight;
   if(pendingDrawFx)requestAnimationFrame(()=>unoPlayDrawFx(pendingDrawFx,g));
+  if(pendingSwapFx)requestAnimationFrame(()=>unoPlaySwapFx(pendingSwapFx,g));
 }
 
 try{theme();home();const qCode=new URLSearchParams(location.search).get('code');if(qCode)joinByCode(qCode)}catch(e){console.error(e);app.innerHTML='<p style="padding:20px">Load error: '+esc(e.message)+'</p><p><button onclick="location.reload()">Reload</button></p>'}

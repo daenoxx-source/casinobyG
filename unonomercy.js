@@ -113,6 +113,18 @@ module.exports = io => {
     t.drawFx = { id: ++t.drawFxId, seat, count: n, kind, at: Date.now() };
   }
 
+  function pushSwapFx(t, from, to, stage, fromCount, toCount) {
+    t.swapFx = {
+      id: ++t.swapFxId,
+      from,
+      to,
+      stage,
+      fromCount: Number(fromCount) || 0,
+      toCount: Number(toCount) || 0,
+      at: Date.now()
+    };
+  }
+
   function refillDrawIfNeeded(t) {
     if (t.drawPile.length > 0) return;
     const aside = Array.isArray(t.asidePile) ? t.asidePile : (t.asidePile = []);
@@ -166,8 +178,10 @@ module.exports = io => {
   function endRound(t, winIdx, reason) {
     clearTimeout(t.turnTimer);
     clearTimeout(t.botTimer);
+    clearTimeout(t.swapTimer);
     t.turnTimer = null;
     t.botTimer = null;
+    t.swapTimer = null;
     t.turnDeadline = null;
     t.pending = null;
     t.phase = 'results';
@@ -269,6 +283,17 @@ module.exports = io => {
       winReason: t.winReason,
       banner: t.banner,
       drawFx: t.drawFx || null,
+      swapFx: t.swapFx || null,
+      pendingPublic: t.phase === 'playing' && t.pending?.type === 'swap'
+        ? {
+            type: 'swap',
+            seat: t.turn,
+            name: t.seats[t.turn]?.name || 'Player',
+            stage: t.pending.stage || 'picking',
+            target: Number.isInteger(t.pending.targetIdx) ? t.pending.targetIdx : null,
+            targetName: Number.isInteger(t.pending.targetIdx) ? (t.seats[t.pending.targetIdx]?.name || 'Player') : null
+          }
+        : null,
       log: t.log.slice(-24),
       seats: t.seats.map((s, i) => ({
         seatNum: i + 1,
@@ -317,6 +342,8 @@ module.exports = io => {
 
   function advanceTurn(t, steps = 1) {
     if (checkVictory(t)) return;
+    clearTimeout(t.swapTimer);
+    t.swapTimer = null;
     t.pending = null;
     if (steps === 0) {
       // Skip Everyone: current player keeps turn
@@ -357,6 +384,7 @@ module.exports = io => {
     if (!s || s.eliminated) return;
 
     if (t.pending) {
+      if (t.pending.type === 'swap' && t.pending.stage === 'preview') return;
       if (t.pending.type === 'color') {
         const col = dominantColor(s.hand);
         if (isTimeout) addLog(t, `${s.name} timed out — chose ${COLOR_NAMES[col]}.`, 'info');
@@ -372,7 +400,7 @@ module.exports = io => {
         if (!targets.length) return advanceTurn(t, 1);
         targets.sort((a, b) => a.s.hand.length - b.s.hand.length);
         if (isTimeout) addLog(t, `${s.name} timed out — auto-swapped.`, 'info');
-        return resolvePendingSwap(t, seatIdx, targets[0].i);
+        return startSwapPreview(t, seatIdx, targets[0].i, 1250);
       }
     }
 
@@ -516,8 +544,9 @@ module.exports = io => {
       }
       t.discardPile.push(s.hand.splice(s.hand.findIndex(x => x.id === found.id), 1)[0]);
       t.activeColor = found.color;
-      t.pending = { type: 'swap' };
+      t.pending = { type: 'swap', stage: 'picking' };
       t.msg = `${s.name}: Played 7 — choose a player to swap hands with!`;
+      pushBanner(t, 'swap', '7 — SWAP!', `${s.name} is choosing someone to swap with…`, seatIdx);
       scheduleTurn(t);
       return send(t);
     }
@@ -579,17 +608,42 @@ module.exports = io => {
     advanceTurn(t, 1);
   }
 
+  function startSwapPreview(t, seatIdx, targetIdx, delayMs = 1400) {
+    if (!t.pending || t.pending.type !== 'swap' || t.pending.stage === 'preview') return;
+    const s = t.seats[seatIdx];
+    const target = t.seats[targetIdx];
+    if (!s || !target || target.eliminated || targetIdx === seatIdx) return;
+    clearTimeout(t.turnTimer);
+    clearTimeout(t.botTimer);
+    clearTimeout(t.swapTimer);
+    t.turnTimer = null;
+    t.botTimer = null;
+    t.turnDeadline = null;
+    t.pending = { type: 'swap', stage: 'preview', targetIdx };
+    t.msg = `${s.name} is swapping hands with ${target.name}!`;
+    pushSwapFx(t, seatIdx, targetIdx, 'preview', s.hand.length, target.hand.length);
+    pushBanner(t, 'swap', 'SWAPPING HANDS…', `${s.name} ↔ ${target.name} (${s.hand.length} ↔ ${target.hand.length})`, seatIdx);
+    send(t);
+    t.swapTimer = setTimeout(() => {
+      t.swapTimer = null;
+      resolvePendingSwap(t, seatIdx, targetIdx);
+    }, delayMs);
+  }
+
   function resolvePendingSwap(t, seatIdx, targetIdx) {
     if (!t.pending || t.pending.type !== 'swap') return;
     const s = t.seats[seatIdx];
     const target = t.seats[targetIdx];
     if (!target || target.eliminated || targetIdx === seatIdx) return;
+    clearTimeout(t.swapTimer);
+    t.swapTimer = null;
     t.pending = null;
     const tmp = s.hand;
     s.hand = target.hand;
     target.hand = tmp;
     s.saidUno = false;
     target.saidUno = false;
+    pushSwapFx(t, seatIdx, targetIdx, 'done', s.hand.length, target.hand.length);
     addLog(t, `${s.name} swapped hands with ${target.name} (${s.hand.length} ↔ ${target.hand.length})!`, 'special');
     pushBanner(t, 'swap', 'HAND SWAP!', `${s.name} ↔ ${target.name}`, seatIdx);
     if (checkVictory(t)) return;
@@ -698,16 +752,17 @@ module.exports = io => {
       const targets = aliveSeats(t).filter(x => x.i !== seatIdx);
       if (!targets.length) return advanceTurn(t, 1);
       if (swapTarget != null && !t.seats[swapTarget]?.eliminated && swapTarget !== seatIdx) {
-        t.pending = { type: 'swap' };
-        return resolvePendingSwap(t, seatIdx, swapTarget);
+        t.pending = { type: 'swap', stage: 'picking' };
+        return startSwapPreview(t, seatIdx, swapTarget, 1500);
       }
       if (s.bot || !s.id) {
         targets.sort((a, b) => a.s.hand.length - b.s.hand.length);
-        t.pending = { type: 'swap' };
-        return resolvePendingSwap(t, seatIdx, targets[0].i);
+        t.pending = { type: 'swap', stage: 'picking' };
+        return startSwapPreview(t, seatIdx, targets[0].i, 1500);
       }
-      t.pending = { type: 'swap' };
+      t.pending = { type: 'swap', stage: 'picking' };
       t.msg = `${s.name}: Choose a player to swap hands with!`;
+      pushBanner(t, 'swap', '7 — SWAP!', `${s.name} is choosing someone to swap with…`, seatIdx);
       scheduleTurn(t);
       return send(t);
     }
@@ -787,11 +842,14 @@ module.exports = io => {
     t.direction = 1; // clockwise
     t.stack = 0;
     t.stackTopValue = 0;
+    clearTimeout(t.swapTimer);
+    t.swapTimer = null;
     t.pending = null;
     t.winner = null;
     t.winReason = null;
     t.banner = null;
     t.drawFx = null;
+    t.swapFx = null;
     t.log = [];
     t.startedAt = Date.now();
     t.ended = null;
@@ -863,6 +921,9 @@ module.exports = io => {
           bannerId: 0,
           drawFx: null,
           drawFxId: 0,
+          swapFx: null,
+          swapFxId: 0,
+          swapTimer: null,
           host: m.token.slice(0, 40),
           msg: 'Set player count (6–14), ready up, and start!'
         };
@@ -1017,7 +1078,7 @@ module.exports = io => {
     sock.on('pickSwap', targetIdx => {
       const idx = myIdx();
       if (!t || t.phase !== 'playing' || idx < 0 || idx !== t.turn) return;
-      resolvePendingSwap(t, idx, Number(targetIdx));
+      startSwapPreview(t, idx, Number(targetIdx), 1200);
     });
 
     sock.on('draw', () => {
@@ -1125,9 +1186,10 @@ module.exports = io => {
         t.empty = setTimeout(() => {
           clearTimeout(t.turnTimer);
           clearTimeout(t.botTimer);
+          clearTimeout(t.swapTimer);
           tables.delete(t.code);
         }, 60000);
-      } else if (s && t.phase === 'playing' && t.seats[t.turn] === s) {
+      } else if (s && t.phase === 'playing' && t.seats[t.turn] === s && !(t.pending?.type === 'swap' && t.pending.stage === 'preview')) {
         clearTimeout(t.botTimer);
         t.botTimer = setTimeout(() => autoResolveTurn(t, t.turn, false), 500);
       }
