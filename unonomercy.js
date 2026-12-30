@@ -736,11 +736,10 @@ module.exports = io => {
           saidUno: false
         };
         const botIdx = table.seats.findIndex(x => x.bot);
-        if (table.phase === 'waiting' && table.seats.length < MAX_PLAYERS) {
+        if (table.phase === 'waiting' || table.phase === 'results') {
           if (botIdx >= 0) table.seats[botIdx] = person;
-          else table.seats.push(person);
-        } else if (table.phase === 'results' && botIdx >= 0) {
-          table.seats[botIdx] = person;
+          else if (table.seats.length < MAX_PLAYERS) table.seats.push(person);
+          else return sock.emit('full');
         } else {
           return sock.emit('full');
         }

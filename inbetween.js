@@ -129,10 +129,15 @@ module.exports = io => {
       token = m.token.slice(0, 40);
       let s = table.seats.find(x => x.token === token);
       if (!s) {
-        if (table.seats.length >= 6) return sock.emit('full');
         const av = typeof m.av === 'string' && m.av.length < 9 ? m.av : '😎';
-        s = person(token, sock.id, String(m.name || 'Player').slice(0, 12), av, false); // joins the next round
-        table.seats.push(s);
+        const bi = table.seats.findIndex(x => x.bot);
+        if (table.seats.length < 6) {
+          s = person(token, sock.id, String(m.name || 'Player').slice(0, 12), av, false); // joins the next round
+          table.seats.push(s);
+        } else if (bi >= 0 && table.phase !== 'turn') {
+          s = person(token, sock.id, String(m.name || 'Player').slice(0, 12), av, false);
+          table.seats[bi] = s;
+        } else return sock.emit('full');
       } else s.id = sock.id;
       t = table; clearTimeout(t.empty);
       if (t.phase === 'waiting' && t.seats.length >= 2) return startRound(t);

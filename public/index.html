@@ -1122,8 +1122,19 @@ function profile(){
 
 /* ---------- lobby and connection ---------- */
 let sock=null,game='',G=null,rows,round,sel=new Set(),token='',navToken=0,overTimer=null,dealTimer=null;
+const newTok=()=>Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
 try{token=sessionStorage.getItem('tk')||''}catch{}
-if(!token){token=Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);try{sessionStorage.setItem('tk',token)}catch{}}
+if(!token){token=newTok();try{sessionStorage.setItem('tk',token)}catch{}}
+try{
+  if(typeof BroadcastChannel!=='undefined'){
+    const bc=new BroadcastChannel('casinobyg-tk');
+    bc.onmessage=e=>{
+      if(e.data?.type==='who'&&e.data.tk===token)bc.postMessage({type:'used',tk:token});
+      else if(e.data?.type==='used'&&e.data.tk===token&&!sock){token=newTok();try{sessionStorage.setItem('tk',token)}catch{}}
+    };
+    bc.postMessage({type:'who',tk:token});
+  }
+}catch{}
 const btn=(t,f)=>`<button onclick="${f}">${t}</button>`,emit=(...a)=>sock?.emit(...a);
 const TITLE={bj:'Blackjack',inbetween:'In-Between',lucky9:'Lucky 9',unggoy:'Unggoy-Unggoy',poker:'Texas Hold’em',pusoy:'Pusoy',tongits:'Tongits',solitaire:'Solitaire',chess:'Chess',checkers:'Checkers',unonomercy:'UNO No Mercy by G'};
 let myCode='';
@@ -1520,9 +1531,16 @@ function home(){
   </div>`;
   fetch('/rooms').then(r=>r.json()).then(x=>{if(myNav!==navToken)return;const e=document.getElementById('rooms');if(e)e.textContent=x.n}).catch(()=>{});
 }
-function copyCode(c,b){navigator.clipboard?.writeText(c).then(()=>b.textContent='Copied')}
-async function joinCode(){
-  const code=document.getElementById('t').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+function copyCode(c,b){
+  const done=()=>{if(b)b.textContent='Copied'};
+  if(navigator.clipboard?.writeText){navigator.clipboard.writeText(c).then(done).catch(()=>fallbackCopy(c,done))}
+  else fallbackCopy(c,done);
+}
+function fallbackCopy(txt,done){
+  try{const t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;opacity:0';document.body.append(t);t.select();document.execCommand('copy');t.remove();done()}catch{}
+}
+async function joinByCode(raw){
+  const code=String(raw||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(!code)return notify('Type the room code.');
   const myNav=navToken;
   try{
@@ -1532,6 +1550,7 @@ async function joinCode(){
     connect(g,code,false,()=>{home();notify('That room just closed.')});
   }catch{if(myNav===navToken)notify('The server did not answer. Try again in a moment.')}
 }
+async function joinCode(){return joinByCode(document.getElementById('t')?.value)}
 function openGame(g){connect(g,myCode||newCode(),true)}
 function connect(g,code,create,missing){
   const myNav=++navToken;
@@ -1544,20 +1563,25 @@ function connect(g,code,create,missing){
   if(sock){sock.removeAllListeners?.();sock.disconnect();sock=null}
   G=null;game='';dealt='';dragging=false;pending=false;
   app.classList.remove('deal');document.querySelector('.shuffle')?.remove();document.querySelectorAll('.float,.ghost').forEach(e=>e.remove());
-  if(!window.io){ // socket script still downloading
-    app.innerHTML='<div class="loading-screen"><div class="spin"></div><p>Connecting…</p></div>';document.body.className='';
-    const s=document.getElementById('io');
+  if(!window.io){ // socket script still downloading or needs reload
+    app.innerHTML='<div class="loading-screen"><div class="spin"></div><p>Connecting…</p><button type="button" onclick="home()">← Lobby</button></div>';document.body.className='';
+    let s=document.getElementById('io');
+    if(!s||s.dataset.failed){
+      s?.remove();
+      s=document.createElement('script');s.id='io';s.async=true;s.src='/socket.io/socket.io.min.js';
+      document.head.appendChild(s);
+    }
     s.addEventListener('load',()=>{if(myNav===navToken)connect(g,code,create,missing)},{once:true});
-    s.addEventListener('error',()=>{if(myNav===navToken){home();notify('Could not reach the game server. Refresh and try again.')}},{once:true});
+    s.addEventListener('error',()=>{s.dataset.failed='1';if(myNav===navToken){home();notify('Could not reach the game server. Refresh and try again.')}},{once:true});
     return;
   }
   const level=store('level','Normal');
   game=g;round=0;myCode=code;solSel=null;heard=null;ended=false;greeted='';overAt=0;betAmt=0;chatOpen=false;lastRatingUpdate=null;scoredRoundKey='';lastTickSec=-1;clearToasts();order=[];picked=new Set();sel=new Set();rows=[[],[],[]];boardSel=null;document.body.className='';
   app.innerHTML=`<div class="loading-screen"><div class="spin"></div><p>Opening ${esc(TITLE[g])}…</p><p>Room ${esc(code)}</p></div>`;
-  const s=sock=io(g==='bj'?'/':'/'+g,{forceNew:true,transports:['websocket','polling'],timeout:8000});
+  const s=sock=io(g==='bj'?'/':'/'+g,{forceNew:true,transports:['polling','websocket'],timeout:10000});
   const alive=()=>s===sock&&myNav===navToken;
   s.on('connect',()=>{if(alive())s.emit('join',{token,av:me.av,name:me.name,code,level,stage:selectedStage,timer:g==='unonomercy'?(+me.turnTimer||30):(+me.tongitsTimer||30),create})});
-  s.on('connect_error',()=>{if(alive())app.innerHTML=`<div class="loading-screen"><div class="spin"></div><p>Waking the server. This can take a minute…</p></div>`});
+  s.on('connect_error',()=>{if(alive())app.innerHTML=`<div class="loading-screen"><div class="spin"></div><p>Connecting to room ${esc(code)}…</p><button type="button" onclick="home()">← Lobby</button></div>`});
   s.on('missing',()=>{if(!alive())return;s.removeAllListeners?.();s.disconnect();missing?.()});
   s.on('full',()=>{if(!alive())return;home();notify('That table is full or already playing.')});
   s.on('foul',()=>{if(alive())notify('Foul: Back must be strongest, then Middle, then Front.')});
@@ -1845,12 +1869,15 @@ function handRow(cards,toArt,opts={}){
 function handTap(c){picked.has(c)?picked.delete(c):picked.add(c);render()}
 function handDown(e,c){
   const row=e.currentTarget.parentElement;
-  drag(e,[e.currentTarget],(x,y,target)=>{
-    if(handCfg.drop?.(c,target))return;
-    const others=[...row.children].filter(n=>+n.dataset.c!==c);
+  const all=[...row.children];
+  const nodes=picked.has(c)&&picked.size>1?all.filter(n=>picked.has(+n.dataset.c)):[e.currentTarget];
+  const dragged=nodes.map(n=>+n.dataset.c);
+  drag(e,nodes,(x,y,target)=>{
+    if(handCfg.drop?.(dragged.length>1?dragged:c,target))return;
+    const others=all.filter(n=>!dragged.includes(+n.dataset.c));
     let i=others.findIndex(n=>{const b=n.getBoundingClientRect();return x<b.left+Math.min(b.width,n.firstChild.offsetWidth)/2});
     if(i<0)i=others.length;
-    const next=others.map(n=>+n.dataset.c);next.splice(i,0,c);
+    const next=others.map(n=>+n.dataset.c);next.splice(i,0,...dragged);
     order=[...next,...order.filter(v=>!next.includes(v))];handCfg.arranged?.(next);render();
   },()=>handTap(c));
 }
@@ -1969,7 +1996,24 @@ function tgHint(){
 function tgSort(){order.sort((x,y)=>(x/13|0)-(y/13|0)||x%13-y%13);render()}
 function uiTongits(){
   const g=G,p=g.seats[g.you],playing=g.phase==='playing',mine=playing&&g.turn===g.you;
-  const hand=arranged(p.hand||[]);handCfg={drop:(c,el)=>{const d=el?.closest('[data-drop]')?.dataset.drop;if(!d||!mine)return false;picked.add(c);d==='meld'?tgMeld():(picked.clear(),picked.add(c),tgDiscard());return true}};for(const c of picked)if(!hand.includes(c))picked.delete(c);
+  const hand=arranged(p.hand||[]);
+  if(!playing)picked.clear();
+  for(const c of picked)if(!hand.includes(c))picked.delete(c);
+  handCfg={drop:(cards,el)=>{
+    const d=el?.closest('[data-drop]')?.dataset.drop;
+    if(!d||!mine)return false;
+    const arr=Array.isArray(cards)?cards:[cards];
+    if(d==='meld'){
+      if(arr.length>=3)picked=new Set(arr);
+      else arr.forEach(x=>picked.add(x));
+      tgMeld();return true;
+    }
+    if(d==='discard'){
+      if(arr.length>1){notify('Select one card to discard.');return true}
+      picked=new Set(arr);tgDiscard();return true;
+    }
+    return false;
+  }};
   const curSecs=g.turnSeconds||(+me.tongitsTimer)||30;
   // Timer can only be chosen BEFORE a round starts — locked during active play
   const timerBar=!playing
@@ -1992,7 +2036,7 @@ function uiTongits(){
     +status(mine?'Your turn · '+(g.drew?'meld or discard':'draw a card'):g.msg||g.phase)
     +`<div class="tg-meld-tray"><small>Your Melds</small>${melds(p)||'<small style="opacity:.45">None yet</small>'}</div>`
     +`<small class="${/Tongits/.test(p.result||'')?'big-win':''}">Your deadwood ${p.dead??'–'} ${esc(p.result||'')}</small>`;
-  app.innerHTML=`${roomPill()}<div class="side tongits"><div class="arena"><div class="zone z-left">${leftSeat!=null?oppCard(leftSeat):''}</div><div class="zone z-mid">${mid}</div><div class="zone z-right">${rightSeat!=null?oppCard(rightSeat):''}</div></div><div class="dock">${bar(a)+handRow(hand,conv,{highlight:mine?meldHints(hand):new Set()})}</div></div>`;
+  app.innerHTML=`${roomPill()}<div class="side tongits"><div class="arena"><div class="zone z-left">${leftSeat!=null?oppCard(leftSeat):''}</div><div class="zone z-mid">${mid}</div><div class="zone z-right">${rightSeat!=null?oppCard(rightSeat):''}</div></div><div class="dock">${bar(a)+handRow(hand,conv)}</div></div>`;
 }
 
 /* ---------- pusoy ---------- */
@@ -2003,7 +2047,7 @@ function pusoy(){
   const me_=g.seats[g.you],shown=g.waiting?null:done?me_.rows:g.mine||rows,sign=n=>(n>0?'+':'')+n;
   const left=editing?arranged(g.hand.filter(c=>!rows.flat().includes(c))):[];
   picked=sel;
-  handCfg={drop:(c,target)=>{const area=target?.closest('[data-row]');if(!area)return false;sel.clear();sel.add(c);place(+area.dataset.row);return true}};
+  handCfg={drop:(cards,target)=>{const area=target?.closest('[data-row]');if(!area)return false;const arr=Array.isArray(cards)?cards:[cards];sel.clear();arr.forEach(x=>sel.add(x));place(+area.dataset.row);return true}};
   const person=i=>{const s=g.seats[i];return who(i,`${s.host?'👑 ':''}Wins ${s.wins}, ${s.score} pts · <b class="${s.special?'big-win':''}">${state(s)}${done?' '+sign(s.points)+(s.special?' Special!':''):''}</b>`,
     `<div class="three">${done?s.rows.map(h=>row(h.map(card).join(''))).join(''):g.phase==='arranging'?[3,5,5].map(stackB).join(''):''}</div>`,state(s)==='Winner')};
   let mid=status(`Round ${g.round}${g.waiting?' · you join next round':''}`)+(g.phase==='arranging'&&g.deadline?` <span id="live-timer" class="timer-pill">05:00</span>`:'');
@@ -2455,7 +2499,7 @@ function uiUnoNoMercy(){
   const logEl=app.querySelector('.uno-log');if(logEl)logEl.scrollTop=logEl.scrollHeight;
 }
 
-try{theme();home()}catch(e){console.error(e);app.innerHTML='<p style="padding:20px">Load error: '+esc(e.message)+'</p><p><button onclick="location.reload()">Reload</button></p>'}
+try{theme();home();const qCode=new URLSearchParams(location.search).get('code');if(qCode)joinByCode(qCode)}catch(e){console.error(e);app.innerHTML='<p style="padding:20px">Load error: '+esc(e.message)+'</p><p><button onclick="location.reload()">Reload</button></p>'}
 </script>
 </body>
 </html>

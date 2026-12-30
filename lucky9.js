@@ -208,15 +208,20 @@ module.exports = io => {
       token = m.token.slice(0, 40);
       let s = table.seats.find(x => x.token === token);
       if (!s) {
-        if (table.seats.length >= 6) return sock.emit('full');
+        const bi = table.seats.findIndex(x => x.bot);
+        if (table.seats.length >= 6 && (bi < 0 || table.phase === 'playing' || table.phase === 'betting')) return sock.emit('full');
         const av = typeof m.av === 'string' && m.av.length < 9 ? m.av : '😎';
         s = { token, id: sock.id, name: String(m.name || 'Player').slice(0, 12), av, chips: START, bet: 20, hasBet: false, cards: [], stood: table.phase === 'playing', result: null };
         if (table.phase === 'playing') s.bet = 0;
-        table.seats.push(s);
-        const idx = table.seats.length - 1;
-        if (table.phase === 'betting' && idx !== table.banker) {
-          table.betOrder = table.betOrder || [];
-          if (!table.betOrder.includes(idx)) table.betOrder.push(idx);
+        if (table.seats.length < 6) {
+          table.seats.push(s);
+          const idx = table.seats.length - 1;
+          if (table.phase === 'betting' && idx !== table.banker) {
+            table.betOrder = table.betOrder || [];
+            if (!table.betOrder.includes(idx)) table.betOrder.push(idx);
+          }
+        } else {
+          table.seats[bi] = s;
         }
       } else s.id = sock.id;
       t = table; clearTimeout(t.empty);
