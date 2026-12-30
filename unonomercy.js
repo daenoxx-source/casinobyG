@@ -26,9 +26,9 @@ function shuffle(arr) {
   return arr;
 }
 
-// Builds one exact 168-card UNO No Mercy deck.
-// Per color (36 cards x 4 = 144): 0x1, 1-9x2 (18), Skipx3, Reversex3, SkipEveryonex2, DiscardAllx3, +2x3, +4x3
-// Wilds (24 cards): Wild+6 x8, Wild+10 x4, WildRev+4 x8, Wild+4 x4
+// Builds one exact official 168-card UNO Show 'Em No Mercy deck.
+// Per color (36 cards x 4 = 144): 0-9 x2 (20), Skip x3, Reverse x3, SkipEveryone x2, DiscardAll x3, +2 x3, +4 x2
+// Wilds (24 cards): Wild Color Roulette x8, Wild Reverse +4 x8, Wild +6 x4, Wild +10 x4
 function makeOneDeck(startUid) {
   let uid = startUid;
   const cards = [];
@@ -36,19 +36,18 @@ function makeOneDeck(startUid) {
     cards.push({ id: uid++, color, kind, value, drawValue });
   };
   for (const c of COLORS) {
-    push(c, 'num', 0);
-    for (let n = 1; n <= 9; n++) { push(c, 'num', n); push(c, 'num', n); }
+    for (let n = 0; n <= 9; n++) { push(c, 'num', n); push(c, 'num', n); }
     for (let i = 0; i < 3; i++) push(c, 'skip', 'Skip');
     for (let i = 0; i < 3; i++) push(c, 'rev', 'Reverse');
     for (let i = 0; i < 2; i++) push(c, 'skipall', 'SkipAll');
     for (let i = 0; i < 3; i++) push(c, 'discardall', 'DiscardAll');
     for (let i = 0; i < 3; i++) push(c, 'draw', '+2', 2);
-    for (let i = 0; i < 3; i++) push(c, 'draw', '+4', 4);
+    for (let i = 0; i < 2; i++) push(c, 'draw', '+4', 4);
   }
-  for (let i = 0; i < 8; i++) push('W', 'wild_draw', 'W+6', 6);
-  for (let i = 0; i < 4; i++) push('W', 'wild_draw', 'W+10', 10);
+  for (let i = 0; i < 8; i++) push('W', 'wild_roulette', 'Roulette', 0);
   for (let i = 0; i < 8; i++) push('W', 'wild_rev_draw', 'WR+4', 4);
-  for (let i = 0; i < 4; i++) push('W', 'wild_draw', 'W+4', 4);
+  for (let i = 0; i < 4; i++) push('W', 'wild_draw', 'W+6', 6);
+  for (let i = 0; i < 4; i++) push('W', 'wild_draw', 'W+10', 10);
   return { cards, nextUid: uid };
 }
 
@@ -110,11 +109,14 @@ module.exports = io => {
 
   function refillDrawIfNeeded(t) {
     if (t.drawPile.length > 0) return;
-    if (t.discardPile.length <= 1) return;
+    const aside = Array.isArray(t.asidePile) ? t.asidePile : (t.asidePile = []);
+    if (t.discardPile.length <= 1 && !aside.length) return;
     const top = t.discardPile.pop();
-    t.drawPile = shuffle(t.discardPile.splice(0));
-    t.discardPile = [top];
-    addLog(t, 'Discard pile reshuffled into draw pile.', 'info');
+    const pool = t.discardPile.splice(0).concat(aside.splice(0));
+    if (top) t.discardPile = [top];
+    if (!pool.length) return;
+    t.drawPile = shuffle(pool);
+    addLog(t, 'Discard pile (and KO’d cards) reshuffled into draw pile.', 'info');
   }
 
   function drawOne(t) {
@@ -174,10 +176,46 @@ module.exports = io => {
     t.msg = msg;
     addLog(t, msg, 'win');
     pushBanner(t, 'win', `${w.name} WINS!`, reason === 'mercy' ? 'Last Player Standing (Mercy Victory)' : 'Shedding Victory — 0 Cards Left!', winIdx);
+    promoteSpectators(t);
     send(t);
   }
 
+  function promoteSpectators(t) {
+    if (!Array.isArray(t.spectators) || !t.spectators.length) return;
+    const queued = t.spectators.splice(0);
+    for (const spec of queued) {
+      if (!spec.id) continue;
+      if (t.seats.some(s => s.token === spec.token)) continue;
+      const person = {
+        token: spec.token,
+        id: spec.id,
+        name: spec.name,
+        av: spec.av,
+        bot: false,
+        ready: true,
+        hand: [],
+        eliminated: false,
+        koCards: 0,
+        wins: 0,
+        saidUno: false
+      };
+      const botIdx = t.seats.findIndex(x => x.bot);
+      if (botIdx >= 0) {
+        const old = t.seats[botIdx];
+        person.wins = old.wins || 0;
+        t.seats[botIdx] = person;
+        addLog(t, `${person.name} joined for the next round (replaced ${old.name}).`, 'info');
+      } else if (t.seats.length < MAX_PLAYERS) {
+        t.seats.push(person);
+        addLog(t, `${person.name} joined for the next round.`, 'info');
+      } else {
+        t.spectators.push(spec);
+      }
+    }
+  }
+
   // Mercy threshold check — can trigger mid-turn at any moment when hand >= 25.
+  // Official rule: set eliminated player's cards aside until the draw pile runs out and reshuffles.
   function checkMercy(t, seatIdx) {
     const s = t.seats[seatIdx];
     if (!s || s.eliminated || s.hand.length < MERCY_LIMIT) return false;
@@ -185,10 +223,11 @@ module.exports = io => {
     s.eliminated = true;
     s.koCards = count;
     s.saidUno = false;
-    t.drawPile = shuffle(t.drawPile.concat(s.hand));
+    if (!Array.isArray(t.asidePile)) t.asidePile = [];
+    t.asidePile.push(...s.hand);
     s.hand = [];
-    addLog(t, `${s.name} KNOCKED OUT (${count}/${MERCY_LIMIT} cards)! Cards returned to deck.`, 'ko');
-    pushBanner(t, 'ko', `${s.name} KNOCKED OUT!`, `${count}/${MERCY_LIMIT} cards — shuffled back into deck`, seatIdx);
+    addLog(t, `${s.name} KNOCKED OUT (${count}/${MERCY_LIMIT} cards)! Hand set aside until reshuffle.`, 'ko');
+    pushBanner(t, 'ko', `${s.name} KNOCKED OUT!`, `${count}/${MERCY_LIMIT} cards — set aside until reshuffle`, seatIdx);
     return true;
   }
 
@@ -196,6 +235,48 @@ module.exports = io => {
     const top = t.discardPile.at(-1) || null;
     const aliveCount = aliveSeats(t).length;
     const hostToken = t.seats.find(s => !s.bot && s.id)?.token || t.host;
+    const notReadyCount = t.seats.filter(s => !s.bot && s.id && !s.ready).length;
+    const allReady = t.seats.length >= 1 && notReadyCount === 0;
+    const spectatorCount = (t.spectators || []).filter(sp => sp.id).length;
+    const baseState = {
+      code: t.code,
+      round: t.round,
+      dealId: t.dealId || 0,
+      phase: t.phase,
+      targetPlayers: t.targetPlayers,
+      turnSeconds: t.turnSeconds,
+      turnDeadline: t.phase === 'playing' ? t.turnDeadline : null,
+      startedAt: t.startedAt || null,
+      direction: t.direction,
+      turn: t.turn,
+      activeColor: t.activeColor,
+      stack: t.stack,
+      stackTopValue: t.stackTopValue,
+      drawCount: t.drawPile.length,
+      topCard: top,
+      allReady,
+      notReadyCount,
+      spectatorCount,
+      aliveCount,
+      msg: t.msg,
+      winner: t.winner,
+      winReason: t.winReason,
+      banner: t.banner,
+      log: t.log.slice(-24),
+      seats: t.seats.map((s, i) => ({
+        seatNum: i + 1,
+        name: s.name,
+        av: s.av,
+        bot: !!s.bot,
+        ready: !!s.ready,
+        count: s.hand.length,
+        eliminated: !!s.eliminated,
+        koCards: s.koCards || 0,
+        wins: s.wins || 0,
+        saidUno: !!s.saidUno,
+        connected: !!s.id || !!s.bot
+      }))
+    };
     t.seats.forEach((me, you) => {
       if (!me.id) return;
       const myTurn = t.phase === 'playing' && t.turn === you && !me.eliminated;
@@ -204,45 +285,25 @@ module.exports = io => {
         : [];
       const pendingForMe = myTurn && t.pending ? t.pending : null;
       nsp.to(me.id).emit('state', {
-        code: t.code,
-        round: t.round,
-        dealId: t.dealId || 0,
-        phase: t.phase,
-        targetPlayers: t.targetPlayers,
-        turnSeconds: t.turnSeconds,
-        turnDeadline: t.phase === 'playing' ? t.turnDeadline : null,
-        startedAt: t.startedAt || null,
-        direction: t.direction,
-        turn: t.turn,
-        activeColor: t.activeColor,
-        stack: t.stack,
-        stackTopValue: t.stackTopValue,
-        drawCount: t.drawPile.length,
-        topCard: top,
+        ...baseState,
         you,
+        spectator: false,
         isHost: me.token === hostToken,
-        aliveCount,
-        msg: t.msg,
-        winner: t.winner,
-        winReason: t.winReason,
-        banner: t.banner,
-        log: t.log.slice(-24),
         playableIds,
         pending: pendingForMe,
-        hand: me.hand,
-        seats: t.seats.map((s, i) => ({
-          seatNum: i + 1,
-          name: s.name,
-          av: s.av,
-          bot: !!s.bot,
-          ready: !!s.ready,
-          count: s.hand.length,
-          eliminated: !!s.eliminated,
-          koCards: s.koCards || 0,
-          wins: s.wins || 0,
-          saidUno: !!s.saidUno,
-          connected: !!s.id || !!s.bot
-        }))
+        hand: me.hand
+      });
+    });
+    (t.spectators || []).forEach(spec => {
+      if (!spec.id) return;
+      nsp.to(spec.id).emit('state', {
+        ...baseState,
+        you: -1,
+        spectator: true,
+        isHost: false,
+        playableIds: [],
+        pending: null,
+        hand: []
       });
     });
   }
@@ -294,6 +355,11 @@ module.exports = io => {
         if (isTimeout) addLog(t, `${s.name} timed out — chose ${COLOR_NAMES[col]}.`, 'info');
         return resolvePendingColor(t, seatIdx, col);
       }
+      if (t.pending.type === 'roulette') {
+        const col = dominantColor(s.hand);
+        if (isTimeout) addLog(t, `${s.name} timed out — Roulette picked ${COLOR_NAMES[col]}.`, 'info');
+        return resolvePendingRoulette(t, seatIdx, col);
+      }
       if (t.pending.type === 'swap') {
         const targets = aliveSeats(t).filter(x => x.i !== seatIdx);
         if (!targets.length) return advanceTurn(t, 1);
@@ -315,7 +381,7 @@ module.exports = io => {
         legal.sort((a, b) => a.drawValue - b.drawValue);
         const chosen = legal[0];
         const color = isWild(chosen) ? dominantColor(s.hand) : chosen.color;
-        if (s.hand.length === 2 && (s.bot ? randomInt(100) < 88 : false)) s.saidUno = true;
+        if (s.hand.length === 2 && (s.bot ? randomInt(100) < 75 : false)) s.saidUno = true;
         return executePlay(t, seatIdx, chosen.id, color, null);
       }
       return takePenaltyStack(t, seatIdx, false);
@@ -337,18 +403,18 @@ module.exports = io => {
     if (legal.length) {
       // Smart priority for bots: draw cards & special actions when threatening
       legal.sort((a, b) => {
-        const rank = c => (c.kind === 'discardall' ? 5 : c.kind === 'skipall' ? 4 : c.kind === 'num' && c.value === 7 ? 3 : isDrawCard(c) ? 2 : 1);
+        const rank = c => (c.kind === 'discardall' ? 5 : c.kind === 'skipall' ? 4 : c.kind === 'num' && c.value === 7 ? 3 : c.kind === 'wild_roulette' ? 3 : isDrawCard(c) ? 2 : 1);
         return rank(b) - rank(a);
       });
       const chosen = legal[0];
-      const color = isWild(chosen) ? dominantColor(s.hand) : chosen.color;
+      const color = (isWild(chosen) && chosen.kind !== 'wild_roulette') ? dominantColor(s.hand) : chosen.color;
       let swapTarget = null;
       if (chosen.kind === 'num' && chosen.value === 7) {
         const targets = aliveSeats(t).filter(x => x.i !== seatIdx);
         targets.sort((a, b) => a.s.hand.length - b.s.hand.length);
         swapTarget = targets[0]?.i ?? null;
       }
-      if (s.hand.length === 2 && s.bot && randomInt(100) < 88) s.saidUno = true;
+      if (s.hand.length === 2 && s.bot && randomInt(100) < 75) s.saidUno = true;
       return executePlay(t, seatIdx, chosen.id, color, swapTarget);
     }
 
@@ -416,6 +482,9 @@ module.exports = io => {
     if (drawn > 0) {
       pushBanner(t, 'draw', `AUTO-DREW +${drawn}`, `${s.name} played ${cardLabel(found)}`, seatIdx);
     }
+    if (found.kind === 'wild_roulette') {
+      return executePlay(t, seatIdx, found.id, null, null);
+    }
     if (isWild(found)) {
       if (isAuto || s.bot || !s.id) {
         return executePlay(t, seatIdx, found.id, dominantColor(s.hand), null);
@@ -444,6 +513,7 @@ module.exports = io => {
 
   function cardLabel(c) {
     if (!c) return '';
+    if (c.kind === 'wild_roulette') return 'Wild Color Roulette';
     if (c.kind === 'wild_draw') return `Wild ${c.value.slice(1)}`;
     if (c.kind === 'wild_rev_draw') return 'Wild Reverse +4';
     const cn = COLOR_NAMES[c.color] || '';
@@ -454,10 +524,45 @@ module.exports = io => {
   }
 
   function resolvePendingColor(t, seatIdx, color) {
-    if (!t.pending || t.pending.type !== 'color' || !COLORS.includes(color)) return;
+    if (!t.pending || !COLORS.includes(color)) return;
+    if (t.pending.type === 'roulette') {
+      return resolvePendingRoulette(t, seatIdx, color);
+    }
+    if (t.pending.type !== 'color') return;
     const cardId = t.pending.cardId;
     t.pending = null;
     executePlay(t, seatIdx, cardId, color, null);
+  }
+
+  // Official Wild Color Roulette: next player chooses a color, reveals cards one by one
+  // until hitting a non-wild card of that color, adds all revealed cards, and loses their turn.
+  function resolvePendingRoulette(t, seatIdx, color) {
+    if (!t.pending || t.pending.type !== 'roulette' || !COLORS.includes(color)) return;
+    const s = t.seats[seatIdx];
+    if (!s || s.eliminated) return;
+    t.pending = null;
+    t.activeColor = color;
+    let drawn = 0;
+    let matched = null;
+    while (s.hand.length < MERCY_LIMIT) {
+      const c = drawOne(t);
+      if (!c) break;
+      s.hand.push(c);
+      drawn++;
+      if (!isWild(c) && c.color === color) {
+        matched = c;
+        break;
+      }
+    }
+    if (s.hand.length > 1) s.saidUno = false;
+    const hitText = matched ? `hit ${cardLabel(matched)}` : (s.hand.length >= MERCY_LIMIT ? `hit ${MERCY_LIMIT}-card KO!` : 'deck empty');
+    addLog(t, `COLOR ROULETTE (${COLOR_NAMES[color]}): ${s.name} drew ${drawn} card${drawn === 1 ? '' : 's'} (${hitText}) & loses turn.`, 'stack');
+    const ko = checkMercy(t, seatIdx);
+    if (!ko) {
+      pushBanner(t, 'draw', `ROULETTE: +${drawn} ${COLOR_NAMES[color]}`, `${s.name} ${hitText} — turn lost`, seatIdx);
+    }
+    if (checkVictory(t)) return;
+    advanceTurn(t, 1);
   }
 
   function resolvePendingSwap(t, seatIdx, targetIdx) {
@@ -486,7 +591,7 @@ module.exports = io => {
     const top = t.discardPile.at(-1);
     if (!canPlay(card, top, t.activeColor, t.stack, t.stackTopValue)) return;
 
-    if (isWild(card) && !COLORS.includes(chosenColor)) {
+    if (card.kind !== 'wild_roulette' && isWild(card) && !COLORS.includes(chosenColor)) {
       t.pending = { type: 'color', cardId: card.id };
       t.msg = `${s.name}: Choose a color!`;
       scheduleTurn(t);
@@ -495,7 +600,9 @@ module.exports = io => {
 
     s.hand.splice(idx, 1);
     t.discardPile.push(card);
-    t.activeColor = isWild(card) ? chosenColor : card.color;
+    if (card.kind !== 'wild_roulette') {
+      t.activeColor = isWild(card) ? chosenColor : card.color;
+    }
 
     if (s.hand.length > 1) s.saidUno = false;
 
@@ -513,16 +620,26 @@ module.exports = io => {
       }
       addLog(t, `${s.name} played ${cardLabel(card)} — dropped ${dropped.length + 1} ${COLOR_NAMES[card.color]} cards!`, 'special');
       pushBanner(t, 'discardall', 'DISCARD ALL!', `${s.name} dumped ${dropped.length + 1} ${COLOR_NAMES[card.color]} cards`, seatIdx);
+    } else if (card.kind === 'wild_roulette') {
+      addLog(t, `${s.name} played Wild Color Roulette! Next player must choose a color & reveal cards.`, 'special');
     } else if (isDrawCard(card)) {
       t.stack += card.drawValue;
       t.stackTopValue = card.drawValue;
-      const nextP = nextAliveFrom(t, seatIdx, 1);
       if (card.kind === 'wild_rev_draw') {
         t.direction *= -1;
+        const aliveCnt = aliveSeats(t).length;
+        if (aliveCnt === 2) {
+          // Official 2-player rule: Wild Reverse Draw 4 skips opponent and bounces +4 back onto YOU (stackable!)
+          addLog(t, `${s.name} played Wild Reverse +4 (${COLOR_NAMES[t.activeColor]}) in 2P — bounces back onto ${s.name}! STACK +${t.stack}`, 'stack');
+          pushBanner(t, 'stack', `REV +4 BOUNCE • +${t.stack}`, `2P Reverse bounced back to ${s.name}! Stack or draw!`, seatIdx);
+          if (s.hand.length === 0) return checkVictory(t);
+          return advanceTurn(t, 0);
+        }
         const revNext = nextAliveFrom(t, seatIdx, 1);
         addLog(t, `${s.name} played Wild Reverse +4 (${COLOR_NAMES[t.activeColor]})! STACK +${t.stack}`, 'stack');
         pushBanner(t, 'stack', `REV +4 • STACK +${t.stack}`, `${s.name} flipped ${t.direction === 1 ? 'CW' : 'CCW'} → ${t.seats[revNext]?.name || 'next'}`, seatIdx);
       } else {
+        const nextP = nextAliveFrom(t, seatIdx, 1);
         addLog(t, `${s.name} stacked ${cardLabel(card)}${isWild(card) ? ` (${COLOR_NAMES[t.activeColor]})` : ''}! STACK +${t.stack}`, 'stack');
         pushBanner(t, 'stack', `STACK +${t.stack}!`, `${s.name} played ${cardLabel(card)} → ${t.seats[nextP]?.name || 'next'}`, seatIdx);
       }
@@ -533,6 +650,19 @@ module.exports = io => {
     // Immediate shedding check (if emptying hand ends game)
     if (s.hand.length === 0) {
       return checkVictory(t);
+    }
+
+    // Wild Color Roulette: advance to the next player who must choose the color & draw until match
+    if (card.kind === 'wild_roulette') {
+      const nextP = nextAliveFrom(t, seatIdx, 1);
+      if (nextP < 0) return checkVictory(t);
+      t.turn = nextP;
+      t.pending = { type: 'roulette' };
+      const target = t.seats[nextP];
+      t.msg = `${target.name}: Wild Color Roulette — pick a color!`;
+      pushBanner(t, 'swap', 'COLOR ROULETTE!', `${target.name} must pick a color & reveal until match`, nextP);
+      scheduleTurn(t);
+      return send(t);
     }
 
     // Special effect resolution
@@ -632,12 +762,14 @@ module.exports = io => {
 
   function startMatch(t) {
     if (t.phase === 'playing') return;
+    promoteSpectators(t);
     fillBotsToTarget(t);
     if (t.seats.length < MIN_PLAYERS) return;
     t.round = (t.round || 0) + 1;
     t.dealId = (t.dealId || 0) + 1;
     t.drawPile = makeShoe();
     t.discardPile = [];
+    t.asidePile = [];
     t.direction = 1; // clockwise
     t.stack = 0;
     t.stackTopValue = 0;
@@ -709,6 +841,7 @@ module.exports = io => {
           discardPile: [],
           pending: null,
           seats: [],
+          spectators: [],
           log: [],
           logId: 0,
           banner: null,
@@ -718,9 +851,13 @@ module.exports = io => {
         };
         tables.set(code, table);
       }
+      if (!table.spectators) table.spectators = [];
       token = m.token.slice(0, 40);
       let s = table.seats.find(x => x.token === token);
-      if (!s) {
+      const existingSpec = !s ? table.spectators.find(x => x.token === token) : null;
+      if (existingSpec) {
+        existingSpec.id = sock.id;
+      } else if (!s) {
         const av = typeof m.av === 'string' && (m.av.length < 9 || (m.av.length < 20000 && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(m.av))) ? m.av : '😎';
         const person = {
           token,
@@ -735,11 +872,61 @@ module.exports = io => {
           wins: 0,
           saidUno: false
         };
-        const botIdx = table.seats.findIndex(x => x.bot);
-        if (table.phase === 'waiting' || table.phase === 'results') {
-          if (botIdx >= 0) table.seats[botIdx] = person;
-          else if (table.seats.length < MAX_PLAYERS) table.seats.push(person);
-          else return sock.emit('full');
+        let botIdx = table.seats.findIndex(x => x.bot && !x.eliminated);
+        if (botIdx < 0) botIdx = table.seats.findIndex(x => x.bot);
+        if (table.phase === 'waiting') {
+          if (botIdx >= 0) {
+            const old = table.seats[botIdx];
+            table.seats[botIdx] = person;
+            addLog(table, `${person.name} replaced ${old.name}.`, 'info');
+          } else if (table.seats.length < MAX_PLAYERS) {
+            table.seats.push(person);
+          } else {
+            return sock.emit('full');
+          }
+        } else if (table.phase === 'playing') {
+          const hasOtherHumans = table.seats.some(x => !x.bot && x.id);
+          if (hasOtherHumans) {
+            table.spectators.push({
+              token,
+              id: sock.id,
+              name: person.name,
+              av
+            });
+            addLog(table, `${person.name} is spectating and will join next round.`, 'info');
+          } else if (botIdx >= 0) {
+            const old = table.seats[botIdx];
+            person.hand = Array.isArray(old.hand) ? old.hand : [];
+            person.eliminated = !!old.eliminated;
+            person.koCards = old.koCards || 0;
+            person.wins = old.wins || 0;
+            person.saidUno = !!old.saidUno;
+            person.ready = true;
+            table.seats[botIdx] = person;
+            addLog(table, `${person.name} joined mid-round and replaced ${old.name}.`, 'info');
+            if (table.turn === botIdx && !person.eliminated) {
+              if (!table.pending) {
+                table.msg = table.stack > 0
+                  ? `${person.name}: Stack +${table.stackTopValue}+ or draw +${table.stack}!`
+                  : `${person.name}'s turn`;
+              }
+              scheduleTurn(table);
+            }
+          } else {
+            return sock.emit('full');
+          }
+        } else if (table.phase === 'results') {
+          if (botIdx >= 0) {
+            const old = table.seats[botIdx];
+            person.wins = old.wins || 0;
+            person.ready = true;
+            table.seats[botIdx] = person;
+            addLog(table, `${person.name} replaced ${old.name}.`, 'info');
+          } else if (table.seats.length < MAX_PLAYERS) {
+            table.seats.push(person);
+          } else {
+            return sock.emit('full');
+          }
         } else {
           return sock.emit('full');
         }
@@ -785,6 +972,16 @@ module.exports = io => {
     sock.on('start', () => {
       if (!t || t.phase === 'playing' || myIdx() < 0) return;
       if (t.phase === 'results' && Date.now() - (t.ended || 0) < HOLD) return;
+      if (t.phase === 'waiting') {
+        const notReady = t.seats.filter(s => !s.bot && s.id && !s.ready);
+        if (notReady.length > 0) {
+          const names = notReady.map(s => s.name).join(', ');
+          addLog(t, `Waiting for ${names} to ready up before starting.`, 'warn');
+          sock.emit('note', `All players must be ready before starting (${names} not ready).`);
+          send(t);
+          return;
+        }
+      }
       startMatch(t);
     });
 
@@ -810,6 +1007,12 @@ module.exports = io => {
       const idx = myIdx();
       if (!t || t.phase !== 'playing' || idx < 0 || idx !== t.turn || t.pending) return;
       if (t.stack > 0) return takePenaltyStack(t, idx);
+      const s = t.seats[idx];
+      const top = t.discardPile.at(-1);
+      if (s.hand.some(c => canPlay(c, top, t.activeColor, 0, 0))) {
+        sock.emit('note', 'You have a playable card in hand — play it instead of drawing!');
+        return;
+      }
       drawUntilPlayable(t, idx, false);
     });
 
@@ -867,14 +1070,16 @@ module.exports = io => {
         return;
       }
 
-      // False callout protection: target is safe (already called UNO, 2+ cards, or out) -> caller draws 1 card
-      const c = drawOne(t);
-      if (c) caller.hand.push(c);
+      // False callout penalty aligned with false UNO: target is safe -> caller draws 2 cards
+      for (let i = 0; i < 2; i++) {
+        const c = drawOne(t);
+        if (c) caller.hand.push(c);
+      }
       if (caller.hand.length > 1) caller.saidUno = false;
-      addLog(t, `FALSE CALLOUT! ${caller.name} clicked ${target.name} (+1 card).`, 'warn');
+      addLog(t, `FALSE CALLOUT! ${caller.name} clicked ${target.name} (+2 cards).`, 'warn');
       const ko = checkMercy(t, idx);
       if (!ko) {
-        pushBanner(t, 'ko', `FALSE CALLOUT! ${caller.name.toUpperCase()}`, `${target.name} is safe — +1 penalty card!`, idx);
+        pushBanner(t, 'ko', `FALSE CALLOUT! ${caller.name.toUpperCase()}`, `${target.name} is safe — +2 penalty cards!`, idx);
       }
       if (!checkVictory(t)) send(t);
     });
@@ -883,13 +1088,23 @@ module.exports = io => {
       if (!t) return;
       const s = t.seats.find(x => x.token === token && x.id === sock.id);
       if (s) s.id = null;
-      if (t.seats.every(x => !x.id)) {
+      let removedSpec = false;
+      if (Array.isArray(t.spectators)) {
+        const si = t.spectators.findIndex(x => x.token === token && x.id === sock.id);
+        if (si >= 0) {
+          t.spectators.splice(si, 1);
+          removedSpec = true;
+        }
+      }
+      const noHumans = t.seats.every(x => !x.id) && (t.spectators || []).every(x => !x.id);
+      if (removedSpec && !noHumans) send(t);
+      if (noHumans) {
         t.empty = setTimeout(() => {
           clearTimeout(t.turnTimer);
           clearTimeout(t.botTimer);
           tables.delete(t.code);
         }, 60000);
-      } else if (t.phase === 'playing' && t.seats[t.turn] === s) {
+      } else if (s && t.phase === 'playing' && t.seats[t.turn] === s) {
         clearTimeout(t.botTimer);
         t.botTimer = setTimeout(() => autoResolveTurn(t, t.turn, false), 500);
       }

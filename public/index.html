@@ -1630,36 +1630,54 @@ body.uno-mode main{max-width:none!important;width:100vw!important;height:100dvh!
 .uno-pod-bar>i{display:block;height:100%;background:var(--uno-gold);transition:width .25s linear}
 .uno-said-badge{position:absolute;top:-9px;left:6px;background:#10b981;color:#fff;border:1px solid #a7f3d0;font:900 8.5px Nunito,sans-serif;padding:1px 6px;border-radius:999px;box-shadow:0 2px 8px rgba(16,185,129,.65);letter-spacing:.3px;z-index:2}
 
-/* Bottom Local Player Dock (compact width, zero pod overlap) */
-.uno-dock{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:600px;max-width:92vw;display:flex;flex-direction:column;align-items:center;z-index:25;pointer-events:none}
-.uno-dock>*{pointer-events:auto}
-.uno-dock-hud{width:800px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;padding:0 10px;box-sizing:border-box}
+/* Bottom Local Player Dock (full fan width, zero horizontal scroll) */
+.uno-dock{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:min(1180px,98vw);display:flex;flex-direction:column;align-items:center;z-index:25;pointer-events:none}
+.uno-dock-hud{width:min(800px,92vw);display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:2px;padding:0 10px;box-sizing:border-box;pointer-events:auto}
 .uno-mercy-meter{background:var(--uno-panel);border:1px solid #334155;padding:2px 8px;border-radius:7px;display:flex;flex-direction:column;justify-content:center;gap:2px;width:170px;height:30px;font-size:25px;font-family:Verdana;box-sizing:border-box}
 .uno-mercy-text{font-size:8.5px;font-weight:800;line-height:1;display:flex;justify-content:space-between;color:#f1f5f9;gap:4px;white-space:nowrap}
 .uno-mercy-text .danger{color:#ff6b85}
 .uno-mercy-track{width:100%;height:5px;background:#1e293b;border-radius:999px;overflow:hidden}
 .uno-mercy-fill{height:100%;background:var(--neon-green);transition:width .25s,background .25s}
 .uno-dock-actions{display:flex;align-items:center;gap:8px}
+.uno-sort-btn{background:linear-gradient(135deg,#1e293b,#0f172a)!important;color:#e2e8f0!important;border:1.5px solid #475569!important;border-radius:999px!important;padding:6px 13px!important;margin:0!important;font-size:12px!important;font-weight:800!important;letter-spacing:.3px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:transform .15s,border-color .15s,color .15s}
+.uno-sort-btn:hover:not(:disabled){border-color:#00d2ff!important;color:#7dd3fc!important;transform:translateY(-1px)}
+.uno-sort-btn:disabled{opacity:.45;cursor:default}
 .uno-take-btn{background:linear-gradient(135deg,#ff6b35,#b91c1c)!important;color:#fff!important;border:2px solid var(--neon-yellow)!important;border-radius:999px!important;padding:6px 14px!important;margin:0!important;font-size:12px!important;font-weight:900!important;cursor:pointer;box-shadow:0 0 12px rgba(255,59,92,.55)}
 .uno-btn{background:linear-gradient(135deg,#ff3b5c,#b91c1c)!important;color:#fff!important;border:2.5px solid var(--neon-yellow)!important;border-radius:999px!important;padding:6px 20px!important;margin:0!important;font-size:15px!important;font-weight:900!important;font-style:italic;cursor:pointer;box-shadow:0 0 14px rgba(255,59,92,.45);transition:transform .15s}
 .uno-btn:hover:not(:disabled){transform:scale(1.06)}
 .uno-btn:disabled{opacity:.65;cursor:default}
 .uno-btn.called{background:linear-gradient(135deg,#10b981,#047857)!important;border-color:#a7f3d0!important;box-shadow:0 0 18px rgba(16,185,129,.8)!important;opacity:1}
+.uno-btn.remind{animation:unoRemindGlow 1.15s ease-in-out infinite;border-color:#fef08a!important}
+@keyframes unoRemindGlow{0%,100%{box-shadow:0 0 14px rgba(254,240,138,.65),0 0 0 0 rgba(254,240,138,.55)}50%{box-shadow:0 0 26px rgba(254,240,138,.95),0 0 0 7px rgba(254,240,138,0)}}
+.uno-glow-toggle{background:rgba(15,23,42,.82)!important;color:#cbd5e1!important;border:1px solid #475569!important;border-radius:999px!important;padding:4px 10px!important;margin:0!important;font-size:11px!important;font-weight:800!important;cursor:pointer;white-space:nowrap;transition:border-color .15s,color .15s,background .15s}
+.uno-glow-toggle.on{background:rgba(234,179,8,.18)!important;border-color:#facc15!important;color:#fef08a!important;box-shadow:0 0 10px rgba(250,204,21,.28)}
+.uno-spectator-bar{display:flex;align-items:center;gap:10px;padding:10px 18px;border-radius:999px;background:rgba(15,23,42,.92);border:1.5px solid #38bdf8;color:#e0f2fe;font-size:13px;font-weight:800;letter-spacing:.3px;box-shadow:0 8px 24px rgba(0,0,0,.55);pointer-events:auto;margin-bottom:10px}
+.uno-spectator-bar b{color:#7dd3fc}
 
-.uno-hand{display:flex;justify-content:center;align-items:flex-end;min-height:132px;padding:18px 12px 4px;overflow-x:auto;overflow-y:visible;max-width:100%;box-sizing:border-box;scrollbar-width:thin}
-.uno-hcard{flex:0 0 auto;border:0!important;background:none!important;padding:0!important;margin:0!important;margin-left:var(--ov,-24px)!important;border-radius:10px!important;cursor:pointer;transition:transform .16s,opacity .16s}
+.uno-hand{display:flex;justify-content:center;align-items:flex-end;min-height:138px;padding:24px 12px 6px;overflow:visible;max-width:100%;box-sizing:border-box;position:relative;pointer-events:auto}
+.uno-hcard{flex:0 0 auto;position:relative;border:0!important;background:none!important;padding:0!important;margin:0!important;margin-left:var(--ov,-24px)!important;border-radius:10px!important;cursor:grab;touch-action:none;user-select:none;transform-origin:50% 108%;transform:translateY(var(--arc,0px)) rotate(var(--rot,0deg));z-index:var(--zi,1);transition:transform .15s ease,opacity .15s ease}
 .uno-hcard:first-child{margin-left:0!important}
-.uno-hcard.playable{transform:translateY(-10px)}
+.uno-hcard:active{cursor:grabbing}
+.uno-hcard.is-drag-src{opacity:.22!important;transform:translateY(var(--arc,0px)) rotate(var(--rot,0deg)) scale(.95)}
+.uno-hcard.playable{transform:translateY(calc(var(--arc,0px) - 10px)) rotate(var(--rot,0deg))}
 .uno-hcard.playable .ucard{box-shadow:0 0 16px rgba(255,255,255,.72),0 6px 16px rgba(0,0,0,.55)}
-.uno-hcard.playable:hover{transform:translateY(-22px) scale(1.06);z-index:40;position:relative}
-.uno-hcard.dim{opacity:.48;cursor:not-allowed}
+.uno-hcard:hover{transform:translateY(-20px) rotate(0deg) scale(1.06);z-index:60}
+.uno-hcard.playable:hover{transform:translateY(-28px) rotate(0deg) scale(1.08);z-index:70}
+.uno-hcard.dim{opacity:.48;cursor:grab}
+.uno-hcard.dim:hover{opacity:.92;transform:translateY(-14px) rotate(0deg) scale(1.03);z-index:55}
+.uno-drag-ghost{position:fixed;top:0;left:0;pointer-events:none;z-index:9999;filter:drop-shadow(0 16px 24px rgba(0,0,0,.65));will-change:transform}
+.uno-ready-status{margin:4px 0 6px;padding:6px 12px;border-radius:9px;font-size:12px;font-weight:800;text-align:center}
+.uno-ready-status.ok{background:rgba(16,185,129,.15);border:1px solid rgba(52,211,153,.5);color:#6ee7b7}
+.uno-ready-status.wait{background:rgba(245,158,11,.14);border:1px solid rgba(251,191,36,.5);color:#fde68a}
 
-/* Live Action Log (bottom-left) */
-.uno-log{position:absolute;bottom:12px;left:14px;width:265px;height:118px;background:rgba(8,12,22,.86);border:1px solid #1e293b;border-radius:10px;padding:8px 10px;font-size:11px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;z-index:22;text-align:left;box-sizing:border-box}
-.uno-log-line{color:#cbd5e1;line-height:1.3;word-break:break-word}
-.uno-log-line.ko,.uno-log-line.stack,.uno-log-line.warn{color:#fb7185;font-weight:700}
-.uno-log-line.win,.uno-log-line.uno{color:#34d399;font-weight:800}
-.uno-log-line.special{color:#38bdf8;font-weight:700}
+/* Live Action Log (bottom-left) — high-contrast readable surface */
+.uno-log{position:absolute;bottom:12px;left:14px;width:min(315px,27vw);min-width:255px;height:156px;background:rgba(9,14,26,.95);backdrop-filter:blur(8px);border:1.5px solid rgba(148,163,184,.4);border-radius:12px;padding:10px 13px;font-size:12.5px;line-height:1.45;overflow-y:auto;display:flex;flex-direction:column;gap:5px;z-index:22;text-align:left;box-sizing:border-box;box-shadow:0 10px 28px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);scrollbar-width:thin;scrollbar-color:#475569 transparent}
+.uno-log-line{color:#e2e8f0;font-weight:500;line-height:1.45;letter-spacing:.1px;padding-bottom:4px;border-bottom:1px solid rgba(148,163,184,.12);word-break:break-word}
+.uno-log-line:last-child{border-bottom:0;padding-bottom:0}
+.uno-log-line.ko,.uno-log-line.stack,.uno-log-line.warn{color:#fda4af;font-weight:700}
+.uno-log-line.win,.uno-log-line.uno{color:#6ee7b7;font-weight:800}
+.uno-log-line.special{color:#7dd3fc;font-weight:700}
+.uno-log-line.info{color:#fde68a;font-weight:600}
 
 /* Compact Rule Event Banner (positioned directly above the deck) */
 .uno-banner{position:absolute;bottom:calc(100% + 22px);left:50%;transform:translateX(-50%);background:linear-gradient(135deg,rgba(30,41,59,.96),rgba(15,23,42,.96));border:1.5px solid var(--neon-yellow);border-radius:10px;padding:5px 13px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(255,209,102,.32);z-index:26;pointer-events:none;white-space:nowrap;max-width:min(330px,82vw);overflow:hidden;text-overflow:ellipsis;animation:unoBannerPop 2.6s ease both}
@@ -1741,7 +1759,8 @@ body.uno-mode main{max-width:none!important;width:100vw!important;height:100dvh!
 .uno-lseat .wtag{color:var(--uno-gold);font-weight:700;font-size:11px;white-space:nowrap}
 .uno-modal-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .uno-primary-btn{background:linear-gradient(135deg,#00d2ff,#0284c7)!important;color:#08101e!important;border:none!important;border-radius:10px!important;padding:11px 20px!important;margin:0!important;font-size:13.5px!important;font-weight:900!important;cursor:pointer;flex:1;min-width:160px;transition:transform .15s}
-.uno-primary-btn:hover{transform:scale(1.02)}
+.uno-primary-btn:hover:not(:disabled){transform:scale(1.02)}
+.uno-primary-btn:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4);transform:none}
 .uno-sec-btn{background:#1e293b!important;color:#f1f5f9!important;border:1px solid #475569!important;border-radius:10px!important;padding:10px 14px!important;margin:0!important;font-size:12.5px!important;font-weight:700!important;cursor:pointer}
 .uno-color-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:12px 0}
 .uno-qbtn{padding:16px!important;margin:0!important;border-radius:12px!important;border:2px solid #fff!important;font-weight:900!important;font-size:15px!important;cursor:pointer;color:#fff!important}
@@ -1761,6 +1780,7 @@ body.uno-mode main{max-width:none!important;width:100vw!important;height:100dvh!
   .uno-piles{gap:18px}
   .uno-deck-btn{width:68px;height:100px}
   .ucard{width:66px;height:98px}
+  .uno-hand{min-height:118px;padding:22px 6px 4px}
 }
 </style>
 </head>
@@ -3513,7 +3533,115 @@ const uiCheckers=()=>boardScreen('ck',p=>`<span class="disc ${p.toLowerCase()}${
 
 /* ---------- UNO No Mercy by G (6-14 players) ---------- */
 const UNO_COLOR_NAMES={R:'RED',B:'BLUE',G:'GREEN',Y:'YELLOW',W:'WILD'};
+const UNO_COLOR_RANK={R:0,B:1,G:2,Y:3,W:4};
 let unoTutorialOpen=true,unoStandingsOpen=false,unoThemeAlt=false,unoPendingWildCard=null,unoLastBannerId=0,unoActiveBanner=null,unoBannerTimer=null,unoLastTurn=-1,unoLastDir=1;
+let unoReminderGlow=!!store('unoReminderGlow',false);
+function unoToggleReminderGlow(){unoReminderGlow=!unoReminderGlow;keep('unoReminderGlow',unoReminderGlow);render()}
+let unoHandOrder=[],unoLastDealId=-1,unoResizeRaf=0;
+function unoSyncHandOrder(hand,dealId){
+  const ids=(hand||[]).map(c=>c.id);
+  const idSet=new Set(ids);
+  if(dealId!==unoLastDealId){
+    unoLastDealId=dealId;
+    unoHandOrder=ids.slice();
+    return;
+  }
+  const kept=unoHandOrder.filter(id=>idSet.has(id));
+  const keptSet=new Set(kept);
+  const added=ids.filter(id=>!keptSet.has(id));
+  unoHandOrder=kept.concat(added);
+}
+function unoOrderedHand(hand){
+  const map=new Map((hand||[]).map(c=>[c.id,c]));
+  return unoHandOrder.map(id=>map.get(id)).filter(Boolean);
+}
+function unoCardSortKey(c){
+  const col=UNO_COLOR_RANK[c.color]??9;
+  let k=40;
+  if(c.kind==='num')k=Number(c.value)||0;
+  else if(c.kind==='skip')k=10;
+  else if(c.kind==='rev')k=11;
+  else if(c.kind==='skipall')k=12;
+  else if(c.kind==='discardall')k=13;
+  else if(c.kind==='draw')k=14+(Number(c.drawValue)||0);
+  else if(c.kind==='wild_roulette')k=19;
+  else if(c.kind==='wild_rev_draw')k=20;
+  else if(c.kind==='wild_draw')k=21+(Number(c.drawValue)||0);
+  return [col,k,Number(c.id)||0];
+}
+function unoSortHand(){
+  if(!G||!Array.isArray(G.hand)||G.hand.length<2)return;
+  const sorted=G.hand.slice().sort((a,b)=>{
+    const ka=unoCardSortKey(a),kb=unoCardSortKey(b);
+    return (ka[0]-kb[0])||(ka[1]-kb[1])||(ka[2]-kb[2]);
+  });
+  unoHandOrder=sorted.map(c=>c.id);
+  render();
+}
+function unoHandDown(e,cardId,isWildCard){
+  if(e.button&&e.button!==0)return;
+  const el=e.currentTarget;
+  const row=el.parentElement;
+  if(!row)return;
+  const x0=e.clientX,y0=e.clientY;
+  const ucard=el.querySelector('.ucard')||el;
+  const box=ucard.getBoundingClientRect();
+  const dx=x0-box.left,dy=y0-box.top;
+  let ghost=null,raf=0,lx=x0,ly=y0,moved=false;
+  const paint=()=>{raf=0;if(ghost)ghost.style.transform=`translate3d(${lx-dx}px,${ly-dy}px,0) scale(1.05)`};
+  const move=ev=>{
+    lx=ev.clientX;ly=ev.clientY;
+    if(!moved&&Math.hypot(lx-x0,ly-y0)<6)return;
+    if(!moved){
+      moved=true;
+      dragging=true;
+      el.classList.add('is-drag-src');
+      ghost=document.createElement('div');
+      ghost.className='uno-drag-ghost';
+      const clone=ucard.cloneNode(true);
+      clone.style.width=box.width+'px';
+      clone.style.height=box.height+'px';
+      ghost.appendChild(clone);
+      ghost.style.transform=`translate3d(${lx-dx}px,${ly-dy}px,0) scale(1.05)`;
+      document.body.appendChild(ghost);
+    }
+    if(!raf)raf=requestAnimationFrame(paint);
+  };
+  const finish=()=>{
+    if(raf)cancelAnimationFrame(raf);
+    removeEventListener('pointermove',move);
+    removeEventListener('pointerup',up);
+    removeEventListener('pointercancel',cancel);
+    el.classList.remove('is-drag-src');
+    if(ghost){ghost.remove();ghost=null;}
+    dragging=false;
+  };
+  const up=ev=>{
+    const wasDrag=moved;
+    const dropX=ev.clientX;
+    finish();
+    if(!wasDrag){
+      unoPlayCard(cardId,isWildCard);
+      return;
+    }
+    const others=[...row.querySelectorAll('.uno-hcard')].filter(n=>Number(n.dataset.uid)!==cardId);
+    let idx=others.findIndex(n=>{const b=n.getBoundingClientRect();return dropX<b.left+b.width/2});
+    if(idx<0)idx=others.length;
+    const next=others.map(n=>Number(n.dataset.uid));
+    next.splice(idx,0,cardId);
+    unoHandOrder=next;
+    render();
+  };
+  const cancel=()=>{finish();};
+  addEventListener('pointermove',move);
+  addEventListener('pointerup',up);
+  addEventListener('pointercancel',cancel);
+}
+window.addEventListener('resize',()=>{
+  if(game!=='unonomercy'||!G||dragging)return;
+  if(unoResizeRaf)cancelAnimationFrame(unoResizeRaf);
+  unoResizeRaf=requestAnimationFrame(()=>{unoResizeRaf=0;if(game==='unonomercy'&&!dragging)render()});
+});
 function unoToggleTutorial(v){unoTutorialOpen=v;if(v)unoStandingsOpen=false;render()}
 function unoToggleStandings(v){unoStandingsOpen=v;if(v)unoTutorialOpen=false;render()}
 function unoToggleTheme(){unoThemeAlt=!unoThemeAlt;render()}
@@ -3542,6 +3670,7 @@ function unoActionSVG(kind,colorHex,drawValue){
     if(n===2)return `<svg viewBox="0 0 48 48" fill="none"><rect x="10" y="16" width="18" height="25" rx="3.5" fill="${colorHex}" stroke="#fff" stroke-width="2.5"/><rect x="20" y="7" width="18" height="25" rx="3.5" fill="${colorHex}" stroke="#fff" stroke-width="2.5"/></svg>`;
     return `<svg viewBox="0 0 48 48" fill="none"><rect x="6" y="19" width="14" height="20" rx="3" fill="${colorHex}" stroke="#fff" stroke-width="2"/><rect x="14" y="13" width="14" height="20" rx="3" fill="${colorHex}" stroke="#fff" stroke-width="2"/><rect x="22" y="19" width="14" height="20" rx="3" fill="${colorHex}" stroke="#fff" stroke-width="2"/><rect x="28" y="8" width="14" height="20" rx="3" fill="${colorHex}" stroke="#fff" stroke-width="2"/></svg>`;
   }
+  if(kind==='wild_roulette')return `<svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="17" fill="#0b0d12" stroke="#fff" stroke-width="2.5"/><path d="M24 9A15 15 0 0 1 39 24H24Z" fill="#d72600"/><path d="M39 24A15 15 0 0 1 24 39V24Z" fill="#0956bf"/><path d="M24 39A15 15 0 0 1 9 24H24Z" fill="#ecd407"/><path d="M9 24A15 15 0 0 1 24 9V24Z" fill="#379711"/><circle cx="24" cy="24" r="5" fill="#fff"/><path d="M24 2v7m0 0-3-3m3 3 3-3" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   if(kind==='wild_draw')return `<svg viewBox="0 0 48 48" fill="none"><rect x="6" y="16" width="14" height="21" rx="3" fill="#d72600" stroke="#fff" stroke-width="2" transform="rotate(-14 13 26)"/><rect x="13" y="11" width="14" height="21" rx="3" fill="#0956bf" stroke="#fff" stroke-width="2" transform="rotate(-4 20 21)"/><rect x="21" y="10" width="14" height="21" rx="3" fill="#379711" stroke="#fff" stroke-width="2" transform="rotate(6 28 20)"/><rect x="28" y="15" width="14" height="21" rx="3" fill="#ecd407" stroke="#fff" stroke-width="2" transform="rotate(16 35 25)"/></svg>`;
   if(kind==='wild_rev_draw')return `<svg viewBox="0 0 48 48" fill="none"><rect x="7" y="15" width="12" height="18" rx="2.5" fill="#d72600" stroke="#fff" stroke-width="2" transform="rotate(-12 13 24)"/><rect x="17" y="10" width="12" height="18" rx="2.5" fill="#0956bf" stroke="#fff" stroke-width="2"/><rect x="27" y="14" width="12" height="18" rx="2.5" fill="#379711" stroke="#fff" stroke-width="2" transform="rotate(12 33 23)"/><path d="M12 35h22l-4-4" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M36 41H14l4 4" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   return '';
@@ -3569,6 +3698,9 @@ function unoCardHTML(c,big=false){
   }else if(c.kind==='draw'){
     corner=`+${c.drawValue}`;
     mid=`<span class="ucard-icon">${unoActionSVG('draw',pal,c.drawValue)}</span>`;
+  }else if(c.kind==='wild_roulette'){
+    corner=`◎`;
+    mid=`<span class="ucard-icon">${unoActionSVG('wild_roulette',pal,0)}</span><span class="ucard-wild-tag">ROULETTE</span>`;
   }else if(c.kind==='wild_draw'){
     corner=`+${c.drawValue}`;
     mid=`<span class="ucard-icon">${unoActionSVG('wild_draw',pal,c.drawValue)}</span><span class="ucard-wild-tag">+${c.drawValue}</span>`;
@@ -3614,10 +3746,12 @@ function unoPressCall(){
   emit('uno');
 }
 function uiUnoNoMercy(){
-  const g=G,me_=g.seats[g.you],playing=g.phase==='playing',myTurn=playing&&g.turn===g.you&&!me_.eliminated;
+  const g=G,isSpec=!!g.spectator,me_=isSpec?null:g.seats[g.you],playing=g.phase==='playing',myTurn=!isSpec&&playing&&g.turn===g.you&&me_&&!me_.eliminated;
   if(!myTurn||g.pending)unoPendingWildCard=null;
   const playable=new Set(g.playableIds||[]);
-  const others=g.seats.map((_,i)=>(g.you+1+i)%g.seats.length).filter(i=>i!==g.you);
+  const others=isSpec
+    ?g.seats.map((_,i)=>i)
+    :g.seats.map((_,i)=>(g.you+1+i)%g.seats.length).filter(i=>i!==g.you);
   const coords=unoOppCoords(others.length);
   if(g.banner&&g.banner.id!==unoLastBannerId){
     unoLastBannerId=g.banner.id;unoActiveBanner=g.banner;
@@ -3639,7 +3773,7 @@ function uiUnoNoMercy(){
     const countText=s.eliminated?'OUT':(s.count>=20?`${s.count}/25`:s.count);
     const subText=s.eliminated?'KNOCKED OUT':(isAct?'ACTIVE TURN':`Seat ${s.seatNum}`);
     const av=clean(s.av);
-    return `<button type="button" class="uno-pod${isAct?' is-active':''}${isDanger?' is-danger':''}${s.eliminated?' is-eliminated':''}" style="left:${pt.x}%;top:${pt.y}%" ${playing&&!me_.eliminated&&!s.eliminated?`onclick="emit('catchUno',${si})"`:'disabled'} aria-label="${esc(s.name)} (${s.count} cards)">
+    return `<button type="button" class="uno-pod${isAct?' is-active':''}${isDanger?' is-danger':''}${s.eliminated?' is-eliminated':''}" style="left:${pt.x}%;top:${pt.y}%" ${!isSpec&&playing&&me_&&!me_.eliminated&&!s.eliminated?`onclick="emit('catchUno',${si})"`:'disabled'} aria-label="${esc(s.name)} (${s.count} cards)">
       ${s.saidUno&&!s.eliminated&&s.count===1?`<span class="uno-said-badge">UNO ✓</span>`:''}
       <div class="uno-pod-av">${av.startsWith('data:')?`<img src="${av}" alt="">`:av}</div>
       <div class="uno-pod-meta">
@@ -3651,13 +3785,27 @@ function uiUnoNoMercy(){
     </button>`;
   }).join('');
 
-  // Overlapping hand tray with smooth hover lift & dimming
-  const h=g.hand||[],nH=h.length;
-  const ov=nH>16?-44:nH>12?-36:nH>9?-28:-22;
+  // Dynamic no-scroll fan hand with drag-to-reorder and Tongits-style curve
+  unoSyncHandOrder(g.hand||[],g.dealId||0);
+  const h=unoOrderedHand(g.hand||[]),nH=h.length;
+  const isMob=window.innerWidth<=680;
+  const cardW=isMob?66:82;
+  const availW=Math.max(260,Math.min(window.innerWidth-(isMob?16:56),1160));
+  const idealStep=Math.round(cardW*0.72);
+  const fitStep=nH>1?Math.floor((availW-cardW)/(nH-1)):cardW;
+  const step=nH>1?Math.min(idealStep,Math.max(12,fitStep)):0;
+  const ov=step-cardW;
+  const mid=(nH-1)/2;
+  const maxRot=nH<=1?0:Math.min(12,Math.max(4,nH*0.65));
+  const maxArc=Math.min(16,Math.max(4,nH*1.05));
   const handHTML=h.map((c,i)=>{
     const ok=myTurn&&!g.pending&&playable.has(c.id);
     const dim=myTurn&&!g.pending&&!playable.has(c.id);
-    return `<button class="uno-hcard${ok?' playable':''}${dim?' dim':''}" style="--ov:${ov}px" onclick="unoPlayCard(${c.id},${c.color==='W'})" aria-label="${esc(c.color)} ${esc(c.value)}">${unoCardHTML(c,false)}</button>`;
+    const norm=mid>0?(i-mid)/mid:0;
+    const rot=(norm*maxRot).toFixed(2);
+    const arc=(norm*norm*maxArc).toFixed(1);
+    const needsWildColor=c.color==='W'&&c.kind!=='wild_roulette';
+    return `<button type="button" class="uno-hcard${ok?' playable':''}${dim?' dim':''}" data-uid="${c.id}" style="--ov:${ov}px;--rot:${rot}deg;--arc:${arc}px;--zi:${i+1}" onpointerdown="unoHandDown(event,${c.id},${needsWildColor})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();unoPlayCard(${c.id},${needsWildColor})}" aria-label="${esc(c.color)} ${esc(c.value)}">${unoCardHTML(c,false)}</button>`;
   }).join('');
 
   // Action log
@@ -3686,16 +3834,17 @@ function uiUnoNoMercy(){
     </div></div>`;
   }else if(unoTutorialOpen){
     const refCards=[
+      {card:{color:'W',kind:'wild_roulette',value:'Roulette',drawValue:0},title:'Wild Color Roulette',desc:'Next player picks a color & draws until hitting that color (wilds do not count), then loses turn.'},
       {card:{color:'W',kind:'wild_draw',value:'W+6',drawValue:6},title:'Wild Draw 6 (+6)',desc:'Next player draws 6 cards & skips turn. Pick any color.'},
-      {card:{color:'B',kind:'skipall',value:'SkipAll',drawValue:0},title:'Skip Everyone',desc:'Skips every opponent; take another turn immediately.'},
       {card:{color:'W',kind:'wild_draw',value:'W+10',drawValue:10},title:'Wild Draw 10 (+10)',desc:'Next player draws 10 cards & skips turn. Pick any color.'},
+      {card:{color:'W',kind:'wild_rev_draw',value:'WR+4',drawValue:4},title:'Wild Reverse Draw 4 (⇄ +4)',desc:'Flips direction & hits next player with +4. In 2P final, bounces back onto YOU (stackable!).'},
+      {card:{color:'B',kind:'skipall',value:'SkipAll',drawValue:0},title:'Skip Everyone',desc:'Skips every opponent; take another turn immediately.'},
       {card:{color:'G',kind:'draw',value:'+4',drawValue:4},title:'Colored Draw 4 (+4)',desc:'Next player draws 4 cards & skips turn. Color match.'},
-      {card:{color:'W',kind:'wild_rev_draw',value:'WR+4',drawValue:4},title:'Wild Reverse Draw 4 (⇄ +4)',desc:'Flips direction & hits the new next player with +4.'},
       {card:{color:'Y',kind:'num',value:7,drawValue:0},title:'7 — Swap Hands',desc:'Trade your entire hand with any player you choose.'},
       {card:{color:'B',kind:'draw',value:'+2',drawValue:2},title:'Colored Draw 2 (+2)',desc:'Next player draws 2 cards & skips turn. Stacks on +2.'},
       {card:{color:'R',kind:'num',value:0,drawValue:0},title:'0 — Rotate Hands',desc:'All players pass their entire hand in play direction.'},
-      {card:{color:'R',kind:'discardall',value:'DiscardAll',drawValue:0},title:'Discard All',desc:'Drop every card of that matching color at once.'},
-      {card:{color:'B',kind:'skip',value:'Skip',drawValue:0},pair:{color:'Y',kind:'rev',value:'Reverse',drawValue:0},title:'Skip & Reverse',desc:'Skip blocks next seat; Reverse flips ➡ CW / ⬅ CCW.'}
+      {card:{color:'R',kind:'discardall',value:'DiscardAll',drawValue:0},title:'Discard All',desc:'Drop every card of that matching color underneath it.'},
+      {card:{color:'B',kind:'skip',value:'Skip',drawValue:0},pair:{color:'Y',kind:'rev',value:'Reverse',drawValue:0},title:'Skip & Reverse',desc:'Skip blocks next seat; Reverse flips ➡ CW / ⬅ CCW (acts as Skip in 2P).'}
     ];
     const refGridHTML=refCards.map(r=>`<div class="uno-ref-item">${r.pair?`<div class="uno-mini-pair" aria-hidden="true">${unoMiniCard(r.card,'sm')}${unoMiniCard(r.pair,'sm')}</div>`:unoMiniCard(r.card)}<div class="uno-ref-meta"><b>${esc(r.title)}</b><span>${esc(r.desc)}</span></div></div>`).join('');
     modal=`<div class="uno-modal-bg" onclick="if(event.target===this&&${playing})unoToggleTutorial(false)"><div class="uno-modal wide">
@@ -3727,44 +3876,52 @@ function uiUnoNoMercy(){
         <div class="uno-why-box">
           <h3>📥 Why Were Cards Auto-Added?</h3>
           <ul>
-            <li><b>Draw Pile:</b> Clicking Draw keeps adding 1 card until you hit a playable card (it plays right away).</li>
+            <li><b>Draw Pile:</b> Only clickable when you have <b>no playable card</b>. Keeps adding 1 card until you hit a match (plays immediately).</li>
+            <li><b>Color Roulette:</b> Pick a color, then draw until hitting a non-wild card of that color (and lose your turn).</li>
             <li><b>Stack Penalty:</b> Not stacking a draw card adds the entire accumulated stack (<b>+2, +6, +10...</b>).</li>
             <li><b>Time's Up (+1):</b> Your ${g.turnSeconds||30}s timer ran out without discarding.</li>
-            <li><b>False Callout (+1):</b> Clicking a safe pod (<b>UNO ✓</b> or 2+ cards).</li>
-            <li><b>Caught / False UNO (+2):</b> Uncalled at 1 card, or hitting <b>UNO!</b> with 2+ cards.</li>
+            <li><b>False Callout / False UNO (+2):</b> Clicking a safe pod or hitting <b>UNO!</b> with 2+ cards.</li>
           </ul>
         </div>
       </div>
       <div class="uno-ref-grid">${refGridHTML}</div>
       <div class="uno-tut-warn">
         <span>⚠️</span>
-        <div><b>NO MERCY CORE RULES:</b> Stack equal or higher (+6 on +4 works; +2 on +6 does not) • <b>25+ cards</b> = Instant KO • Empty your hand or be last standing to win • Click an uncalled 1-card opponent's pod (<b>+2</b>)! Safe click gives <b>you +1</b> • Follow rail arrows: <b style="color:#00d2ff">➡</b> CW / <b style="color:#ff3b5c">⬅</b> CCW.</div>
+        <div><b>OFFICIAL NO MERCY RULES (3× 168-card decks = 504):</b> Stack equal or higher (+6 on +4 OK; +2 on +6 NO) • <b>Color Roulette</b> is not stackable • <b>25+ cards</b> = Instant KO (hand set aside until reshuffle) • <b>2P Wild Rev +4</b> bounces onto you unless stacked • Follow rail arrows: <b style="color:#00d2ff">➡</b> CW / <b style="color:#ff3b5c">⬅</b> CCW.</div>
       </div>
       <div class="uno-modal-actions"><button class="uno-primary-btn" onclick="unoToggleTutorial(false)">${playing?'Back to Game':'Got It — Enter Lobby'}</button></div>
     </div></div>`;
-  }else if(g.phase==='waiting'){
+  }else if(g.phase==='waiting'&&me_){
     const seatGrid=Array.from({length:g.targetPlayers},(_,i)=>{
       const s=g.seats[i];
       if(!s)return `<div class="uno-lseat"><span>Seat ${i+1} · Open</span><span class="wtag">BOT FILL</span></div>`;
       return `<div class="uno-lseat${s.ready?' ready':''}"><span>${esc(s.name)} (P${i+1})</span><span class="${s.ready?'rtag':'wtag'}">${s.ready?'READY ✓':'WAITING'}</span></div>`;
     }).join('');
+    const notReadySeats=g.seats.filter(s=>!s.bot&&!s.ready);
+    const allReady=g.allReady!==undefined?g.allReady:(g.seats.length>=1&&notReadySeats.length===0);
+    const readyBanner=allReady
+      ?`<div class="uno-ready-status ok">All players ready ✓ — ready to start!</div>`
+      :`<div class="uno-ready-status wait">Waiting for ${notReadySeats.length} player${notReadySeats.length===1?'':'s'} to ready up (${esc(notReadySeats.map(s=>s.name).join(', '))})…</div>`;
     modal=`<div class="uno-modal-bg"><div class="uno-modal">
       <h2>UNO No Mercy — Multiplayer Lobby</h2>
       <p style="text-align:center">Room <b>#${esc(g.code)}</b> • Supports <b>6 to 14 players</b> (3× 168-card decks = 504 cards).</p>
       <div class="uno-picker-row"><span>Table Size:</span>${[6,8,10,12,14].map(n=>`<button class="uno-pill-opt${g.targetPlayers===n?' on':''}" onclick="emit('setTarget',${n})">${n}P</button>`).join('')}<input type="number" min="6" max="14" value="${g.targetPlayers}" style="width:58px;padding:4px 6px;border-radius:6px;margin:0;background:#1e293b;border:1px solid #475569;color:#f1f5f9" onchange="emit('setTarget',+this.value)"></div>
       <div class="uno-picker-row"><span>Turn Timer (locked mid-round):</span>${[15,30,45].map(sec=>`<button class="uno-pill-opt${g.turnSeconds===sec?' on':''}" onclick="emit('setTimer',${sec})">${sec}s</button>`).join('')}</div>
+      <div class="uno-picker-row"><span>Casual Helper:</span><button type="button" class="uno-glow-toggle${unoReminderGlow?' on':''}" onclick="unoToggleReminderGlow()">${unoReminderGlow?'✨ UNO Glow: ON':'UNO Glow: OFF'}</button></div>
       <div class="uno-lobby-seats">${seatGrid}</div>
+      ${readyBanner}
       <div class="uno-modal-actions">
         <button class="uno-sec-btn" onclick="unoToggleTutorial(true)">Rules</button>
         <button class="uno-sec-btn" onclick="emit('fillBots')">Fill Bots (${g.seats.length}/${g.targetPlayers})</button>
         <button class="uno-sec-btn" onclick="emit('toggleReady')">${me_.ready?'Not Ready':'Ready'}</button>
-        <button class="uno-primary-btn" onclick="emit('start')">READY &amp; START MATCH</button>
+        <button class="uno-primary-btn" ${allReady?'':'disabled'} onclick="emit('start')">${allReady?'READY &amp; START MATCH':'WAITING FOR READY…'}</button>
       </div>
     </div></div>`;
-  }else if(g.phase==='playing'&&(unoPendingWildCard!=null||g.pending?.type==='color')){
+  }else if(g.phase==='playing'&&(unoPendingWildCard!=null||g.pending?.type==='color'||g.pending?.type==='roulette')){
+    const isRoulette=unoPendingWildCard==null&&g.pending?.type==='roulette';
     modal=`<div class="uno-modal-bg"><div class="uno-modal" style="max-width:400px;text-align:center">
-      <h2>Choose Active Color</h2>
-      <p>Select the color for the next player in turn order.</p>
+      <h2>${isRoulette?'Wild Color Roulette!':'Choose Active Color'}</h2>
+      <p>${isRoulette?'Pick a color, then reveal cards until you hit a non-wild card of that color (wilds do not count). You keep all revealed cards and lose your turn.':'Select the color for the next player in turn order.'}</p>
       <div class="uno-color-grid">
         <button class="uno-qbtn R" onclick="unoPickWild('R')">RED</button>
         <button class="uno-qbtn B" onclick="unoPickWild('B')">BLUE</button>
@@ -3773,11 +3930,11 @@ function uiUnoNoMercy(){
       </div>
       ${unoPendingWildCard!=null?`<div class="uno-modal-actions"><button class="uno-sec-btn" onclick="unoCancelWild()">Cancel</button></div>`:''}
     </div></div>`;
-  }else if(g.phase==='playing'&&g.pending?.type==='swap'){
+  }else if(g.phase==='playing'&&!isSpec&&g.pending?.type==='swap'){
     const targets=g.seats.map((s,i)=>({s,i})).filter(x=>x.i!==g.you&&!x.s.eliminated);
     modal=`<div class="uno-modal-bg"><div class="uno-modal" style="max-width:480px;text-align:center">
       <h2>7 Played — Swap Hands!</h2>
-      <p>Pick an active player to trade your entire <b>${me_.count}-card</b> hand with.</p>
+      <p>Pick an active player to trade your entire <b>${me_?.count||0}-card</b> hand with.</p>
       <div class="uno-swap-grid">${targets.map(({s,i})=>`<button class="uno-swap-btn" onclick="emit('pickSwap',${i})"><span>${esc(s.name)} (P${s.seatNum})</span><span>${s.count} cards</span></button>`).join('')}</div>
     </div></div>`;
   }else if(g.phase==='results'){
@@ -3788,7 +3945,7 @@ function uiUnoNoMercy(){
       <p>${g.aliveCount}/${g.seats.length} players survived • Round ${g.round}</p>
       <div class="uno-modal-actions">
         <button class="uno-sec-btn" onclick="home()">Back to Lobby</button>
-        <button class="uno-primary-btn" data-next onclick="emit('start')">Next Round</button>
+        ${isSpec?`<button class="uno-primary-btn" disabled>Waiting for Host…</button>`:`<button class="uno-primary-btn" data-next onclick="emit('start')">Next Round</button>`}
       </div>
     </div></div>`;
   }
@@ -3796,8 +3953,10 @@ function uiUnoNoMercy(){
   const banner=unoActiveBanner?`<div class="uno-banner ${unoActiveBanner.kind}"><b>${esc(unoActiveBanner.title)}</b><span>${esc(unoActiveBanner.subtitle)}</span></div>`:'';
   const curName=g.seats[g.turn]?.name||'Waiting';
   const deckNeedsAction=myTurn&&!g.pending&&(g.stack>0||!playable.size);
-  const mercyPct=Math.min(100,(me_.count/25)*100);
-  const mercyCol=me_.count>=20?'#ff3b5c':(me_.count>=12?'#ffd166':'#2ee59d');
+  const myCount=me_?.count||0;
+  const mercyPct=Math.min(100,(myCount/25)*100);
+  const mercyCol=myCount>=20?'#ff3b5c':(myCount>=12?'#ffd166':'#2ee59d');
+  const shouldRemind=!isSpec&&unoReminderGlow&&playing&&me_&&!me_.eliminated&&me_.count===1&&!me_.saidUno;
 
   app.innerHTML=`<div class="uno-root${unoThemeAlt?' theme-emerald':''}">
     <header class="uno-topbar">
@@ -3811,6 +3970,7 @@ function uiUnoNoMercy(){
         <span id="uno-turn-sec">${g.turnSeconds}s</span>
       </div>
       <div class="uno-top-right">
+        <button type="button" class="uno-glow-toggle${unoReminderGlow?' on':''}" onclick="unoToggleReminderGlow()" title="Optional subtle glow on UNO! button when holding 1 card">${unoReminderGlow?'✨ Glow':'Glow'}</button>
         <button class="uno-btn-sm uno-standings-btn" onclick="unoToggleStandings(!unoStandingsOpen)" title="Standings (Wins)" aria-label="Standings">🏆</button>
         <button class="uno-btn-sm" onclick="unoToggleTutorial(true)">? Rules</button>
         <button class="uno-btn-sm" onclick="unoToggleTheme()" aria-label="Toggle table theme">◐</button>
@@ -3830,7 +3990,7 @@ function uiUnoNoMercy(){
         ${banner}
         <div class="uno-piles">
           <div class="uno-pile-col">
-            <button class="uno-deck-btn${deckNeedsAction?' pulse':''}" ${myTurn&&!g.pending?'':'disabled'} onclick="emit('draw')" aria-label="Draw pile">
+            <button class="uno-deck-btn${deckNeedsAction?' pulse':''}" ${deckNeedsAction?'':'disabled'} onclick="emit('draw')" title="${deckNeedsAction?(g.stack>0?`Take +${g.stack} penalty stack`:'Draw until you hit a playable card'):(myTurn&&!g.pending?'Play a highlighted card first':'Not your turn')}" aria-label="Draw pile">
               <div class="uno-deck-oval"><span>UNO</span></div>
             </button>
             <div class="uno-pile-label">DRAW PILE (${g.drawCount})</div>
@@ -3843,22 +4003,25 @@ function uiUnoNoMercy(){
             <div class="uno-pile-label">COLOR: <b class="c-${g.activeColor||'R'}">${UNO_COLOR_NAMES[g.activeColor]||'RED'}</b></div>
           </div>
         </div>
-        <div class="uno-dir-chip">${dirRev?'↺ COUNTERCLOCKWISE':'↻ CLOCKWISE'} • ${g.aliveCount}/${g.seats.length||g.targetPlayers} ALIVE</div>
+        <div class="uno-dir-chip">${dirRev?'↺ COUNTERCLOCKWISE':'↻ CLOCKWISE'} • ${g.aliveCount}/${g.seats.length||g.targetPlayers} ALIVE${g.spectatorCount?` • ${g.spectatorCount} WATCHING`:''}</div>
       </div>
       ${pods}
       <div class="uno-log" aria-label="Live action log">${logHTML||'<div class="uno-log-line">• Waiting for match to start…</div>'}</div>
       <div class="uno-dock">
-        <div class="uno-dock-hud">
-          <div class="uno-mercy-meter">
-            <div class="uno-mercy-text"><span>MERCY DANGER</span><span class="${me_.count>=20?'danger':''}">${me_.count}/25</span></div>
-            <div class="uno-mercy-track"><div class="uno-mercy-fill" style="width:${mercyPct}%;background:${mercyCol}"></div></div>
+        ${isSpec
+          ?`<div class="uno-spectator-bar"><span>👁</span><span><b>SPECTATING</b> — You will automatically join next round!</span></div>`
+          :`<div class="uno-dock-hud">
+            <div class="uno-mercy-meter">
+              <div class="uno-mercy-text"><span>MERCY DANGER</span><span class="${myCount>=20?'danger':''}">${myCount}/25</span></div>
+              <div class="uno-mercy-track"><div class="uno-mercy-fill" style="width:${mercyPct}%;background:${mercyCol}"></div></div>
+            </div>
+            <div class="uno-dock-actions">
+              ${myTurn&&g.stack>0?`<button class="uno-take-btn" onclick="emit('draw')">TAKE +${g.stack}</button>`:''}
+              <button type="button" class="uno-sort-btn" ${nH<2?'disabled':''} onclick="unoSortHand()" title="Sort hand by color and card type">⇅ Sort</button>
+              <button class="uno-btn${me_?.saidUno&&me_?.count===1?' called':''}${shouldRemind?' remind':''}" ${playing&&me_&&!me_.eliminated?'':'disabled'} onclick="unoPressCall()">${me_?.saidUno&&me_?.count===1?'UNO ✓':'UNO!'}</button>
+            </div>
           </div>
-          <div class="uno-dock-actions">
-            ${myTurn&&g.stack>0?`<button class="uno-take-btn" onclick="emit('draw')">TAKE +${g.stack}</button>`:''}
-            <button class="uno-btn${me_.saidUno&&me_.count===1?' called':''}" ${playing&&!me_.eliminated?'':'disabled'} onclick="unoPressCall()">${me_.saidUno&&me_.count===1?'UNO ✓':'UNO!'}</button>
-          </div>
-        </div>
-        <div class="uno-hand">${handHTML}</div>
+          <div class="uno-hand">${handHTML}</div>`}
       </div>
       ${modal}
     </div>
