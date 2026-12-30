@@ -591,50 +591,389 @@ body:not(.lobby) main .c,.ghost .c{
 /* ===== GPU-accelerated Solitaire drag ghost ===== */
 .ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:60;opacity:.95;will-change:transform;transform:translate3d(0,0,0);filter:drop-shadow(0 16px 20px #000a)}
 
-/* ===== Tongits: Player 2 far left-middle, Player 3 far right-middle + bigger cards/melds, compact bar, no scroll ===== */
+/* ===== Tongits: Classic oval wooden-rim green felt table layout ===== */
 body:not(.lobby) main:has(.tongits){overflow:hidden}
-body:not(.lobby) main>.side.tongits{--cw:clamp(54px,min(10.5vw,12.5vh),110px);overflow:hidden}
-body:not(.lobby) main>.side.tongits .arena{
-  grid-template-columns:minmax(130px,22vw) minmax(0,1fr) minmax(130px,22vw);
-  grid-template-rows:minmax(0,1fr);
-  grid-template-areas:"left mid right";
+body:not(.lobby) main>.side.tongits{
+  --cw:clamp(62px,min(9.2vw,14vh),108px);
+  overflow:hidden;
+  background:radial-gradient(ellipse at 50% 45%,#0e2638 0%,#06131e 85%)!important;
+  padding:6px 12px 6px;
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:4px;
+}
+.tg-felt-wrap{
+  flex:1;
+  min-height:0;
+  width:min(1320px,100%);
+  margin:0 auto;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding:8px 16px 8px;
+  box-sizing:border-box;
+  border:clamp(8px,1.2vw,14px) solid #6c3d1a;
+  border-radius:clamp(54px,14vw,180px);
+  background:radial-gradient(ellipse at 50% 46%,#247f3d 0%,#18602b 68%,#0f401c 100%);
+  box-shadow:0 0 0 2px #9f6a34,inset 0 0 0 2px #44220c,inset 0 0 42px rgba(0,0,0,.55),0 18px 40px rgba(0,0,0,.72);
+  overflow:visible;
+}
+.tg-felt-wrap::before{
+  content:'';
+  position:absolute;
+  inset:8px;
+  border-radius:inherit;
+  border:1.5px solid rgba(255,255,255,.11);
+  pointer-events:none;
+}
+.tg-top-plate{
+  align-self:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:3px;
+  padding:4px 14px 5px;
+  margin-top:-14px;
+  border-radius:0 0 14px 14px;
+  background:linear-gradient(180deg,#0f2d3e,#091e2c);
+  border:1.5px solid #4895b588;
+  border-top:none;
+  box-shadow:0 6px 16px rgba(0,0,0,.55);
+  z-index:4;
+  max-width:92%;
+}
+.tg-top-plate-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+.tg-top-msg{font:700 12px/1.2 Nunito,sans-serif;color:#fde68a;letter-spacing:.02em;text-align:center}
+.tg-table-mid{
+  flex:1;
+  min-height:0;
+  display:grid;
+  grid-template-columns:minmax(122px,148px) minmax(0,1fr) minmax(122px,148px);
   align-items:center;
   gap:6px;
-  padding:6px 8px;
-  overflow:hidden;
+  z-index:2;
 }
-.tongits .zone.z-left{align-items:flex-start;justify-content:center;padding-left:2px;min-width:0}
-.tongits .zone.z-right{align-items:flex-end;justify-content:center;padding-right:2px;min-width:0}
-.tongits .zone.z-mid{gap:4px;min-height:0}
-.tongits .who{background:#0006;border:1.5px solid #d8b76a66;border-radius:14px;padding:7px 9px;max-width:100%;box-sizing:border-box;transition:box-shadow .2s,border-color .2s,background .2s}
-.tongits .who.on{border-color:#ffe27a;background:rgba(255,226,122,.16);box-shadow:0 0 0 3px #ffe27a,0 0 24px #ffd45a99}
-.tongits .piles{gap:10px;align-items:flex-end}
-.tongits .piles .spot,.tongits .piles .c{width:clamp(46px,calc(var(--cw)*.82),86px);height:clamp(64px,calc(var(--cw)*1.15),120px)}
-.tongits .discspot.can-eat{box-shadow:0 0 0 3px #ffe27a,0 0 18px #ffd45a88;border-color:#ffe27a}
-.tongits .dock{gap:4px;width:100%;max-width:100%;overflow:hidden;border-radius:14px;transition:box-shadow .2s,background .2s}
-.tongits .dock.on{background:rgba(255,226,122,.1);box-shadow:inset 0 0 0 2.5px #ffe27a,0 0 24px #ffd45a77}
-.tongits .dock .bar{padding:3px 6px;gap:4px;background:#0007}
-.tongits .dock .bar button{font-size:12px;padding:4px 9px;min-width:0;border-radius:7px;line-height:1.2}
-.tongits .hand-row{width:100%;max-width:100%;padding:18px 8px 0;height:calc(var(--cw)*1.4 + 18px);overflow:visible}
+.tg-seat{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  min-width:0;
+  position:relative;
+}
+.tg-seat.left{margin-left:-28px}
+.tg-seat.right{margin-right:-28px}
+.tg-seat-cards{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:30px;
+}
+.tg-seat-cards .stackb{display:flex;justify-content:center}
+.tg-seat-cards .stackb .back{width:34px;height:48px;border-radius:5px;border:1px solid #d8b76a88}
+.tg-seat-cards .stackb .back+.back{margin-left:-16px}
+.tg-card-badge{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  background:#091a26ee;
+  border:1.5px solid #e2e8f088;
+  color:#fff;
+  font:800 12px/1 Nunito,sans-serif;
+  padding:3px 8px;
+  border-radius:6px;
+  box-shadow:0 2px 8px #000b;
+}
+.tg-nameplate{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:5px 10px;
+  border-radius:10px;
+  background:linear-gradient(180deg,#12394e,#0a2231);
+  border:1.5px solid #48a7c777;
+  box-shadow:0 6px 14px rgba(0,0,0,.55);
+  max-width:100%;
+  box-sizing:border-box;
+  transition:box-shadow .2s,border-color .2s;
+}
+.tg-seat.right .tg-nameplate{flex-direction:row-reverse;text-align:right}
+.tg-nameplate.on{border-color:#fde047;box-shadow:0 0 0 2.5px #fde047,0 0 20px #fde04788}
+.tg-np-meta{display:flex;flex-direction:column;min-width:0}
+.tg-np-name{font:800 12px/1.15 Nunito,sans-serif;color:#f8fafc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-np-sub{font:700 10.5px/1.2 Nunito,sans-serif;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg-seat-revealed{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;max-width:100%;margin-top:2px}
+.tg-seat-revealed .c{width:clamp(38px,calc(var(--cw)*.64),60px);height:clamp(53px,calc(var(--cw)*.9),84px);margin:0}
+.tg-board{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  min-width:0;
+  min-height:0;
+  width:100%;
+}
+.tg-top-zones{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  gap:6px;
+  align-items:stretch;
+}
+.tg-drop-zone{
+  position:relative;
+  min-width:0;
+  min-height:clamp(98px,17vh,152px);
+  overflow:visible;
+  padding:6px 8px;
+  border:1.5px solid rgba(255,255,255,.18);
+  border-radius:10px;
+  background:rgba(255,255,255,.04);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:6px;
+  box-sizing:border-box;
+}
+.tg-drop-zone.right{align-items:flex-end}
+.tg-drop-wm{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font:800 13px/1 Nunito,sans-serif;
+  letter-spacing:.14em;
+  color:rgba(255,255,255,.11);
+  pointer-events:none;
+  text-transform:uppercase;
+}
+.tg-zone-owner{
+  font:800 10px/1 Nunito,sans-serif;
+  letter-spacing:.05em;
+  color:#cbd5e1;
+  opacity:.85;
+  z-index:1;
+}
+.tg-center-piles{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:6px 8px;
+  border:1.5px solid rgba(255,255,255,.2);
+  border-radius:12px;
+  background:rgba(6,28,13,.42);
+  box-shadow:inset 0 2px 10px rgba(0,0,0,.35);
+}
+.tg-pile-col{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative}
+.tg-arrow{
+  height:14px;
+  font-size:13px;
+  line-height:1;
+  color:#4ade80;
+  text-shadow:0 0 8px #22c55eaa;
+  opacity:0;
+  transition:opacity .15s;
+  pointer-events:none;
+}
+.tg-arrow.on{opacity:1;animation:urgentPulse .9s ease-in-out infinite}
+.tongits .tg-center-piles .spot,.tongits .tg-center-piles .c{
+  width:clamp(60px,calc(var(--cw)*.88),94px);
+  height:clamp(84px,calc(var(--cw)*1.23),132px);
+  margin:0;
+}
+.tg-pile-pill{
+  min-width:48px;
+  padding:2px 8px;
+  border-radius:5px;
+  background:#1f3d28;
+  border:1px solid rgba(255,255,255,.18);
+  color:#e2e8f0;
+  font:800 11px/1.2 Nunito,sans-serif;
+  text-align:center;
+}
+.tongits .discspot{transform:none;background:rgba(0,0,0,.28);border:1.5px dashed rgba(255,255,255,.28);border-radius:8px;padding:0;cursor:pointer}
+.tongits .discspot .c{transform:none}
+.tongits .discspot.can-eat{box-shadow:0 0 0 2.5px #4ade80,0 0 16px #22c55e99;border-color:#4ade80}
+.tg-my-drop{
+  position:relative;
+  min-width:0;
+  min-height:clamp(74px,12vh,112px);
+  overflow:visible;
+  padding:6px 10px;
+  border:1.5px solid rgba(255,255,255,.2);
+  border-radius:10px;
+  background:rgba(255,255,255,.04);
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:6px;
+  cursor:pointer;
+  box-sizing:border-box;
+}
+.tg-my-drop:hover{background:rgba(255,255,255,.07);border-color:rgba(253,224,71,.45)}
+.tg-meld-list{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:flex-start;
+  align-items:flex-end;
+  gap:8px 12px;
+  width:100%;
+  z-index:1;
+}
+.tg-drop-zone.right .tg-meld-list{justify-content:flex-end}
+.tg-meld-item{
+  background:transparent;
+  border:0;
+  border-radius:7px;
+  padding:0;
+  margin:0;
+  cursor:default;
+  display:inline-flex;
+  align-items:flex-end;
+  justify-content:flex-start;
+  flex:0 0 auto;
+  max-width:100%;
+}
+.tg-meld-item .row{
+  display:inline-flex;
+  gap:0;
+  flex-wrap:nowrap;
+  align-items:flex-end;
+  justify-content:flex-start;
+}
+.tg-meld-item .c+.c{margin-left:-19px}
+.tg-meld-item.sapaw-ready{border:2px dashed #fde047;background:#fde04722;box-shadow:0 0 12px #fde04788;cursor:pointer;animation:urgentPulse .9s ease-in-out infinite}
+.tongits .tg-board .tg-meld-item .c{
+  width:44px;
+  height:62px;
+  margin:0;
+  flex:0 0 44px;
+  vertical-align:bottom;
+}
+.tongits .tg-board .tg-meld-item .c+.c{margin-left:-19px}
+.tg-bottom-bar{
+  display:grid;
+  grid-template-columns:minmax(96px,136px) minmax(0,1fr) minmax(130px,178px);
+  align-items:end;
+  gap:8px;
+  z-index:3;
+  margin-top:2px;
+}
+.tg-left-act{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding-bottom:6px}
+.tg-fight-btn{
+  background:linear-gradient(180deg,#fbbf24,#ea580c)!important;
+  border:2px solid #fef08a!important;
+  color:#271102!important;
+  font:900 14px/1.1 Nunito,sans-serif!important;
+  padding:8px 16px!important;
+  border-radius:10px!important;
+  box-shadow:0 -4px 16px rgba(249,115,22,.65),0 6px 16px rgba(0,0,0,.55)!important;
+  margin:0!important;
+}
+.tg-fight-btn:disabled{opacity:.42!important;box-shadow:none!important;filter:grayscale(.35)}
+.tg-fold-btn{background:#334155!important;border:1.5px solid #94a3b8!important;color:#f8fafc!important;font-size:12px!important;padding:6px 12px!important;margin:0!important;border-radius:8px!important}
+.tg-player-dock{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  min-width:0;
+  position:relative;
+  padding-bottom:14px;
+}
+.tongits .hand-row{
+  width:100%;
+  max-width:100%;
+  padding:14px 8px 0;
+  height:calc(var(--cw)*1.4 + 14px);
+  overflow:visible;
+}
 .tongits .hand-row>.h{flex:0 1 calc(var(--cw) + 2px);min-width:0;position:relative}
 .tongits .hand-row>.h:last-child{flex-shrink:0}
 .tongits .hand-row>.h.drawn:last-child:not(.sel){margin-left:clamp(6px,1.2vw,14px)}
 .tongits .hand-row>.h.drawn::after{
-  content:'DRAWN';position:absolute;top:-15px;left:50%;transform:translateX(-50%);
-  background:#ffe27a;color:#241a05;font:800 9px/1 Nunito,sans-serif;letter-spacing:.06em;
+  content:'DRAWN';position:absolute;top:-13px;left:50%;transform:translateX(-50%);
+  background:#ffe27a;color:#241a05;font:800 8.5px/1 Nunito,sans-serif;letter-spacing:.06em;
   padding:2px 5px;border-radius:99px;box-shadow:0 2px 6px #0009;pointer-events:none;white-space:nowrap;z-index:2;
 }
-.tg-meld-tray{margin-top:6px;padding:8px 10px;border:1.5px dashed #d8b76a99;border-radius:12px;background:#0005;min-height:68px;min-width:128px;width:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:5px}
-.tg-meld-tray small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffe28a}
-.tg-meld-tray .row{gap:3px;flex-wrap:wrap;justify-content:center}
-.tg-meld-list{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;width:100%}
-.tg-meld-item{background:#0004;border:1.5px solid #d8b76a44;border-radius:9px;padding:3px 5px;margin:0;cursor:default;display:inline-flex;align-items:center;justify-content:center}
-.tg-meld-item.sapaw-ready{border:2px dashed #ffe27a;background:#ffe27a22;box-shadow:0 0 12px #ffd45a55;cursor:pointer;animation:urgentPulse .9s ease-in-out infinite}
-.tongits .who .tg-meld-tray .c{width:clamp(30px,calc(var(--cw)*.68),56px);height:clamp(42px,calc(var(--cw)*.95),78px);margin:0}
-.tongits .z-mid .tg-meld-tray{min-width:min(360px,96%);min-height:74px;padding:7px 10px}
-.tongits .z-mid .tg-meld-tray .c{width:clamp(36px,calc(var(--cw)*.78),66px);height:clamp(50px,calc(var(--cw)*1.09),92px);margin:0}
-.tg-banners{display:flex;flex-direction:column;align-items:center;gap:3px;margin:3px 0;width:100%}
-.tg-banner{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font:800 10.5px/1.2 Nunito,sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 2px 8px #0008;max-width:100%;text-align:center}
+.tongits .hand-row>.h.privmeld:not(.sel) .c{
+  box-shadow:0 -4px 0 #a855f7,0 0 14px rgba(168,85,247,.55),0 4px 10px #0008;
+  transform:translateY(-6px);
+}
+.tongits .hand-row>.h.privmeld.sel .c{
+  box-shadow:0 0 0 3px #ffe27a,0 -4px 0 #a855f7,0 0 16px rgba(168,85,247,.65);
+}
+.tongits .hand-row>.h.privmeld-end:not(:last-child){margin-right:clamp(8px,1.4vw,16px)}
+.tg-me-bar{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin-top:-12px;
+  z-index:4;
+}
+.tg-score-pill{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:3px 10px;
+  border-radius:8px;
+  background:linear-gradient(180deg,#2563eb,#1d4ed8);
+  border:1.5px solid #93c5fd;
+  color:#fff;
+  box-shadow:0 4px 12px rgba(0,0,0,.5);
+  min-width:44px;
+}
+.tg-score-pill b{font:900 14px/1 Nunito,sans-serif}
+.tg-score-pill span{font:700 9px/1 Nunito,sans-serif;opacity:.9;text-transform:lowercase}
+.tg-right-act{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:5px;
+  padding-bottom:6px;
+}
+.tg-right-act button{
+  margin:0;
+  padding:6px 8px;
+  font:800 11.5px/1.15 Nunito,sans-serif;
+  border-radius:8px;
+  background:linear-gradient(180deg,#334155,#1e293b);
+  border:1.5px solid #94a3b866;
+  color:#f8fafc;
+  box-shadow:0 3px 8px rgba(0,0,0,.4);
+}
+.tg-right-act button:not(:disabled):hover{border-color:#fde047;color:#fef08a}
+.tg-right-act button[data-next]{
+  grid-column:span 2;
+  background:linear-gradient(180deg,#f59e0b,#d97706);
+  border-color:#fde68a;
+  color:#1f1304;
+  padding:8px 12px;
+  font-size:13px;
+}
+.tg-wins-inline{font-weight:700;font-size:.86em;color:#fde68a;opacity:.92;white-space:nowrap}
+.tg-standings-btn{background:linear-gradient(135deg,#f59e0b,#d97706)!important;border:1px solid #fde68a!important;color:#1f1304!important;font-weight:800!important;display:inline-flex!important;align-items:center;gap:4px}
+.tg-standings-overlay{position:fixed;inset:0;background:rgba(6,8,18,.68);backdrop-filter:blur(4px);z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
+.tg-standings-card{width:min(380px,96vw);background:linear-gradient(165deg,#1d1433,#0e1124);border:2px solid #fbbf24;border-radius:16px;padding:16px;box-shadow:0 18px 44px #000c;color:#f8fafc;display:flex;flex-direction:column;gap:10px}
+.tg-standings-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tg-standings-head b{font-size:17px;color:#fde68a;letter-spacing:.04em}
+.tg-standings-list{display:flex;flex-direction:column;gap:6px}
+.tg-standings-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:10px;background:#ffffff0d;border:1px solid #d8b76a44}
+.tg-standings-row.top{border-color:#fde047;background:#fde0471c}
+.tg-standings-left{display:flex;align-items:center;gap:8px;min-width:0}
+.tg-standings-rank{font:800 13px Nunito,sans-serif;color:#fde68a;min-width:22px}
+.tg-standings-wins{font:800 13px Nunito,sans-serif;color:#fde68a;white-space:nowrap}
+.tg-you-tag{font:800 9px/1 Nunito,sans-serif;padding:2px 6px;border-radius:99px;background:#ffe27a;color:#241a05;letter-spacing:.05em}
+.tg-burned-tag{font:800 9px/1 Nunito,sans-serif;padding:2px 6px;border-radius:99px;background:#7f1d1d;border:1px solid #f87171;color:#fee2e2;letter-spacing:.05em}
+.tg-banners{display:flex;flex-direction:column;align-items:center;gap:2px;margin:2px 0;width:100%}
+.tg-banner{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:999px;font:800 9.5px/1.15 Nunito,sans-serif;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 2px 6px #0008;max-width:100%;text-align:center}
 .tg-banner.countdown{background:#78350f;border:1.5px solid #fbbf24;color:#fef3c7}
 .tg-banner.burned{background:#7f1d1d;border:1.5px solid #f87171;color:#fee2e2}
 .tg-banner.secret{background:#064e3b;border:1.5px solid #34d399;color:#d1fae5}
@@ -643,40 +982,36 @@ body:not(.lobby) main>.side.tongits .arena{
 .tg-banner.fold{background:#334155;border:1.5px solid #94a3b8;color:#e2e8f0}
 .tg-banner.sapaw{background:#7c2d12;border:1.5px solid #fb923c;color:#ffedd5}
 .tg-banner.tongits,.tg-banner.win{background:linear-gradient(#fde047,#ca8a04);border:1.5px solid #fff;color:#241a05;box-shadow:0 0 14px #fde04788}
-.tg-challenge-box{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 14px;border-radius:14px;background:#140c07e6;border:2px solid #ffe27a;box-shadow:0 8px 22px #000a;max-width:96%}
+.tg-challenge-box{display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 12px;border-radius:12px;background:#140c07e6;border:2px solid #ffe27a;box-shadow:0 8px 20px #000a;max-width:96%;font-size:12px}
 .tg-challenge-box .row{gap:8px}
-.tg-breakdown{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:min(680px,98%);background:#000a;border:1.5px solid #d8b76a99;border-radius:12px;padding:8px;box-sizing:border-box;text-align:left;font-size:11px;max-height:220px;overflow-y:auto}
-.tg-bd-seat{background:#ffffff0d;border:1px solid #d8b76a44;border-radius:9px;padding:6px;display:flex;flex-direction:column;gap:3px;min-width:0}
-.tg-bd-seat.win{border-color:#ffe27a;background:#ffe27a18}
-.tg-bd-seat .c{width:22px;height:31px;margin:0}
-.tg-bd-seat .row{justify-content:flex-start;gap:2px;flex-wrap:wrap}
-.tg-timer-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:2px}
-.tg-timer-bar button{padding:4px 10px;font-size:12px;border-radius:8px;margin:0;background:#1f140d;color:#f5e6c8;border:1.5px solid #b8902f}
+.tg-timer-bar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:center}
+.tg-timer-bar button{padding:3px 8px;font-size:11px;border-radius:7px;margin:0;background:#1f140d;color:#f5e6c8;border:1px solid #b8902f}
 .tg-timer-bar button.on{background:linear-gradient(#f3dc9a,#c49a45);color:#241a05;border-color:#ffe58f}
-.timer-pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#000b;border:1.5px solid var(--gold);font:800 13px Nunito,sans-serif;font-variant-numeric:tabular-nums;color:#ffe58f}
+.timer-pill{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:#000b;border:1.5px solid var(--gold);font:800 12px Nunito,sans-serif;font-variant-numeric:tabular-nums;color:#ffe58f}
 .timer-pill.urgent{background:#7d1128;border-color:#ff7d93;color:#fff;animation:urgentPulse .55s ease-in-out infinite}
 @keyframes urgentPulse{50%{transform:scale(1.08)}}
-@media(max-width:700px){
+@media(max-width:760px){
   body:not(.lobby) main:has(.tongits){padding-top:112px!important}
-  body:not(.lobby) main>.side.tongits{--cw:clamp(48px,min(13.5vw,10.5vh),72px)}
-  body:not(.lobby) main>.side.tongits .arena{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr);grid-template-areas:"left right" "mid mid";gap:4px;padding:4px}
-  .tongits .who{padding:4px 6px;font-size:11px;width:100%}
-  .tongits .who .stackb .back{width:14px;height:20px}
-  .tongits .piles .spot,.tongits .piles .c{width:clamp(40px,calc(var(--cw)*.74),56px);height:clamp(56px,calc(var(--cw)*1.04),78px)}
-  .tg-meld-tray{min-height:54px;min-width:0;padding:5px 6px}
-  .tongits .who .tg-meld-tray .c{width:clamp(26px,7vw,38px);height:clamp(36px,9.8vw,53px)}
-  .tongits .z-mid .tg-meld-tray{min-width:min(280px,96%);min-height:58px;padding:5px 8px}
-  .tongits .z-mid .tg-meld-tray .c{width:clamp(30px,8vw,44px);height:clamp(42px,11.2vw,62px)}
-  .tongits .dock .bar{padding:2px 4px;gap:3px}
-  .tongits .dock .bar button{font-size:11px;padding:4px 7px}
-  .tg-banner{font-size:9.5px;padding:2px 7px}
-  .tg-breakdown{grid-template-columns:1fr;max-height:165px}
+  body:not(.lobby) main>.side.tongits{--cw:clamp(48px,min(13vw,10.5vh),72px);padding:4px}
+  .tg-felt-wrap{border-radius:28px;padding:8px 8px 6px;border-width:8px}
+  .tg-table-mid{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:6px}
+  .tg-seat.left{grid-column:1;grid-row:1;margin-left:0}
+  .tg-seat.right{grid-column:2;grid-row:1;margin-right:0}
+  .tg-board{grid-column:1 / -1;grid-row:2}
+  .tg-top-zones{gap:5px}
+  .tg-drop-zone{min-height:76px;overflow:visible}
+  .tg-bottom-bar{grid-template-columns:1fr;gap:4px}
+  .tg-left-act{flex-direction:row;justify-content:center;padding:0}
+  .tg-right-act{grid-template-columns:repeat(3,minmax(0,1fr));padding:0}
+  .tg-right-act button[data-next]{grid-column:span 3}
 }
-@media(max-height:720px){
-  body:not(.lobby) main>.side.tongits{--cw:clamp(46px,min(10vw,10.2vh),78px)}
-  .tongits .piles .spot,.tongits .piles .c{width:clamp(40px,calc(var(--cw)*.75),64px);height:clamp(56px,calc(var(--cw)*1.05),90px)}
-  .tg-meld-tray{min-height:54px;padding:5px 8px}
-  .tongits .z-mid .tg-meld-tray{min-height:60px}
+@media(max-height:700px){
+  body:not(.lobby) main>.side.tongits{--cw:clamp(58px,min(8.6vw,13.5vh),88px);padding:4px 8px}
+  .tg-felt-wrap{padding:6px 12px 4px;border-width:8px}
+  .tg-board{gap:6px}
+  .tg-drop-zone{min-height:92px;overflow:visible}
+  .tg-my-drop{min-height:72px;overflow:visible}
+  .tg-player-dock{padding-bottom:10px}
 }
 
 /* ===== Chess & Checkers progression stage panel & rating pill ===== */
@@ -1960,13 +2295,16 @@ let order=[],picked=new Set(),handCfg={};
 function arranged(cards){order=order.filter(c=>cards.includes(c));order.push(...cards.filter(c=>!order.includes(c)));return [...order]}
 function handRow(cards,toArt,opts={}){
   const hi=opts.highlight||new Set(),fly=opts.flyIn,drawn=opts.drawn;
-  return `<div class="hand-row">${cards.map(c=>`<div class="h ${picked.has(c)?'sel':''} ${hi.has(c)?'hintcard':''} ${drawn===c?'drawn':''} ${fly===c?'card-fly-in':''}" data-c="${c}" tabindex="0" role="button" aria-pressed="${picked.has(c)}" onpointerdown="handDown(event,${c})" onkeydown="if(event.key==='Enter')handTap(${c})"><span class="c">${art(toArt(c))}</span></div>`).join('')}</div>`;
+  const privSet=opts.privSet||new Set(),privEnd=opts.privEnd||new Set();
+  return `<div class="hand-row">${cards.map(c=>`<div class="h ${picked.has(c)?'sel':''} ${hi.has(c)?'hintcard':''} ${privSet.has(c)?'privmeld':''} ${privEnd.has(c)?'privmeld-end':''} ${drawn===c?'drawn':''} ${fly===c?'card-fly-in':''}" data-c="${c}" tabindex="0" role="button" aria-pressed="${picked.has(c)}" onpointerdown="handDown(event,${c})" onkeydown="if(event.key==='Enter')handTap(${c})"><span class="c">${art(toArt(c))}</span></div>`).join('')}</div>`;
 }
 function handTap(c){picked.has(c)?picked.delete(c):picked.add(c);render()}
 function handDown(e,c){
   const row=e.currentTarget.parentElement;
   const all=[...row.children];
-  const nodes=picked.has(c)&&picked.size>1?all.filter(n=>picked.has(+n.dataset.c)):[e.currentTarget];
+  const nodes=picked.has(c)&&picked.size>1
+    ? all.filter(n=>picked.has(+n.dataset.c)).sort((a,b)=>((+a.dataset.c%13)-(+b.dataset.c%13))||(((+a.dataset.c/13)|0)-((+b.dataset.c/13)|0)))
+    : [e.currentTarget];
   const dragged=nodes.map(n=>+n.dataset.c);
   drag(e,nodes,(x,y,target)=>{
     if(handCfg.drop?.(dragged.length>1?dragged:c,target))return;
@@ -1979,7 +2317,10 @@ function handDown(e,c){
 }
 
 /* ---------- layouts ---------- */
-const roomPill=()=>`<div class="room">Room <b>${esc(G.code)}</b><button onclick="copyCode('${esc(G.code)}',this)">Copy</button></div>`;
+let tgStandingsOpen=false;
+const tgWinsText=s=>`(${s?.wins||0} ${(s?.wins||0)===1?'win':'wins'})`;
+function toggleTgStandings(){tgStandingsOpen=!tgStandingsOpen;render()}
+const roomPill=()=>`<div class="room">Room <b>${esc(G.code)}</b><button onclick="copyCode('${esc(G.code)}',this)">Copy</button>${game==='tongits'&&G?.seats?.length?`<button type="button" class="tg-standings-btn" onclick="toggleTgStandings()">🏆 Standings</button>`:''}</div>`;
 const status=t=>`<b class="tag">${esc(t)}</b>`;
 const stackB=n=>`<div class="stackb">${'<i class="back"></i>'.repeat(n)}</div>`;
 const row=a=>`<div class="row">${a}</div>`;
@@ -1993,7 +2334,7 @@ function sideScreen(person,mid,dock){
   else{zone.right=[others[0]];zone.left=[others.at(-1)];zone.top=others.slice(1,-1).reverse()}
   app.innerHTML=`${roomPill()}<div class="side ${game}"><div class="arena">${Object.entries(zone).map(([z,l])=>`<div class="zone z-${z}">${l.map(person).join('')}</div>`).join('')}<div class="zone z-mid">${mid}</div></div><div class="dock">${dock}</div></div>`;
 }
-const who=(i,info,body,on)=>`<div class="who ${on?'on':''}"><div>${avatar(clean(G.seats[i].av))}<b>${esc(G.seats[i].name)}</b></div><small>${info}</small>${body||''}</div>`;
+const who=(i,info,body,on)=>`<div class="who ${on?'on':''}"><div>${avatar(clean(G.seats[i].av))}<b>${esc(G.seats[i].name)}${game==='tongits'&&typeof G.seats[i].wins==='number'?` <span class="tg-wins-inline">${tgWinsText(G.seats[i])}</span>`:''}</b></div><small>${info}</small>${body||''}</div>`;
 // the Blackjack look, shared with Lucky 9 and In-Between; others sit counterclockwise from you
 const SPOTS={1:[8],2:[3,1],3:[3,8,1],4:[3,5,4,1],5:[3,5,4,1,6]};
 function feltTable(kind,mid,info,cards,actions){
@@ -2079,7 +2420,14 @@ function uiUnggoy(){
   sideScreen(i=>{const s=g.seats[i];return who(i,`${s.count} cards${s.unggoy?' · UNGGOY!':s.done?' · safe':''}`,g.phase==='results'&&s.hand.length?row(s.hand.map(show).join('')):stackB(Math.min(s.count,9)),g.turn===i)},mid,
     bar(playing?off('Throw pair',"emit('throw',[...picked]);picked.clear()",pair):`<button data-next onclick="emit('start')">${g.phase==='results'?'Next Round':'Start (bots fill empty seats)'}</button>`)+handRow(hand,conv,{highlight:playing?pairHints(hand):new Set(),flyIn:playing?p.drew:null}));
 }
-const meld=cs=>{if(!cs||cs.length<3||new Set(cs).size!==cs.length)return false;const r=cs.map(c=>c%13).sort((a,b)=>a-b);return r.every(v=>v===r[0])||(cs.every(c=>(c/13|0)===(cs[0]/13|0))&&r.every((v,i)=>!i||v===r[i-1]+1))};
+const meld=cs=>{
+  if(!Array.isArray(cs)||cs.length<3||new Set(cs).size!==cs.length)return false;
+  if(cs.some(c=>!Number.isInteger(c)||c<0||c>51))return false;
+  const ranks=cs.map(c=>c%13).sort((a,b)=>a-b);
+  const isSet=(cs.length===3||cs.length===4)&&ranks.every(r=>r===ranks[0]);
+  const isRun=cs.every(c=>(c/13|0)===(cs[0]/13|0))&&ranks.every((r,i)=>i===0||r===ranks[i-1]+1);
+  return isSet||isRun;
+};
 function canTakeDiscard(hand,melds,top){
   if(top==null)return false;
   const r=top%13,s=(top/13)|0;
@@ -2110,7 +2458,7 @@ function tgHint(){
   if(!m)return notify('No meld in your hand yet.');
   picked=new Set(m);render();
 }
-let tgDrawnKey='';
+let tgDrawnKey='',tgPrivKey='';
 function drawnMeldHints(hand,drawn){
   const hi=new Set();
   if(drawn==null||!hand.includes(drawn))return hi;
@@ -2131,8 +2479,12 @@ function drawnMeldHints(hand,drawn){
 }
 function tgSort(){
   order.sort((x,y)=>(x/13|0)-(y/13|0)||x%13-y%13);
-  const dc=G?.drew?G.drawnCard:null;
-  if(dc!=null&&order.includes(dc))order=[...order.filter(x=>x!==dc),dc];
+  const g=G,p=g?.seats?.[g.you],privMelds=(g?.phase==='playing'&&Array.isArray(p?.concealedMelds))?p.concealedMelds:[];
+  const privCards=privMelds.flat().filter(c=>order.includes(c));
+  const privSet=new Set(privCards);
+  const dc=g?.drew?g.drawnCard:null;
+  const rest=order.filter(x=>!privSet.has(x)&&x!==dc);
+  order=[...privCards,...rest,...(dc!=null&&order.includes(dc)&&!privSet.has(dc)?[dc]:[])];
   render();
 }
 function canSapawMeld(meldCards,addCards){
@@ -2189,14 +2541,29 @@ function tgBreakdownHtml(g){
 function uiTongits(){
   const g=G,p=g.seats[g.you],playing=g.phase==='playing',ch=playing?g.drawChallenge:null,mine=playing&&!ch&&!p.burned&&g.turn===g.you;
   const rawHand=p.hand||[];
+  const privMelds=(playing&&Array.isArray(p.concealedMelds))?p.concealedMelds:[];
+  const privCards=privMelds.flat().filter(c=>rawHand.includes(c));
+  const privSet=new Set(privCards);
   const dc=(mine&&g.drew&&g.drawnCard!=null&&rawHand.includes(g.drawnCard))?g.drawnCard:null;
   let hand=arranged(rawHand),justDrew=false;
+  const privKey=playing?privMelds.map(m=>m.join(',')).join('|'):'';
+  if(privKey!==tgPrivKey){
+    tgPrivKey=privKey;
+    if(privCards.length){
+      const rest=order.filter(c=>rawHand.includes(c)&&!privSet.has(c));
+      const missing=rawHand.filter(c=>!privSet.has(c)&&!rest.includes(c));
+      order=[...privCards,...rest,...missing];
+      hand=[...order];
+    }
+  }
   if(dc!=null){
     const dk=`${g.code}:${g.opening?.id||''}:${g.turn}:${g.stock}:${dc}`;
     if(dk!==tgDrawnKey){
       tgDrawnKey=dk;justDrew=true;
-      order=[...order.filter(x=>x!==dc),dc];
-      hand=[...order];
+      if(!privSet.has(dc)){
+        order=[...order.filter(x=>x!==dc),dc];
+        hand=[...order];
+      }
     }
   }else{
     tgDrawnKey='';
@@ -2234,8 +2601,10 @@ function uiTongits(){
   const needRespond=ch&&!p.burned&&g.you!==ch.caller&&!ch.responses[g.you];
   const canFight=needRespond&&!p.burned&&(p.hasExposedMeld||p.hasSpecialSecret);
   const a=!playing?`<button data-next onclick="emit('start',${curSecs})">${g.phase==='results'?'Next Round':'Start'}</button>`
-    :ch?(needRespond?off('FIGHT!',"emit('drawResponse','fight')",canFight)+btn('FOLD',"emit('drawResponse','fold')"):'')
-    :off('Call Draw',"emit('callDraw')",canCallDraw)+off('Draw stock',"emit('draw',false)",mine&&!g.drew)+off('Take discard',"emit('draw',true)",canEat)+off('Meld',"tgMeld()",mine)+off('Discard',"tgDiscard()",mine&&g.drew)+btn('Sort','tgSort()')+off('Hint','tgHint()',mine);
+    :off('Draw',"emit('draw',false)",mine&&!g.drew)+off('Take Discard',"emit('draw',true)",canEat)+off('Meld',"tgMeld()",mine)+off('Discard',"tgDiscard()",mine&&g.drew)+btn('Sort','tgSort()')+off('Hint','tgHint()',mine);
+  const leftAct=!playing?''
+    :ch?(needRespond?`<button class="tg-fight-btn" ${canFight?'':'disabled'} onclick="emit('drawResponse','fight')">🔥 FIGHT!</button><button class="tg-fold-btn" onclick="emit('drawResponse','fold')">FOLD</button>`:`<small class="tg-top-msg">${p.burned?'Burned':'Waiting…'}</small>`)
+    :`<button class="tg-fight-btn" ${canCallDraw?'':'disabled'} onclick="emit('callDraw')">🔥 Fight</button>`;
   const pickedArr=[...picked];
   const melds=(s,ownerIdx)=>{
     const list=s.melds||[];
@@ -2247,26 +2616,81 @@ function uiTongits(){
   };
   const n=g.seats.length,others=g.seats.map((_,i)=>(g.you+1+i)%n).filter(i=>i!==g.you);
   const leftSeat=others.length?others[0]:null,rightSeat=others.length>1?others[1]:null;
-  const oppCard=i=>{
+  const seatPanel=(i,sideCls)=>{
+    if(i==null)return '';
     const s=g.seats[i];
-    return who(i,`${s.count} cards${s.dead!=null?' · deadwood '+s.dead:''} ${esc(s.result||'')}`,
-      tgPlayerBanners(s,i,g)
-      +(g.phase==='results'&&s.hand.length?row(s.hand.map(show).join('')):stackB(Math.min(s.count,9)))
-      +`<div class="tg-meld-tray"><small>Melds</small>${melds(s,i)||'<small style="opacity:.4">None</small>'}</div>`,
-      playing&&!ch&&!s.burned&&g.turn===i);
+    const isTurn=playing&&!ch&&!s.burned&&g.turn===i;
+    return `<div class="tg-seat ${sideCls}">
+      ${g.phase==='results'
+        ?`<div class="tg-seat-revealed">${s.hand.length?s.hand.map(show).join(''):'<small style="opacity:.65">0 cards</small>'}</div>`
+        :`<div class="tg-seat-cards">${stackB(Math.min(s.count,5))}<span class="tg-card-badge">${s.count}</span></div>`}
+      <div class="tg-nameplate ${isTurn?'on':''}">
+        ${avatar(clean(s.av))}
+        <div class="tg-np-meta">
+          <span class="tg-np-name">${esc(s.name)} <span class="tg-wins-inline">${tgWinsText(s)}</span></span>
+          <span class="tg-np-sub">${s.dead!=null?'deadwood '+s.dead+' · ':''}${esc(s.result||`${s.count} cards`)}</span>
+        </div>
+      </div>
+      ${tgPlayerBanners(s,i,g)}
+    </div>`;
   };
-  const challengeBox=ch?`<div class="tg-challenge-box"><b>${esc(g.seats[ch.caller].name)} declared DRAW!</b><small>${p.burned?'You are BURNED and excluded from this Draw challenge.':(needRespond?(canFight?'Choose FIGHT (compare unmatched points) or FOLD.':'You have no eligible meld — you must FOLD.'):'Waiting for eligible opponents to respond…')}</small>${needRespond?`<div class="row">${off('FIGHT!',"emit('drawResponse','fight')",canFight)}${btn('FOLD',"emit('drawResponse','fold')")}</div>`:''}</div>`:'';
+  const challengeBox=ch?`<div class="tg-challenge-box"><b>${esc(g.seats[ch.caller].name)} declared FIGHT!</b><small>${p.burned?'You are BURNED and excluded from this challenge.':(needRespond?(canFight?'Choose FIGHT (compare unmatched points) or FOLD.':'You have no eligible meld — you must FOLD.'):'Waiting for eligible opponents to respond…')}</small></div>`:'';
   const myBanners=tgPlayerBanners(p,g.you,g);
-  const pilesHtml=g.phase==='results'&&g.breakdown?'':`<div class="piles"><button class="spot meldslot" data-drop="meld" onclick="tgMeld()">Meld<br>here</button><div class="deckbox"><button class="c back stockdeck" aria-label="Draw stock" onclick="emit('draw',false)"></button><span class="deckn">${g.stock}</span><small>Stock</small></div><div class="discardbox"><button class="spot discspot ${canEat?'can-eat':''}" data-drop="discard" onclick="tgDiscardClick()">${g.discard!=null?showToss(g.discard):''}</button><small>Discard</small></div></div>`;
-  const mid=`${timerBar}${pilesHtml}`
-    +challengeBox
-    +status(mine?'Your turn':(g.msg||g.phase))
-    +myBanners
-    +tgBreakdownHtml(g)
-    +`<div class="tg-meld-tray"><small>Your Melds</small>${melds(p,g.you)||'<small style="opacity:.45">None yet</small>'}</div>`
-    +`<small class="${/Tongits/.test(p.result||'')?'big-win':''}">Your unmatched pts ${p.dead??'–'}${p.drawBlocked&&playing?' · Draw blocked (Sapaw)':''} ${esc(p.result||'')}</small>`;
+  const centerPiles=`<div class="tg-center-piles">
+    <div class="tg-pile-col">
+      <span class="tg-arrow ${mine&&!g.drew?'on':''}">▼</span>
+      <button class="c back stockdeck" aria-label="Draw stock" onclick="emit('draw',false)"></button>
+      <span class="tg-pile-pill">${g.stock}</span>
+    </div>
+    <div class="tg-pile-col">
+      <span class="tg-arrow ${canEat?'on':''}">▼</span>
+      <button class="spot discspot ${canEat?'can-eat':''}" data-drop="discard" onclick="tgDiscardClick()">${g.discard!=null?showToss(g.discard):''}</button>
+      <span class="tg-pile-pill">${canEat?'Take':'Discard'}</span>
+    </div>
+  </div>`;
+  const leftDropHtml=leftSeat!=null?`<div class="tg-drop-zone left" data-drop-owner="${leftSeat}"><span class="tg-drop-wm">DROP AREA</span><span class="tg-zone-owner">${esc(g.seats[leftSeat].name)} ${g.seats[leftSeat].burned?'· BURNED':''}</span>${melds(g.seats[leftSeat],leftSeat)}</div>`:`<div class="tg-drop-zone left"></div>`;
+  const rightDropHtml=rightSeat!=null?`<div class="tg-drop-zone right" data-drop-owner="${rightSeat}"><span class="tg-drop-wm">DROP AREA</span><span class="tg-zone-owner">${esc(g.seats[rightSeat].name)} ${g.seats[rightSeat].burned?'· BURNED':''}</span>${melds(g.seats[rightSeat],rightSeat)}</div>`:`<div class="tg-drop-zone right"></div>`;
+  const myDropHtml=`<div class="tg-my-drop" data-drop="meld" onclick="if(!event.target.closest('.tg-meld-item'))tgMeld()"><span class="tg-drop-wm">DROP AREA</span>${melds(p,g.you)}</div>`;
+  const privEnd=new Set();
+  for(const m of privMelds){
+    const idxs=m.map(c=>hand.indexOf(c)).filter(i=>i>=0).sort((a,b)=>a-b);
+    if(!idxs.length||!idxs.every((v,k)=>k===0||v===idxs[k-1]+1))continue;
+    privEnd.add(hand[idxs[idxs.length-1]]);
+  }
   const hi=(dc!=null&&!picked.size)?drawnMeldHints(hand,dc):new Set();
-  app.innerHTML=`${roomPill()}<div class="side tongits"><div class="arena"><div class="zone z-left">${leftSeat!=null?oppCard(leftSeat):''}</div><div class="zone z-mid">${mid}</div><div class="zone z-right">${rightSeat!=null?oppCard(rightSeat):''}</div></div><div class="dock ${mine?'on':''}">${bar(a)+handRow(hand,conv,{highlight:hi,drawn:dc,flyIn:justDrew?dc:null})}</div></div>`;
+  const ranked=[...g.seats].map((s,i)=>({s,i})).sort((a,b)=>(b.s.wins||0)-(a.s.wins||0)||a.i-b.i);
+  const standingsModal=tgStandingsOpen?`<div class="tg-standings-overlay" onclick="if(event.target===this)toggleTgStandings()"><div class="tg-standings-card"><div class="tg-standings-head"><b>🏆 Table Standings</b><button type="button" onclick="toggleTgStandings()">Close</button></div><div class="tg-standings-list">${ranked.map((r,idx)=>`<div class="tg-standings-row ${idx===0&&(r.s.wins||0)>0?'top':''}"><div class="tg-standings-left"><span class="tg-standings-rank">#${idx+1}</span>${avatar(clean(r.s.av))}<b>${esc(r.s.name)}</b>${r.i===g.you?'<span class="tg-you-tag">YOU</span>':''}</div><span class="tg-standings-wins">${r.s.wins||0} ${(r.s.wins||0)===1?'win':'wins'}</span></div>`).join('')}</div></div></div>`:'';
+  app.innerHTML=`${roomPill()}${standingsModal}<div class="side tongits"><div class="tg-felt-wrap">
+    <div class="tg-top-plate">
+      <div class="tg-top-plate-row">${timerBar}<span class="tg-top-msg">${esc(mine?'Your turn':(g.msg||g.phase))}</span></div>
+      ${myBanners}${challengeBox}
+    </div>
+    <div class="tg-table-mid">
+      ${seatPanel(leftSeat,'left')}
+      <div class="tg-board">
+        <div class="tg-top-zones">${leftDropHtml}${centerPiles}${rightDropHtml}</div>
+        ${myDropHtml}
+      </div>
+      ${seatPanel(rightSeat,'right')}
+    </div>
+    <div class="tg-bottom-bar">
+      <div class="tg-left-act">${leftAct}</div>
+      <div class="tg-player-dock">
+        ${handRow(hand,conv,{highlight:hi,drawn:dc,flyIn:justDrew?dc:null,privSet,privEnd})}
+        <div class="tg-me-bar">
+          <div class="tg-nameplate ${mine?'on':''}">
+            ${avatar(clean(p.av))}
+            <div class="tg-np-meta">
+              <span class="tg-np-name">${esc(p.name)} <span class="tg-wins-inline">${tgWinsText(p)}</span></span>
+              <span class="tg-np-sub">${p.drawBlocked&&playing?'Draw blocked (Sapaw)':esc(p.result||'YOU')}</span>
+            </div>
+          </div>
+          <div class="tg-score-pill" title="Unmatched points"><b>${p.dead??'–'}</b><span>score</span></div>
+        </div>
+      </div>
+      <div class="tg-right-act">${a}</div>
+    </div>
+  </div></div>`;
 }
 
 /* ---------- pusoy ---------- */

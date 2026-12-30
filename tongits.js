@@ -7,19 +7,18 @@ const suit = c => (c / 13) | 0;
 const pts = c => Math.min(rank(c) + 1, 10);
 
 function isMeld(cs) {
-  if (!cs || cs.length < 3 || new Set(cs).size !== cs.length) return false;
-  const rs = cs.map(rank).sort((a, b) => a - b);
-  if (rs.every(r => r === rs[0])) return true;
-  if (!cs.every(c => suit(c) === suit(cs[0]))) return false;
-  return rs.every((r, i) => i === 0 || r === rs[i - 1] + 1);
+  if (!Array.isArray(cs) || cs.length < 3 || new Set(cs).size !== cs.length) return false;
+  if (cs.some(c => !Number.isInteger(c) || c < 0 || c > 51)) return false;
+
+  const ranks = cs.map(rank).sort((a, b) => a - b);
+  const isSet = (cs.length === 3 || cs.length === 4) && ranks.every(r => r === ranks[0]);
+  const isRun = cs.every(c => suit(c) === suit(cs[0])) && ranks.every((r, i) => i === 0 || r === ranks[i - 1] + 1);
+
+  return isSet || isRun;
 }
 
 function sortMeld(cs) {
-  const arr = [...cs];
-  if (arr.length && arr.every(c => suit(c) === suit(arr[0]))) {
-    arr.sort((a, b) => rank(a) - rank(b));
-  }
-  return arr;
+  return [...cs].sort((a, b) => (rank(a) - rank(b)) || (suit(a) - suit(b)));
 }
 
 // Authoritative server check for Special Secret Meld (concealed 4-of-a-kind in hand)
@@ -206,7 +205,7 @@ function markOpeningMeldExposed(s) {
 module.exports = io => {
   const nsp = io.of('/tongits'), tables = new Map();
   const bot = i => ({
-    name: 'Bot ' + (i + 1), av: '🤖', bot: true, hand: [], melds: [], token: 'bot' + i,
+    name: 'Bot ' + (i + 1), av: '🤖', bot: true, hand: [], melds: [], token: 'bot' + i, wins: 0,
     hasExposedMeld: false, meldRoundsLeft: 0, burned: false, burnExempt: false,
     _drawBlocked: false, _sapawedSelfThisTurn: false, banner: null, bannerAt: 0
   });
@@ -291,7 +290,8 @@ module.exports = io => {
             statusBanner = null;
           }
           return {
-            name: s.name, av: s.av, bot: !!s.bot, count: s.hand.length, melds: s.melds,
+            name: s.name, av: s.av, bot: !!s.bot, wins: s.wins || 0, count: s.hand.length, melds: s.melds,
+            concealedMelds: isMe && t.phase === 'playing' ? analyzeHand(s.hand).concealedMelds : [],
             hand: revealHand ? s.hand : [],
             dead: revealHand ? deadwood(s.hand) : null,
             result: s.result || null,
@@ -368,6 +368,7 @@ module.exports = io => {
       const d = deadwood(t.seats[i].hand);
       if (d < best) { best = d; win = i; }
     });
+    t.seats[win].wins = (t.seats[win].wins || 0) + 1;
     t.seats.forEach((x, i) => {
       const d = deadwood(x.hand);
       if (x.burned) x.result = `Burned (${d} pts)`;
@@ -386,6 +387,7 @@ module.exports = io => {
     clearTurn(t);
     t.drawChallenge = null;
     t.phase = 'results'; t.ended = Date.now();
+    winner.wins = (winner.wins || 0) + 1;
     t.seats.forEach((x, i) => {
       const d = deadwood(x.hand);
       if (i === winIdx) x.result = 'Tongits!';
@@ -405,6 +407,7 @@ module.exports = io => {
     clearTurn(t);
     t.drawChallenge = null;
     t.phase = 'results'; t.ended = Date.now();
+    winner.wins = (winner.wins || 0) + 1;
     t.seats.forEach((x, i) => {
       const d = deadwood(x.hand);
       if (x.burned) x.result = `Burned (${d} pts)`;
@@ -461,6 +464,7 @@ module.exports = io => {
       if (d < best) { best = d; winIdx = idx; }
     }
 
+    t.seats[winIdx].wins = (t.seats[winIdx].wins || 0) + 1;
     t.seats.forEach((x, i) => {
       const d = deadwood(x.hand);
       if (i === winIdx) x.result = fighters.length ? `Win (${d} pts)` : 'Win (Opponents Folded)';
@@ -772,7 +776,7 @@ module.exports = io => {
         if (table.seats.filter(x => !x.bot).length >= 3) return sock.emit('full');
         const av = typeof m.av === 'string' && m.av.length < 9 ? m.av : '😎';
         s = {
-          token, id: sock.id, name: String(m.name || 'Player').slice(0, 12), av, bot: false,
+          token, id: sock.id, name: String(m.name || 'Player').slice(0, 12), av, bot: false, wins: 0,
           hand: [], melds: [], result: null,
           hasExposedMeld: false, meldRoundsLeft: 0, burned: false, burnExempt: false,
           _drawBlocked: false, _sapawedSelfThisTurn: false, banner: null
