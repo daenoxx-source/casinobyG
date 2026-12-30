@@ -2093,15 +2093,16 @@ function canTakeDiscard(hand,melds,top){
 }
 function tgDiscardClick(){
   const g=G;if(!g||g.phase!=='playing'||g.turn!==g.you)return;
+  const p=g.seats[g.you];
+  if(p?.burned)return notify('You are burned and eliminated for this round.');
   if(picked.size)return tgDiscard();
   if(g.drew)return notify('Select 1 card to discard.');
   if(g.discard==null)return notify('No card in discard pile.');
-  const p=g.seats[g.you];
   if(!canTakeDiscard(p.hand||[],p.melds||[],g.discard))return notify('You can only take the discard if it completes or joins a meld.');
   emit('draw',true);
 }
-function tgMeld(){const set=[...picked];if(!meld(set))return notify('Pick 3 or more cards of one rank, or a run in one suit.');picked.clear();emit('meld',set)}
-function tgDiscard(){if(picked.size!==1)return notify('Select one card to discard.');emit('discard',[...picked][0]);picked.clear()}
+function tgMeld(){if(G?.seats?.[G.you]?.burned)return notify('You are burned and eliminated for this round.');const set=[...picked];if(!meld(set))return notify('Pick 3 or more cards of one rank, or a run in one suit.');picked.clear();emit('meld',set)}
+function tgDiscard(){if(G?.seats?.[G.you]?.burned)return notify('You are burned and eliminated for this round.');if(picked.size!==1)return notify('Select one card to discard.');emit('discard',[...picked][0]);picked.clear()}
 function tgHint(){
   const h=G.seats[G.you].hand,by={};for(const c of h)(by[c%13]??=[]).push(c);
   let m=Object.values(by).find(a=>a.length>2);
@@ -2141,7 +2142,7 @@ function canSapawMeld(meldCards,addCards){
   return meld([...meldCards,...addCards]);
 }
 function tgSapaw(owner,meldIndex,cards){
-  const g=G;if(!g||g.phase!=='playing'||g.drawChallenge||g.turn!==g.you)return;
+  const g=G;if(!g||g.phase!=='playing'||g.drawChallenge||g.turn!==g.you||g.seats[g.you]?.burned)return;
   if(!g.drew)return notify('Draw a card first before performing Sapaw.');
   const arr=Array.isArray(cards)?cards:[...picked];
   if(!arr.length)return notify('Select card(s) to Sapaw onto a meld.');
@@ -2152,11 +2153,13 @@ function tgSapaw(owner,meldIndex,cards){
 }
 function tgPlayerBanners(s,i,g){
   const list=[];
-  if(g.phase==='results'){
+  if(s.burned){
+    // Burned status is permanent for the remainder of the round and cannot be overwritten.
+    list.push({type:'burned',text:'BURNED! — OPENING MELD DEADLINE EXPIRED'});
+  }else if(g.phase==='results'){
     if(s.result==='Tongits!')list.push({type:'tongits',text:`TONGITS! — ${s.name}`});
     else if(s.burnExempt||(s.hasSpecialSecret&&!s.hasExposedMeld))list.push({type:'secret',text:'SPECIAL SECRET — BURN EXEMPTION'});
-    else if(s.burned)list.push({type:'burned',text:'BURNED! — OPENING MELD DEADLINE EXPIRED'});
-    else if(s.banner)list.push(s.banner);
+    else if(s.banner&&s.banner.type!=='burned')list.push(s.banner);
   }else if(g.phase==='playing'){
     if(g.drawChallenge){
       if(i===g.drawChallenge.caller)list.push({type:'draw',text:`DRAW! — ${s.name}`});
@@ -2166,7 +2169,6 @@ function tgPlayerBanners(s,i,g){
       list.push(s.banner);
     }
     if(s.showSecretBanner)list.push({type:'secret',text:'SPECIAL SECRET — BURN EXEMPTION'});
-    else if(s.burned)list.push({type:'burned',text:'BURNED! — OPENING MELD DEADLINE EXPIRED'});
     else if(g.deadlineActive&&!s.hasExposedMeld&&s.meldRoundsLeft>0){
       list.push({type:'countdown',text:`MELD REQUIRED — ${s.meldRoundsLeft} ${s.meldRoundsLeft===1?'ROUND':'ROUNDS'} LEFT`});
     }
@@ -2185,7 +2187,7 @@ function tgBreakdownHtml(g){
   </div>`).join('')}</div>`;
 }
 function uiTongits(){
-  const g=G,p=g.seats[g.you],playing=g.phase==='playing',ch=playing?g.drawChallenge:null,mine=playing&&!ch&&g.turn===g.you;
+  const g=G,p=g.seats[g.you],playing=g.phase==='playing',ch=playing?g.drawChallenge:null,mine=playing&&!ch&&!p.burned&&g.turn===g.you;
   const rawHand=p.hand||[];
   const dc=(mine&&g.drew&&g.drawnCard!=null&&rawHand.includes(g.drawnCard))?g.drawnCard:null;
   let hand=arranged(rawHand),justDrew=false;
@@ -2199,9 +2201,10 @@ function uiTongits(){
   }else{
     tgDrawnKey='';
   }
-  if(!playing||ch)picked.clear();
+  if(!playing||ch||p.burned)picked.clear();
   for(const c of picked)if(!hand.includes(c))picked.delete(c);
   handCfg={drop:(cards,el)=>{
+    if(p.burned)return false;
     const sap=el?.closest('[data-sapaw-owner]');
     if(sap&&mine&&g.drew){
       const arr=Array.isArray(cards)?cards:[cards];
@@ -2228,7 +2231,7 @@ function uiTongits(){
     :`<div class="tg-timer-bar"><span class="timer-lock" title="Locked until round ends">🔒 ${curSecs}s / turn</span>${!ch&&g.turnDeadline?`<span id="live-timer" class="timer-pill">${curSecs}s</span>`:''}</div>`;
   const canEat=mine&&!g.drew&&g.discard!=null&&canTakeDiscard(rawHand,p.melds,g.discard);
   const canCallDraw=mine&&!g.drew&&p.hasExposedMeld&&!p.burned&&!p.drawBlocked;
-  const needRespond=ch&&g.you!==ch.caller&&!ch.responses[g.you];
+  const needRespond=ch&&!p.burned&&g.you!==ch.caller&&!ch.responses[g.you];
   const canFight=needRespond&&!p.burned&&(p.hasExposedMeld||p.hasSpecialSecret);
   const a=!playing?`<button data-next onclick="emit('start',${curSecs})">${g.phase==='results'?'Next Round':'Start'}</button>`
     :ch?(needRespond?off('FIGHT!',"emit('drawResponse','fight')",canFight)+btn('FOLD',"emit('drawResponse','fold')"):'')
@@ -2250,9 +2253,9 @@ function uiTongits(){
       tgPlayerBanners(s,i,g)
       +(g.phase==='results'&&s.hand.length?row(s.hand.map(show).join('')):stackB(Math.min(s.count,9)))
       +`<div class="tg-meld-tray"><small>Melds</small>${melds(s,i)||'<small style="opacity:.4">None</small>'}</div>`,
-      playing&&!ch&&g.turn===i);
+      playing&&!ch&&!s.burned&&g.turn===i);
   };
-  const challengeBox=ch?`<div class="tg-challenge-box"><b>${esc(g.seats[ch.caller].name)} declared DRAW!</b><small>${needRespond?(canFight?'Choose FIGHT (compare unmatched points) or FOLD.':(p.burned?'You are BURNED and must FOLD.':'You have no eligible meld — you must FOLD.')):'Waiting for opponents to respond…'}</small>${needRespond?`<div class="row">${off('FIGHT!',"emit('drawResponse','fight')",canFight)}${btn('FOLD',"emit('drawResponse','fold')")}</div>`:''}</div>`:'';
+  const challengeBox=ch?`<div class="tg-challenge-box"><b>${esc(g.seats[ch.caller].name)} declared DRAW!</b><small>${p.burned?'You are BURNED and excluded from this Draw challenge.':(needRespond?(canFight?'Choose FIGHT (compare unmatched points) or FOLD.':'You have no eligible meld — you must FOLD.'):'Waiting for eligible opponents to respond…')}</small>${needRespond?`<div class="row">${off('FIGHT!',"emit('drawResponse','fight')",canFight)}${btn('FOLD',"emit('drawResponse','fold')")}</div>`:''}</div>`:'';
   const myBanners=tgPlayerBanners(p,g.you,g);
   const pilesHtml=g.phase==='results'&&g.breakdown?'':`<div class="piles"><button class="spot meldslot" data-drop="meld" onclick="tgMeld()">Meld<br>here</button><div class="deckbox"><button class="c back stockdeck" aria-label="Draw stock" onclick="emit('draw',false)"></button><span class="deckn">${g.stock}</span><small>Stock</small></div><div class="discardbox"><button class="spot discspot ${canEat?'can-eat':''}" data-drop="discard" onclick="tgDiscardClick()">${g.discard!=null?showToss(g.discard):''}</button><small>Discard</small></div></div>`;
   const mid=`${timerBar}${pilesHtml}`

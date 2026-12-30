@@ -196,9 +196,10 @@ function applyDiscardMeld(s, card, plan) {
 }
 
 function markOpeningMeldExposed(s) {
+  // Burned status is irreversible for the current round and cannot be cleared by exposing a late meld.
+  if (!s || s.burned) return;
   s.hasExposedMeld = true;
   s.meldRoundsLeft = 0;
-  s.burned = false;
   s.burnExempt = false;
 }
 
@@ -211,25 +212,35 @@ module.exports = io => {
   });
 
   function setBanner(s, type, text, persistent = false) {
+    // Burned banner is permanent for the remainder of the round and cannot be overwritten.
+    if (s.burned && type !== 'burned') return;
     s.banner = { type, text, persistent, at: Date.now() };
   }
 
+  function markBurned(s) {
+    s.burned = true;
+    s.burnExempt = false;
+    s.meldRoundsLeft = 0;
+    s.result = 'Burned (Lost)';
+    setBanner(s, 'burned', 'BURNED! — OPENING MELD DEADLINE EXPIRED', true);
+  }
+
   function evaluateBurnOrExempt(t, s) {
+    if (s.burned) {
+      markBurned(s);
+      return;
+    }
     if (s.hasExposedMeld) {
-      s.burned = false;
       s.burnExempt = false;
       return;
     }
     if (!t.deadlineActive || s.meldRoundsLeft > 0) return;
     // MANDATORY: Verify Special Secret Meld BEFORE marking player burned
     if (hasSpecialSecretMeld(s)) {
-      s.burned = false;
       s.burnExempt = true;
       setBanner(s, 'secret', 'SPECIAL SECRET — BURN EXEMPTION', true);
     } else {
-      s.burned = true;
-      s.burnExempt = false;
-      setBanner(s, 'burned', 'BURNED! — OPENING MELD DEADLINE EXPIRED', true);
+      markBurned(s);
     }
   }
 
@@ -238,9 +249,8 @@ module.exports = io => {
     t.deadlineActive = true;
     t.firstMelderSeat = melderSeatIdx;
     t.seats.forEach((seat, idx) => {
-      if (idx !== melderSeatIdx && !seat.hasExposedMeld) {
+      if (idx !== melderSeatIdx && !seat.hasExposedMeld && !seat.burned) {
         seat.meldRoundsLeft = 2;
-        seat.burned = false;
         seat.burnExempt = false;
       }
     });
@@ -270,12 +280,15 @@ module.exports = io => {
         seats: t.seats.map((s, i) => {
           const revealHand = i === you || t.phase === 'results';
           const isMe = i === you;
+          const isBurned = !!s.burned;
           const secretRevealed = t.phase === 'results' || !!s.burnExempt;
-          const canShowSecretBanner = (isMe && hasSpecialSecretMeld(s) && !s.hasExposedMeld) || s.burnExempt;
+          const canShowSecretBanner = !isBurned && ((isMe && hasSpecialSecretMeld(s) && !s.hasExposedMeld) || s.burnExempt);
           let statusBanner = s.banner && (s.banner.persistent || (now - s.banner.at < 4500)) ? s.banner : null;
-          // Ensure contradictory states never show (Special Secret holder never shows BURNED!)
-          if (s.burnExempt || (isMe && hasSpecialSecretMeld(s) && !s.hasExposedMeld && t.deadlineActive)) {
-            if (statusBanner?.type === 'burned') statusBanner = null;
+          // Ensure banner state never contradicts actual player status
+          if (isBurned) {
+            statusBanner = { type: 'burned', text: 'BURNED! — OPENING MELD DEADLINE EXPIRED', persistent: true };
+          } else if (statusBanner?.type === 'burned') {
+            statusBanner = null;
           }
           return {
             name: s.name, av: s.av, bot: !!s.bot, count: s.hand.length, melds: s.melds,
@@ -283,9 +296,9 @@ module.exports = io => {
             dead: revealHand ? deadwood(s.hand) : null,
             result: s.result || null,
             hasExposedMeld: !!s.hasExposedMeld,
-            meldRoundsLeft: !s.hasExposedMeld && t.deadlineActive ? (s.meldRoundsLeft || 0) : 0,
-            burned: !!s.burned,
-            burnExempt: !!s.burnExempt,
+            meldRoundsLeft: !isBurned && !s.hasExposedMeld && t.deadlineActive ? (s.meldRoundsLeft || 0) : 0,
+            burned: isBurned,
+            burnExempt: !isBurned && !!s.burnExempt,
             hasSpecialSecret: isMe ? mySecret : (secretRevealed ? hasSpecialSecretMeld(s) : false),
             drawBlocked: isMe ? !!s._drawBlocked : false,
             sapawedSelf: isMe ? !!s._sapawedSelfThisTurn : false,
@@ -334,13 +347,22 @@ module.exports = io => {
     // Apply Special Secret Meld exemption BEFORE burned-player checks
     t.seats.forEach(s => evaluateBurnOrExempt(t, s));
     const eligible = t.seats.map((s, i) => ({ s, i })).filter(({ s }) => !s.burned);
-    const pool = eligible.length ? eligible : t.seats.map((s, i) => ({ s, i }));
-    let best = 1e9, win = pool[0].i;
-    // Clockwise order starting after current turn for tie-breaking
+    if (!eligible.length) {
+      t.seats.forEach(x => {
+        const d = deadwood(x.hand);
+        x.result = `Burned (${d} pts)`;
+      });
+      t.breakdown = buildBreakdown(t);
+      t.msg = 'All players were burned — no winner.';
+      send(t);
+      return;
+    }
+    let best = 1e9, win = eligible[0].i;
+    // Clockwise order starting after current turn for tie-breaking (strictly excluding burned seats)
     const ordered = [];
     for (let step = 1; step <= t.seats.length; step++) {
       const idx = (t.turn + step) % t.seats.length;
-      if (pool.some(p => p.i === idx)) ordered.push(idx);
+      if (eligible.some(p => p.i === idx)) ordered.push(idx);
     }
     ordered.forEach(i => {
       const d = deadwood(t.seats[i].hand);
@@ -358,10 +380,12 @@ module.exports = io => {
   }
 
   function finishByTongits(t, winIdx, message) {
+    const winner = t.seats[winIdx];
+    // Burned players are permanently eliminated and can never win through Tongits.
+    if (!winner || winner.burned) return false;
     clearTurn(t);
     t.drawChallenge = null;
     t.phase = 'results'; t.ended = Date.now();
-    const winner = t.seats[winIdx];
     t.seats.forEach((x, i) => {
       const d = deadwood(x.hand);
       if (i === winIdx) x.result = 'Tongits!';
@@ -372,6 +396,25 @@ module.exports = io => {
     t.breakdown = buildBreakdown(t);
     t.msg = message || `${winner.name} wins with Tongits!`;
     send(t);
+    return true;
+  }
+
+  function finishByLastEligible(t, winIdx) {
+    const winner = t.seats[winIdx];
+    if (!winner || winner.burned) return false;
+    clearTurn(t);
+    t.drawChallenge = null;
+    t.phase = 'results'; t.ended = Date.now();
+    t.seats.forEach((x, i) => {
+      const d = deadwood(x.hand);
+      if (x.burned) x.result = `Burned (${d} pts)`;
+      else x.result = i === winIdx ? `Win (${d} pts)` : `${d} pts`;
+    });
+    setBanner(winner, 'win', `WINNER — ${winner.name}`, true);
+    t.breakdown = buildBreakdown(t);
+    t.msg = `${winner.name} wins — all other players were burned!`;
+    send(t);
+    return true;
   }
 
   function resolveDrawChallenge(t) {
@@ -392,17 +435,30 @@ module.exports = io => {
     }
 
     t.phase = 'results'; t.ended = Date.now();
-    let winIdx = caller;
-    if (fighters.length > 0) {
-      // Clockwise challengers first, then caller last:
-      // - If caller ties with challenger -> challenger wins (challenger comes first, caller < fails)
-      // - If challengers tie -> earlier clockwise challenger wins
-      const compareOrder = [...fighters, caller];
-      let best = 1e9;
-      for (const idx of compareOrder) {
-        const d = deadwood(t.seats[idx].hand);
-        if (d < best) { best = d; winIdx = idx; }
-      }
+    const callerBurned = !!t.seats[caller]?.burned;
+    const compareOrder = callerBurned ? [...fighters] : [...fighters, caller];
+
+    if (!compareOrder.length) {
+      t.seats.forEach(x => {
+        const d = deadwood(x.hand);
+        if (x.burned) x.result = `Burned (${d} pts)`;
+        else if (ch.responses[t.seats.indexOf(x)] === 'fold') x.result = `Folded (${d} pts)`;
+        else x.result = `${d} pts`;
+      });
+      t.breakdown = buildBreakdown(t);
+      t.msg = 'No eligible players remained in the Draw challenge.';
+      send(t);
+      return;
+    }
+
+    // Clockwise challengers first, then caller last:
+    // - If caller ties with challenger -> challenger wins (challenger comes first, caller < fails)
+    // - If challengers tie -> earlier clockwise challenger wins
+    let winIdx = compareOrder[0];
+    let best = 1e9;
+    for (const idx of compareOrder) {
+      const d = deadwood(t.seats[idx].hand);
+      if (d < best) { best = d; winIdx = idx; }
     }
 
     t.seats.forEach((x, i) => {
@@ -413,9 +469,9 @@ module.exports = io => {
       else x.result = `${d} pts`;
     });
 
-    if (fighters.length === 0) {
+    if (fighters.length === 0 && !callerBurned) {
       setBanner(t.seats[winIdx], 'win', `DRAW WON — ${t.seats[winIdx].name}`, true);
-      t.msg = `All opponents folded — ${t.seats[winIdx].name} wins the Draw!`;
+      t.msg = `All eligible opponents folded — ${t.seats[winIdx].name} wins the Draw!`;
     } else {
       const winPts = deadwood(t.seats[winIdx].hand);
       setBanner(t.seats[winIdx], 'win', `WINNER (${winPts} pts)`, true);
@@ -430,6 +486,7 @@ module.exports = io => {
     const s = t.seats[idx];
     evaluateBurnOrExempt(t, s);
     if (s.burned) return false;
+    // Special Secret holders may Fight without an exposed meld (burn exemption applies).
     return !!(s.hasExposedMeld || hasSpecialSecretMeld(s));
   }
 
@@ -438,6 +495,7 @@ module.exports = io => {
     if (idx === t.drawChallenge.caller || t.drawChallenge.responses[idx]) return false;
     const s = t.seats[idx];
     evaluateBurnOrExempt(t, s);
+    if (s.burned) return false;
     const wantsFight = choice === 'fight';
     if (wantsFight && !canOpponentFight(t, idx)) return false;
 
@@ -449,7 +507,7 @@ module.exports = io => {
       setBanner(s, 'fold', `FOLDED — ${s.name}`, true);
       t.msg = `${s.name} FOLDED.`;
     }
-    const allDone = t.seats.every((_, i) => i === t.drawChallenge.caller || !!t.drawChallenge.responses[i]);
+    const allDone = t.seats.every((seat, i) => i === t.drawChallenge.caller || seat.burned || !!t.drawChallenge.responses[i]);
     if (allDone) {
       resolveDrawChallenge(t);
     } else {
@@ -461,10 +519,10 @@ module.exports = io => {
   function scheduleChallengeBotsAndTimer(t) {
     if (!t.drawChallenge || t.phase !== 'playing') return;
     t.seats.forEach((s, i) => {
-      if (i === t.drawChallenge.caller || t.drawChallenge.responses[i]) return;
+      if (i === t.drawChallenge.caller || s.burned || t.drawChallenge.responses[i]) return;
       if (s.bot || !s.id) {
         setTimeout(() => {
-          if (!t.drawChallenge || t.phase !== 'playing' || t.drawChallenge.responses[i]) return;
+          if (!t.drawChallenge || t.phase !== 'playing' || s.burned || t.drawChallenge.responses[i]) return;
           const canFight = canOpponentFight(t, i);
           const d = deadwood(s.hand);
           const choice = canFight && d <= 14 ? 'fight' : 'fold';
@@ -476,10 +534,10 @@ module.exports = io => {
     t.drawChallenge.deadline = Date.now() + secs * 1000;
     t.challengeTimer = setTimeout(() => {
       if (!t.drawChallenge || t.phase !== 'playing') return;
-      t.seats.forEach((_, i) => {
-        if (i !== t.drawChallenge.caller && !t.drawChallenge.responses[i]) {
+      t.seats.forEach((seat, i) => {
+        if (i !== t.drawChallenge.caller && !seat.burned && !t.drawChallenge.responses[i]) {
           t.drawChallenge.responses[i] = 'fold';
-          setBanner(t.seats[i], 'fold', `FOLDED — ${t.seats[i].name}`, true);
+          setBanner(seat, 'fold', `FOLDED — ${seat.name}`, true);
         }
       });
       resolveDrawChallenge(t);
@@ -506,10 +564,10 @@ module.exports = io => {
     const secs = [15, 30, 60].includes(t.turnSeconds) ? t.turnSeconds : 30;
     t.turnSeconds = secs;
     const s = t.seats[t.turn];
-    if (!s || s.bot || !s.id) return;
+    if (!s || s.bot || !s.id || s.burned) return;
     t.turnDeadline = Date.now() + secs * 1000;
     t.turnTimer = setTimeout(() => {
-      if (t.phase !== 'playing' || t.drawChallenge || t.seats[t.turn] !== s) return;
+      if (t.phase !== 'playing' || t.drawChallenge || t.seats[t.turn] !== s || s.burned) return;
       if (!s._drew) {
         if (t.stock.length) s.hand.push(t.stock.pop());
         else return finishByStock(t);
@@ -520,9 +578,13 @@ module.exports = io => {
       const dumped = s.hand.splice(ri, 1)[0];
       t.discard.push(dumped);
       endSeatTurn(t, s);
-      t.msg = `${s.name} timed out — discarded a card.`;
-      if (!s.hand.length) return finishByTongits(t, t.turn, `${s.name} wins with Tongits!`);
-      if (!t.stock.length) return finishByStock(t);
+      t.msg = s.burned
+        ? `${s.name} missed the opening-meld deadline and is BURNED!`
+        : `${s.name} timed out — discarded a card.`;
+      if (!s.burned && !s.hand.length) return finishByTongits(t, t.turn, `${s.name} wins with Tongits!`);
+      const alive = t.seats.map((seat, idx) => ({ seat, idx })).filter(({ seat }) => !seat.burned);
+      if (alive.length === 1) return finishByLastEligible(t, alive[0].idx);
+      if (!alive.length || !t.stock.length) return finishByStock(t);
       nextTurn(t);
     }, secs * 1000);
   }
@@ -558,19 +620,27 @@ module.exports = io => {
   }
 
   function nextTurn(t) {
-    t.turn = (t.turn + 1) % t.seats.length;
-    startTurnTimer(t);
-    send(t);
-    botAct(t);
+    const n = t.seats.length;
+    for (let step = 1; step <= n; step++) {
+      const idx = (t.turn + step) % n;
+      if (!t.seats[idx].burned) {
+        t.turn = idx;
+        startTurnTimer(t);
+        send(t);
+        botAct(t);
+        return;
+      }
+    }
+    finishByStock(t);
   }
 
   function botAct(t) {
     if (t.phase !== 'playing' || t.drawChallenge) return;
     const turnIdx = t.turn;
     const s = t.seats[turnIdx];
-    if (!s || (!s.bot && s.id)) return;
+    if (!s || (!s.bot && s.id) || s.burned) return;
     setTimeout(() => {
-      if (t.phase !== 'playing' || t.drawChallenge || t.seats[t.turn] !== s) return;
+      if (t.phase !== 'playing' || t.drawChallenge || t.seats[t.turn] !== s || s.burned) return;
       // Optional Bot Call Draw before drawing if eligible with very low deadwood
       if (!s._drew && s.hasExposedMeld && !s._drawBlocked) {
         evaluateBurnOrExempt(t, s);
@@ -671,8 +741,10 @@ module.exports = io => {
       const di = s.hand.indexOf(dumpCard);
       t.discard.push(s.hand.splice(di >= 0 ? di : 0, 1)[0]);
       endSeatTurn(t, s);
-      if (!s.hand.length) return finishByTongits(t, turnIdx, `${s.name} wins with Tongits!`);
-      if (!t.stock.length) return finishByStock(t);
+      if (!s.burned && !s.hand.length) return finishByTongits(t, turnIdx, `${s.name} wins with Tongits!`);
+      const alive = t.seats.map((seat, idx) => ({ seat, idx })).filter(({ seat }) => !seat.burned);
+      if (alive.length === 1) return finishByLastEligible(t, alive[0].idx);
+      if (!alive.length || !t.stock.length) return finishByStock(t);
       nextTurn(t);
     }, think());
   }
@@ -730,8 +802,10 @@ module.exports = io => {
     sock.on('draw', fromDiscard => {
       if (!t || t.phase !== 'playing' || t.drawChallenge) return;
       const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
-      if (you !== t.turn) return;
+      if (you < 0) return;
       const s = t.seats[you];
+      if (s.burned) return sock.emit('note', 'You are burned and eliminated for this round.');
+      if (you !== t.turn) return;
       if (s._drew) return;
       if (fromDiscard) {
         const top = t.discard.at(-1);
@@ -767,8 +841,10 @@ module.exports = io => {
     sock.on('meld', cards => {
       if (!t || t.phase !== 'playing' || t.drawChallenge) return;
       const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
-      if (you !== t.turn) return;
+      if (you < 0) return;
       const s = t.seats[you];
+      if (s.burned) return sock.emit('note', 'You are burned and eliminated for this round.');
+      if (you !== t.turn) return;
       if (!s._drew) return sock.emit('note', 'Draw a card before exposing a meld.');
       const set = Array.isArray(cards) ? cards.map(Number) : [];
       if (!isMeld(set) || !set.every(c => s.hand.includes(c))) {
@@ -790,8 +866,10 @@ module.exports = io => {
     sock.on('sapaw', payload => {
       if (!t || t.phase !== 'playing' || t.drawChallenge || !payload) return;
       const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
-      if (you !== t.turn) return;
+      if (you < 0) return;
       const s = t.seats[you];
+      if (s.burned) return sock.emit('note', 'You are burned and eliminated for this round.');
+      if (you !== t.turn) return;
       if (!s._drew) return sock.emit('note', 'Draw a card first before performing Sapaw.');
       const ownerIdx = Number(payload.owner);
       const meldIdx = Number(payload.meldIndex);
@@ -831,19 +909,26 @@ module.exports = io => {
     sock.on('callDraw', () => {
       if (!t || t.phase !== 'playing' || t.drawChallenge) return;
       const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
-      if (you !== t.turn) return sock.emit('note', 'You can only call Draw on your turn.');
+      if (you < 0) return;
       const s = t.seats[you];
-      if (s._drew) return sock.emit('note', 'Call Draw at the start of your turn before drawing.');
-      if (!s.hasExposedMeld) return sock.emit('note', 'You must have an exposed meld to call Draw.');
-      if (s._drawBlocked) return sock.emit('note', 'You cannot call Draw this turn due to a Sapaw restriction.');
       evaluateBurnOrExempt(t, s);
       if (s.burned) return sock.emit('note', 'Burned players cannot call Draw.');
+      if (you !== t.turn) return sock.emit('note', 'You can only call Draw on your turn.');
+      if (s._drew) return sock.emit('note', 'Call Draw at the start of your turn before drawing.');
+      // Established Tongits rule: initiating Draw requires an exposed meld (Special Secret allows Fighting, not calling Draw unexposed).
+      if (!s.hasExposedMeld) return sock.emit('note', 'You must have an exposed meld to call Draw.');
+      if (s._drawBlocked) return sock.emit('note', 'You cannot call Draw this turn due to a Sapaw restriction.');
 
       // Apply Special Secret Meld exemption BEFORE evaluating burned status of all players
       t.seats.forEach(seat => evaluateBurnOrExempt(t, seat));
       t.drawChallenge = { caller: you, responses: {}, deadline: null };
       setBanner(s, 'draw', `DRAW! — ${s.name}`, true);
-      t.msg = `${s.name} called DRAW! Other players choose FIGHT or FOLD.`;
+      const anyActiveOpp = t.seats.some((seat, i) => i !== you && !seat.burned);
+      if (!anyActiveOpp) {
+        resolveDrawChallenge(t);
+        return;
+      }
+      t.msg = `${s.name} called DRAW! Other eligible players choose FIGHT or FOLD.`;
       clearTurn(t);
       scheduleChallengeBotsAndTimer(t);
       send(t);
@@ -853,6 +938,8 @@ module.exports = io => {
       if (!t || t.phase !== 'playing' || !t.drawChallenge) return;
       const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
       if (you < 0 || you === t.drawChallenge.caller) return;
+      const s = t.seats[you];
+      if (s.burned) return sock.emit('note', 'Burned players are eliminated and cannot respond to Draw challenges.');
       if (t.drawChallenge.responses[you]) return; // prevent duplicate submission
       const act = choice === 'fight' ? 'fight' : (choice === 'fold' ? 'fold' : null);
       if (!act) return;
@@ -865,16 +952,20 @@ module.exports = io => {
     sock.on('discard', card => {
       if (!t || t.phase !== 'playing' || t.drawChallenge) return;
       const you = t.seats.findIndex(s => s.token === token && s.id === sock.id);
-      if (you !== t.turn) return;
+      if (you < 0) return;
       const s = t.seats[you];
+      if (s.burned) return sock.emit('note', 'You are burned and eliminated for this round.');
+      if (you !== t.turn) return;
       const c = Number(card);
       const i = s.hand.indexOf(c);
       if (i < 0 || !s._drew) return;
       s.hand.splice(i, 1);
       t.discard.push(c);
       endSeatTurn(t, s);
-      if (!s.hand.length) return finishByTongits(t, you, `${s.name} wins with Tongits!`);
-      if (!t.stock.length) return finishByStock(t);
+      if (!s.burned && !s.hand.length) return finishByTongits(t, you, `${s.name} wins with Tongits!`);
+      const alive = t.seats.map((seat, idx) => ({ seat, idx })).filter(({ seat }) => !seat.burned);
+      if (alive.length === 1) return finishByLastEligible(t, alive[0].idx);
+      if (!alive.length || !t.stock.length) return finishByStock(t);
       nextTurn(t);
     });
 
@@ -884,12 +975,12 @@ module.exports = io => {
       if (s) s.id = null;
       if (t.seats.every(x => !x.id)) {
         t.empty = setTimeout(() => { clearTurn(t); tables.delete(t.code); }, 60000);
-      } else if (t.drawChallenge && s) {
+      } else if (t.drawChallenge && s && !s.burned) {
         const idx = t.seats.indexOf(s);
         if (idx >= 0 && idx !== t.drawChallenge.caller && !t.drawChallenge.responses[idx]) {
           submitDrawResponse(t, idx, 'fold');
         }
-      } else if (t.seats[t.turn] === s) {
+      } else if (t.seats[t.turn] === s && !s.burned) {
         clearTurn(t); botAct(t);
       }
     });
